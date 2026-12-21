@@ -20,6 +20,7 @@ import { describeCombo, loadBindings } from '../lib/shortcuts';
 import { ACHIEVEMENT_DEFS } from '../lib/achievements';
 import { useLazyImageActivator } from '../hooks/useLazyImageActivator';
 import CoinPill from './CoinPill';
+import ConnectionStatusStrip from './ConnectionStatusStrip';
 
 // Nadiren açılan ağır modal: yalnızca ilk kez açıldığında indirilir.
 const WrappedModal = React.lazy(() => import('./WrappedModal'));
@@ -779,15 +780,23 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
     { id: 'ai', icon: Bot, label: 'AI Asistan', shortLabel: 'AI' },
   ] as const;
 
-  // Mobil alt bar — Pazar, Geçmiş'in yerini alır; Geçmiş tam menüde kalır.
+  // Navigasyon grupları — masaüstü sidebar ve mobil menü aynı düzeni paylaşır.
+  const navGroups = [
+    { id: 'library', label: 'Kütüphane', ids: ['home', 'movies', 'series', 'plan', 'history'] },
+    { id: 'play', label: 'Oyun', ids: ['achievements', 'market', 'stats'] },
+    { id: 'social', label: 'Sosyal & AI', ids: ['network', 'ai'] },
+  ] as const;
+  const navItemById = (id: string) => navItems.find((item) => item.id === id)!;
+
+  // Mobil alt bar — 5 sekme: 4 ana sayfa + Menü (tüm diğer sayfalar menüde).
   const mobileBottomTabs = [
+    { id: 'home', icon: LayoutDashboard, label: 'Ana Sayfa' },
     { id: 'movies', icon: Film, label: 'Filmler' },
     { id: 'series', icon: Tv, label: 'Diziler' },
-    { id: 'network', icon: Users, label: 'Sinevia Ağı' },
     { id: 'market', icon: ShoppingBag, label: 'Pazar' },
-    { id: 'achievements', icon: Trophy, label: 'Başarımlar' },
-    { id: 'settings', icon: Settings, label: 'Ayarlar' },
+    { id: 'menu', icon: Menu, label: 'Menü' },
   ] as const;
+  const primaryMobileIds = ['home', 'movies', 'series', 'market'];
 
   useEffect(() => {
     const checkModals = () => {
@@ -1096,40 +1105,56 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
               <ButtonShimmer />
             </button>
 
-            {navItems.map((item) => {
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => handleMobileMenuClick(item.id as TabId)}
-                  data-tutorial={`nav-${item.id}`}
-                  className={`relative flex items-center gap-3 px-3.5 py-3 rounded-xl text-[13px] font-bold transition-all ${
-                    isActive
-                      ? 'text-gold-400 bg-ink-800'
-                      : 'text-ink-300 bg-ink-900/60 hover:bg-ink-800/50 hover:text-ink-100'
-                  }`}
-                  style={isActive ? activePillStyle : undefined}
-                >
-                  <item.icon size={19} className={isActive ? 'scale-110' : ''} />
-                  <span className="tracking-wide">{item.label}</span>
-                  {isActive && <ActiveRail />}
-                </button>
-              );
-            })}
+            {navGroups.map((group) => (
+              <div key={group.id} className="mt-2 first:mt-0">
+                <div className="px-3 pb-1.5 pt-1 text-[10px] font-extrabold tracking-[0.16em] uppercase text-ink-500">
+                  {group.label}
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  {group.ids.map((id) => {
+                    const item = navItemById(id);
+                    const isActive = activeTab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => handleMobileMenuClick(item.id as TabId)}
+                        data-tutorial={`nav-${item.id}`}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={`relative flex items-center gap-3 px-3.5 py-3 rounded-xl text-[13px] font-bold transition-all ${
+                          isActive
+                            ? 'text-gold-400 bg-ink-800'
+                            : 'text-ink-300 bg-ink-900/60 hover:bg-ink-800/50 hover:text-ink-100'
+                        }`}
+                        style={isActive ? activePillStyle : undefined}
+                      >
+                        <item.icon size={19} className={isActive ? 'scale-110' : ''} />
+                        <span className="tracking-wide">
+                          {item.id === 'network' && !networkUser ? 'Hesabını Bağla' : item.label}
+                        </span>
+                        {isActive && <ActiveRail />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
 
-            <button
-              onClick={() => handleMobileMenuClick('settings')}
-              className={`relative flex items-center gap-3 px-3.5 py-3 rounded-xl text-[13px] font-bold transition-all ${
-                activeTab === 'settings'
-                  ? 'text-gold-400 bg-ink-800'
-                  : 'text-ink-300 bg-ink-900/60 hover:bg-ink-800/50 hover:text-ink-100'
-              }`}
-              style={activeTab === 'settings' ? activePillStyle : undefined}
-            >
-              <Settings size={19} />
-              <span className="tracking-wide">Ayarlar</span>
-              {activeTab === 'settings' && <ActiveRail />}
-            </button>
+            <div className="mt-2 pt-2 border-t border-ink-800/60 flex flex-col gap-1.5">
+              <button
+                onClick={() => handleMobileMenuClick('settings')}
+                aria-current={activeTab === 'settings' ? 'page' : undefined}
+                className={`relative flex items-center gap-3 px-3.5 py-3 rounded-xl text-[13px] font-bold transition-all ${
+                  activeTab === 'settings'
+                    ? 'text-gold-400 bg-ink-800'
+                    : 'text-ink-300 bg-ink-900/60 hover:bg-ink-800/50 hover:text-ink-100'
+                }`}
+                style={activeTab === 'settings' ? activePillStyle : undefined}
+              >
+                <Settings size={19} />
+                <span className="tracking-wide">Ayarlar</span>
+                {activeTab === 'settings' && <ActiveRail />}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -1155,9 +1180,6 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
               <h1 className="text-[23px] font-black tracking-[-0.03em] uppercase leading-none text-white whitespace-nowrap">
                 SINE<span style={accentTextStyle}>VIA</span>
               </h1>
-              <span className="block mt-1.5 text-[9px] font-bold tracking-[0.28em] uppercase text-ink-500 whitespace-nowrap">
-                Kayıt Defteri
-              </span>
             </div>
           </div>
           <span
@@ -1168,46 +1190,54 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
         </button>
 
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto hide-scrollbar" data-tutorial="nav-tabs">
-          <div className="px-3 pb-2 pt-1 text-[9px] font-bold tracking-[0.24em] uppercase text-ink-500 opacity-80">
-            Bölümler
-          </div>
-          {navItems.map((item) => {
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => onTabChange(item.id as TabId)}
-                data-tutorial={`nav-${item.id}`}
-                className={`relative w-full flex items-center gap-3 px-3.5 py-[11px] rounded-xl transition-all duration-300 font-bold text-[12.5px] tracking-[0.06em] uppercase whitespace-nowrap group ${
-                  isActive
-                    ? 'bg-gold-500/20 text-gold-400 border'
-                    : 'text-ink-400 hover:bg-ink-800/50 hover:text-white hover:translate-x-[3px] border border-transparent'
-                }`}
-                style={isActive ? { ...activePillStyle, ...ACTIVE_PILL_TEXT } : undefined}
-              >
-                <item.icon size={17} className={`transition-transform duration-300 shrink-0 ${isActive ? 'scale-110' : 'group-hover:scale-110'}`} />
-                <span>{item.label}</span>
-                {(navCounts[item.id as TabId] ?? 0) > 0 && (
-                  <span
-                    className="ml-auto inline-flex items-center px-1.5 py-[3px] rounded-md text-[10px] font-bold leading-none"
-                    style={{
-                      fontFamily: MONO,
-                      color: isActive ? 'var(--text-main, #f4f4f2)' : 'var(--muted, #8a8a94)',
-                      background: isActive
-                        ? 'color-mix(in srgb, var(--text-main, #f4f4f2) 12%, transparent)'
-                        : 'var(--surface, rgba(255,255,255,.05))',
-                      border: `1px solid ${isActive
-                        ? 'color-mix(in srgb, var(--text-main, #f4f4f2) 30%, transparent)'
-                        : 'var(--line, var(--border-dim, rgba(255,255,255,.10)))'}`,
-                    }}
-                  >
-                    {navCounts[item.id as TabId]}
-                  </span>
-                )}
-                {isActive && <ActiveRail />}
-              </button>
-            );
-          })}
+          {navGroups.map((group, groupIndex) => (
+            <div key={group.id} className={groupIndex === 0 ? '' : 'pt-3'}>
+              <div className="px-3 pb-2 pt-1 text-[10px] font-extrabold tracking-[0.16em] uppercase text-ink-500">
+                {group.label}
+              </div>
+              <div className="space-y-1">
+                {group.ids.map((id) => {
+                  const item = navItemById(id);
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => onTabChange(item.id as TabId)}
+                      data-tutorial={`nav-${item.id}`}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`relative w-full flex items-center gap-3 px-3.5 py-[11px] rounded-xl transition-all duration-300 font-bold text-[12.5px] tracking-[0.04em] whitespace-nowrap group ${
+                        isActive
+                          ? 'bg-gold-500/20 text-gold-400 border'
+                          : 'text-ink-400 hover:bg-ink-800/50 hover:text-white hover:translate-x-[3px] border border-transparent'
+                      }`}
+                      style={isActive ? { ...activePillStyle, ...ACTIVE_PILL_TEXT } : undefined}
+                    >
+                      <item.icon size={17} aria-hidden="true" className={`transition-transform duration-300 shrink-0 ${isActive ? 'scale-110' : 'group-hover:scale-110'}`} />
+                      <span>{item.label}</span>
+                      {(navCounts[item.id as TabId] ?? 0) > 0 && (
+                        <span
+                          className="ml-auto inline-flex items-center px-1.5 py-[3px] rounded-md text-[10px] font-bold leading-none"
+                          style={{
+                            fontFamily: MONO,
+                            color: isActive ? 'var(--text-main, #f4f4f2)' : 'var(--muted, #8a8a94)',
+                            background: isActive
+                              ? 'color-mix(in srgb, var(--text-main, #f4f4f2) 12%, transparent)'
+                              : 'var(--surface, rgba(255,255,255,.05))',
+                            border: `1px solid ${isActive
+                              ? 'color-mix(in srgb, var(--text-main, #f4f4f2) 30%, transparent)'
+                              : 'var(--line, var(--border-dim, rgba(255,255,255,.10)))'}`,
+                          }}
+                        >
+                          {navCounts[item.id as TabId]}
+                        </span>
+                      )}
+                      {isActive && <ActiveRail />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
 
         <div className="p-3 border-t border-ink-800/60 space-y-2">
@@ -1311,14 +1341,26 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
                 window.dispatchEvent(new CustomEvent('sinevia-open-network-auth'));
               }
             }}
+            aria-label={networkUser ? 'Sinevia Ağı sayfasına git' : 'Hesabını bağla'}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-ink-900/60 border border-ink-800/60 text-ink-400 hover:text-ink-100 hover:border-ink-700 font-extrabold text-[11.5px] tracking-[0.1em] uppercase whitespace-nowrap transition-all duration-300 hover:-translate-y-[2px] shrink-0"
           >
-            <Users size={15} />
+            {networkUser ? (
+              <span
+                aria-hidden="true"
+                className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black text-white bg-gradient-to-br from-gold-400 to-amber-600 border border-white/20"
+              >
+                {(nickname || 'S').trim().charAt(0).toUpperCase()}
+              </span>
+            ) : (
+              <Users size={15} aria-hidden="true" />
+            )}
             {networkUser ? 'Sinevia Ağı' : 'Hesabını Bağla'}
           </button>
 
           <span aria-hidden className="absolute left-0 right-0 bottom-[-1px] h-px pointer-events-none" style={{ background: TOPBAR_HAIRLINE }} />
         </header>
+
+        <ConnectionStatusStrip />
 
         <div ref={mainScrollRef} id="main-scroll" onScroll={handleScroll} className="flex-1 overflow-y-auto p-3.5 sm:p-4 md:p-8 relative custom-scrollbar pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-8">
           {(pullDistance > 0 || isRefreshing) && (
@@ -1335,31 +1377,44 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
         </div>
       </main>
 
-      {/* MOBİL: AKILLI SABİT ALT NAVİGASYON BARI (6 Sekme — En Sağda Ayarlar) */}
+      {/* MOBİL: AKILLI SABİT ALT NAVİGASYON BARI (5 Sekme — 4 ana sayfa + Menü) */}
       <nav
-        className={`md:hidden fixed bottom-0 inset-x-0 min-h-[62px] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-ink-900/80 backdrop-blur-2xl border-t border-ink-800/60 z-[58] grid grid-cols-6 px-1 shadow-[0_-8px_25px_rgba(0,0,0,0.6)] transition-transform duration-300 ease-in-out ${
+        aria-label="Mobil alt menü"
+        className={`md:hidden fixed bottom-0 inset-x-0 min-h-[62px] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-ink-900/80 backdrop-blur-2xl border-t border-ink-800/60 z-[58] grid grid-cols-5 px-1 shadow-[0_-8px_25px_rgba(0,0,0,0.6)] transition-transform duration-300 ease-in-out ${
           isNavVisible && !isModalOpen ? 'translate-y-0' : 'translate-y-[120%]'
         }`}
         style={glassSurface}
       >
         <span aria-hidden className="absolute inset-x-0 top-0 h-px pointer-events-none" style={{ background: TOPBAR_HAIRLINE }} />
         {mobileBottomTabs.map((tab) => {
-          const isActive = activeTab === tab.id;
+          const isMenuTab = tab.id === 'menu';
+          const isActive = isMenuTab
+            ? isMobileMenuOpen || !primaryMobileIds.includes(activeTab)
+            : activeTab === tab.id;
           const Icon = tab.icon;
           return (
             <button
               key={tab.id}
               type="button"
-              onClick={() => handleMobileMenuClick(tab.id as TabId)}
+              onClick={() => {
+                if (isMenuTab) {
+                  setIsMobileMenuOpen((open) => !open);
+                } else {
+                  handleMobileMenuClick(tab.id as TabId);
+                }
+              }}
+              aria-label={isMenuTab ? 'Tüm menüyü aç' : tab.label}
+              aria-current={!isMenuTab && isActive ? 'page' : undefined}
+              aria-expanded={isMenuTab ? isMobileMenuOpen : undefined}
               data-tutorial={`nav-${tab.id}`}
-              className={`relative flex flex-col items-center justify-center gap-1 rounded-xl my-1.5 transition-all ${
+              className={`sv-tap relative flex flex-col items-center justify-center gap-1 rounded-xl my-1.5 transition-all ${
                 isActive ? 'text-gold-400 bg-gold-500/10' : 'text-ink-400 hover:text-ink-200'
               }`}
               style={isActive ? { backgroundImage: activePillStyle.backgroundImage } : undefined}
             >
-              <Icon size={19} className={isActive ? 'scale-110' : ''} />
-              <span className={`text-[9px] tracking-tight whitespace-nowrap ${isActive ? 'font-black' : 'font-semibold'}`}>
-                {tab.id === 'network' && !networkUser ? 'Hesabını Bağla' : tab.label}
+              <Icon size={19} aria-hidden="true" className={isActive ? 'scale-110' : ''} />
+              <span className={`text-[10px] tracking-tight whitespace-nowrap ${isActive ? 'font-black' : 'font-semibold'}`}>
+                {tab.label}
               </span>
             </button>
           );
