@@ -4,7 +4,6 @@ import {
   Check,
   Crown,
   History,
-  MoreHorizontal,
   Package,
   RefreshCw,
   ScrollText,
@@ -52,14 +51,8 @@ import {
 } from '../lib/marketItems';
 import { localDayKey, todayStr } from '../lib/utils';
 
-type Tab =
-  | 'pazar'
-  | 'gorevler'
-  | 'item'
-  | 'kozmetik'
-  | 'koleksiyon'
-  | 'envanter'
-  | 'cuzdan';
+type Tab = 'pazar' | 'gorevler' | 'envanter' | 'cuzdan';
+type MarketSubTab = 'vitrin' | 'islevsel' | 'kozmetik' | 'koleksiyon';
 
 interface PurchaseTarget {
   id: string;
@@ -76,30 +69,65 @@ interface PurchaseTarget {
 const TABS: { id: Tab; label: string; icon: typeof ShoppingBag }[] = [
   { id: 'pazar', label: 'Pazar', icon: Store },
   { id: 'gorevler', label: 'Görevler', icon: ScrollText },
-  { id: 'item', label: 'İşlevsel', icon: Wand2 },
-  { id: 'kozmetik', label: 'Görünüm', icon: Crown },
-  { id: 'koleksiyon', label: 'Koleksiyon Kartları', icon: Trophy },
   { id: 'envanter', label: 'Envanter', icon: Package },
   { id: 'cuzdan', label: 'Cüzdan', icon: History },
 ];
 
-const MOBILE_PRIMARY_TABS: Tab[] = ['pazar', 'gorevler', 'item', 'envanter'];
-const MOBILE_SECONDARY_TABS: Tab[] = ['kozmetik', 'koleksiyon', 'cuzdan'];
+const MARKET_SUBTABS: { id: MarketSubTab; label: string; icon: typeof ShoppingBag }[] = [
+  { id: 'vitrin', label: 'Vitrin', icon: Sparkles },
+  { id: 'islevsel', label: 'İşlevsel', icon: Wand2 },
+  { id: 'kozmetik', label: 'Kozmetik', icon: Crown },
+  { id: 'koleksiyon', label: 'Koleksiyon Kartları', icon: Trophy },
+];
+
 const MARKET_TAB_ALIASES: Record<string, Tab> = {
-  // Eski "vitrin" yönlendirmeleri artık doğrudan Pazar'a düşer.
   vitrin: 'pazar',
   pazar: 'pazar',
   market: 'pazar',
   gorevler: 'gorevler',
   gorev: 'gorevler',
-  kozmetik: 'kozmetik',
-  koleksiyon: 'koleksiyon',
-  item: 'item',
+  // Eski üst sekmeler artık Pazar alt bölümlerine yönlenir.
+  item: 'pazar',
+  islevsel: 'pazar',
+  kozmetik: 'pazar',
+  gorunum: 'pazar',
+  koleksiyon: 'pazar',
   envanter: 'envanter',
   inventory: 'envanter',
   cuzdan: 'cuzdan',
   wallet: 'cuzdan',
 };
+
+const MARKET_SUBTAB_ALIASES: Record<string, MarketSubTab> = {
+  vitrin: 'vitrin',
+  pazar: 'vitrin',
+  market: 'vitrin',
+  item: 'islevsel',
+  islevsel: 'islevsel',
+  kozmetik: 'kozmetik',
+  gorunum: 'kozmetik',
+  koleksiyon: 'koleksiyon',
+};
+
+function resolveMarketLocation(requested: string): { tab: Tab; sub: MarketSubTab | null } | null {
+  const nextTab = MARKET_TAB_ALIASES[requested];
+  if (!nextTab) return null;
+  return { tab: nextTab, sub: MARKET_SUBTAB_ALIASES[requested] ?? null };
+}
+
+function readInitialMarketLocation(): { tab: Tab; sub: MarketSubTab } {
+  try {
+    const requested = sessionStorage.getItem('sinevia-market-tab');
+    if (requested) {
+      sessionStorage.removeItem('sinevia-market-tab');
+      const resolved = resolveMarketLocation(requested);
+      if (resolved) return { tab: resolved.tab, sub: resolved.sub ?? 'vitrin' };
+    }
+  } catch {
+    // Depolama kapalıysa varsayılan Pazar.
+  }
+  return { tab: 'pazar', sub: 'vitrin' };
+}
 
 const KIND_LABELS: Record<string, string> = {
   frame: 'Profil Çerçevesi',
@@ -157,21 +185,9 @@ export default function MarketPage() {
   } = useQuests();
   const { notifyEvent } = useTutorial();
 
-  const [tab, setTab] = useState<Tab>(() => {
-    // Pazar varsayılan sekmedir. Coin kısayolu yönlendirme sırasında
-    // Cüzdan hedefini bırakır.
-    try {
-      const requested = sessionStorage.getItem('sinevia-market-tab');
-      if (requested) {
-        sessionStorage.removeItem('sinevia-market-tab');
-        return MARKET_TAB_ALIASES[requested] || 'pazar';
-      }
-    } catch {
-      // Depolama kapalıysa varsayılan Pazar.
-    }
-    return 'pazar';
-  });
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [initialMarketLocation] = useState(readInitialMarketLocation);
+  const [tab, setTab] = useState<Tab>(initialMarketLocation.tab);
+  const [marketSubTab, setMarketSubTab] = useState<MarketSubTab>(initialMarketLocation.sub);
   const [target, setTarget] = useState<PurchaseTarget | null>(null);
   const [detailEntry, setDetailEntry] = useState<
     | { kind: 'contract'; contract: ContractDef; quantity: number }
@@ -183,8 +199,11 @@ export default function MarketPage() {
   useEffect(() => {
     const handleOpenTab = (e: Event) => {
       const detail = String((e as CustomEvent).detail || '');
-      const next = MARKET_TAB_ALIASES[detail];
-      if (next) setTab(next);
+      const next = resolveMarketLocation(detail);
+      if (next) {
+        setTab(next.tab);
+        if (next.sub) setMarketSubTab(next.sub);
+      }
     };
     window.addEventListener('sinevia-open-market-tab', handleOpenTab);
     return () => window.removeEventListener('sinevia-open-market-tab', handleOpenTab);
@@ -550,10 +569,6 @@ export default function MarketPage() {
     />
   );
 
-  const activeSecondaryTab = MOBILE_SECONDARY_TABS.includes(tab)
-    ? TABS.find((entry) => entry.id === tab)
-    : undefined;
-
   const renderInventoryCard = (entry: { itemId: string; quantity: number }) => {
     const contractId = parseContractItemId(entry.itemId);
                     const contract = contractId ? CONTRACT_MAP.get(contractId) : undefined;
@@ -819,129 +834,144 @@ export default function MarketPage() {
         </div>
       )}
 
-      {/* Sekme Navigasyonu — mobilde 4 ana sekme + Diğer */}
-      <div data-tutorial="market-tabs" className="relative mt-4 md:hidden">
-        <nav className="grid grid-cols-5 gap-1 rounded-2xl border border-white/10 bg-ink-900/75 p-1 backdrop-blur-md">
-          {MOBILE_PRIMARY_TABS.map((id) => {
-            const entry = TABS.find((candidate) => candidate.id === id)!;
-            const Icon = entry.icon;
-            const active = tab === id;
-            return (
-              <button
-                key={id}
-                data-tutorial={`market-tab-${id}`}
-                onClick={() => { setTab(id); setMoreOpen(false); }}
-                className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[9px] font-black leading-none transition-all ${
-                  active
-                    ? 'bg-gradient-to-r from-gold-400 to-amber-500 text-ink-950 shadow-[0_4px_15px_-3px_rgba(245,158,11,0.5)]'
-                    : 'text-ink-300'
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                <span className="truncate">{entry.label}</span>
-              </button>
-            );
-          })}
-          <button
-            onClick={() => setMoreOpen((open) => !open)}
-            className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[9px] font-black leading-none transition-all ${
-              activeSecondaryTab || moreOpen
-                ? 'bg-white/10 text-white'
-                : 'text-ink-300'
-            }`}
-          >
-            <MoreHorizontal className="h-4 w-4" />
-            <span className="truncate">{activeSecondaryTab?.label || 'Diğer'}</span>
-          </button>
-        </nav>
-        {moreOpen && (
-          <div className="absolute inset-x-0 top-full z-30 mt-2 grid grid-cols-3 gap-1 rounded-2xl border border-white/10 bg-ink-950/95 p-1.5 shadow-2xl backdrop-blur-xl">
-            {MOBILE_SECONDARY_TABS.map((id) => {
-              const entry = TABS.find((candidate) => candidate.id === id)!;
-              const Icon = entry.icon;
-              const active = tab === id;
-              return (
-                <button
-                  key={id}
-                  onClick={() => { setTab(id); setMoreOpen(false); }}
-                  className={`flex flex-col items-center gap-1 rounded-xl px-2 py-2.5 text-[10px] font-bold transition ${
-                    active ? 'bg-gold-500/20 text-gold-200' : 'text-ink-300 hover:bg-white/5 hover:text-white'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {entry.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      <nav data-tutorial="market-tabs" className="mt-6 hidden gap-1.5 overflow-x-auto rounded-2xl border border-white/10 bg-ink-900/75 p-1.5 backdrop-blur-md md:flex">
+      {/* Sekme Navigasyonu — 4 üst sekme: Pazar, Görevler, Envanter, Cüzdan */}
+      <nav
+        data-tutorial="market-tabs"
+        aria-label="Pazar bölümleri"
+        className="mt-4 grid grid-cols-4 gap-1 rounded-2xl border border-white/10 bg-ink-900/75 p-1 backdrop-blur-md md:mt-6 md:flex md:gap-1.5 md:p-1.5"
+      >
         {TABS.map((entry) => {
           const Icon = entry.icon;
           const active = tab === entry.id;
           return (
             <button
               key={entry.id}
+              type="button"
               data-tutorial={`market-tab-${entry.id}`}
+              aria-current={active ? 'page' : undefined}
               onClick={() => setTab(entry.id)}
-              className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black transition-all duration-200 sm:text-sm ${
+              className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[9px] font-black leading-none transition-all md:inline-flex md:shrink-0 md:flex-row md:gap-2 md:px-4 md:py-2.5 md:text-sm ${
                 active
                   ? 'bg-gradient-to-r from-gold-400 to-amber-500 text-ink-950 shadow-[0_4px_15px_-3px_rgba(245,158,11,0.5)]'
                   : 'text-ink-300 hover:bg-white/5 hover:text-white'
               }`}
             >
-              <Icon className="h-4 w-4" /> {entry.label}
+              <Icon className="h-4 w-4" aria-hidden="true" />
+              <span className="truncate">{entry.label}</span>
             </button>
           );
         })}
       </nav>
 
-      {/* PAZAR SEKMESİ — görevler hariç tüm satın alınabilir eşyalar */}
+      {/* PAZAR SEKMESİ — alt bölümler: Vitrin, İşlevsel, Kozmetik, Koleksiyon Kartları */}
       {tab === 'pazar' && (
         <div data-tutorial="market-items">
-          <GridSection
-            title="İşlevsel İtemler"
-            subtitle="Görev, seri ve XP akışını doğrudan etkileyen güçlendirmeler."
+          <div
+            role="tablist"
+            aria-label="Pazar alt bölümleri"
+            className="mt-4 flex gap-1.5 overflow-x-auto rounded-2xl border border-white/10 bg-ink-900/60 p-1.5 hide-scrollbar"
           >
-            {MARKET_ITEMS.filter((item) => item.kind === 'utility').map(renderItemCard)}
-          </GridSection>
+            {MARKET_SUBTABS.map((entry) => {
+              const Icon = entry.icon;
+              const active = marketSubTab === entry.id;
+              return (
+                <button
+                  key={entry.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  data-tutorial={`market-subtab-${entry.id}`}
+                  onClick={() => setMarketSubTab(entry.id)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-[11px] font-black transition-all sm:text-xs ${
+                    active
+                      ? 'border-white/15 bg-white/12 text-white'
+                      : 'border-transparent text-ink-400 hover:bg-white/5 hover:text-white'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  {entry.label}
+                </button>
+              );
+            })}
+          </div>
 
-          <GridSection
-            title="Kalıcı Gelişim"
-            subtitle="Bir kez alınır, hesabına kalıcı olarak eklenir."
-          >
-            {MARKET_ITEMS.filter((item) => item.kind === 'perk').map(renderItemCard)}
-          </GridSection>
+          {marketSubTab === 'vitrin' && (
+            <>
+              <GridSection
+                title="İşlevsel İtemler"
+                subtitle="Görev, seri ve XP akışını doğrudan etkileyen güçlendirmeler."
+              >
+                {MARKET_ITEMS.filter((item) => item.kind === 'utility').map(renderItemCard)}
+              </GridSection>
 
-          <GridSection title="Profil Kozmetikleri" subtitle="Çerçeve, unvan ve rozetler.">
-            {MARKET_ITEMS.filter(
-              (item) => item.kind === 'frame' || item.kind === 'title' || item.kind === 'badge',
-            ).map(renderItemCard)}
-          </GridSection>
+              <GridSection
+                title="Kalıcı Gelişim"
+                subtitle="Bir kez alınır, hesabına kalıcı olarak eklenir."
+              >
+                {MARKET_ITEMS.filter((item) => item.kind === 'perk').map(renderItemCard)}
+              </GridSection>
 
-          <GridSection title="Profil Arka Planları" subtitle="Profilini bir sahne gibi tasarla.">
-            {MARKET_ITEMS.filter((item) => item.kind === 'background').map(renderItemCard)}
-          </GridSection>
+              <GridSection title="Profil Kozmetikleri" subtitle="Çerçeve, unvan ve rozetler.">
+                {MARKET_ITEMS.filter(
+                  (item) => item.kind === 'frame' || item.kind === 'title' || item.kind === 'badge',
+                ).map(renderItemCard)}
+              </GridSection>
 
-          <GridSection title="İsim Efektleri" subtitle="Adın akışta ve profilde öne çıksın.">
-            {MARKET_ITEMS.filter((item) => item.kind === 'nameEffect').map(renderItemCard)}
-          </GridSection>
+              <GridSection title="Profil Arka Planları" subtitle="Profilini bir sahne gibi tasarla.">
+                {MARKET_ITEMS.filter((item) => item.kind === 'background').map(renderItemCard)}
+              </GridSection>
 
-          <GridSection
-            title="Koleksiyon Kartları"
-            subtitle="Sinema tarihine ait kalıcı koleksiyon parçaları."
-          >
-            {MARKET_ITEMS.filter((item) => item.kind === 'collectible').map(renderItemCard)}
-          </GridSection>
+              <GridSection title="İsim Efektleri" subtitle="Adın akışta ve profilde öne çıksın.">
+                {MARKET_ITEMS.filter((item) => item.kind === 'nameEffect').map(renderItemCard)}
+              </GridSection>
 
-          <GridSection
-            title="Sezonluk Lüks"
-            subtitle="Uzun vadeli birikim hedefi; yalnızca kozmetik, oyun gücü yok."
-          >
-            {SEASONAL_ITEMS.map(renderItemCard)}
-          </GridSection>
+              <GridSection
+                title="Koleksiyon Kartları"
+                subtitle="Sinema tarihine ait kalıcı koleksiyon parçaları."
+              >
+                {MARKET_ITEMS.filter((item) => item.kind === 'collectible').map(renderItemCard)}
+              </GridSection>
+
+              <GridSection
+                title="Sezonluk Lüks"
+                subtitle="Uzun vadeli birikim hedefi; yalnızca kozmetik, oyun gücü yok."
+              >
+                {SEASONAL_ITEMS.map(renderItemCard)}
+              </GridSection>
+            </>
+          )}
+
+          {marketSubTab === 'islevsel' && (
+            <>
+              <GridSection title="İşlevsel Güçlendirmeler">
+                {MARKET_ITEMS.filter((item) => item.kind === 'utility').map(renderItemCard)}
+              </GridSection>
+              <GridSection title="Kalıcı Gelişim">
+                {MARKET_ITEMS.filter((item) => item.kind === 'perk').map(renderItemCard)}
+              </GridSection>
+            </>
+          )}
+
+          {marketSubTab === 'kozmetik' && (
+            <GridSection title="Prestij Kozmetikleri">
+              {storeItems
+                .filter(
+                  (item) =>
+                    item.kind === 'frame' ||
+                    item.kind === 'title' ||
+                    item.kind === 'badge' ||
+                    item.kind === 'background' ||
+                    item.kind === 'nameEffect',
+                )
+                .map(renderItemCard)}
+            </GridSection>
+          )}
+
+          {marketSubTab === 'koleksiyon' && (
+            <GridSection title="Sinema Tarihi Koleksiyon Kartları">
+              {MARKET_ITEMS.filter((item) => item.kind === 'collectible').map(renderItemCard)}
+            </GridSection>
+          )}
         </div>
       )}
 
@@ -959,7 +989,7 @@ export default function MarketPage() {
               <button
                 onClick={() => {
                   if (inventoryQuantity(market, 'util_contract_reroll') <= 0) {
-                    showToast('Görev yenileme jetonun yok. İtem sekmesinden alabilirsin.', 'info');
+                    showToast('Görev yenileme jetonun yok. Pazar → İşlevsel bölümünden alabilirsin.', 'info');
                     return;
                   }
                   activateItem('util_contract_reroll', 'contract_reroll', 'Görev yenileme');
@@ -1020,43 +1050,6 @@ export default function MarketPage() {
             soldOutIds={purchasedContracts}
           />
         </section>
-      )}
-
-      {/* KOZMETİK SEKMESİ */}
-      {tab === 'kozmetik' && (
-        <>
-          <GridSection title="Prestij Kozmetikleri">
-            {storeItems
-              .filter(
-                (item) =>
-                  item.kind === 'frame' ||
-                  item.kind === 'title' ||
-                  item.kind === 'badge' ||
-                  item.kind === 'background' ||
-                  item.kind === 'nameEffect',
-              )
-              .map(renderItemCard)}
-          </GridSection>
-        </>
-      )}
-
-      {/* KOLEKSİYON SEKMESİ */}
-      {tab === 'koleksiyon' && (
-        <GridSection title="Sinema Tarihi Koleksiyon Kartları">
-          {MARKET_ITEMS.filter((item) => item.kind === 'collectible').map(renderItemCard)}
-        </GridSection>
-      )}
-
-      {/* İŞLEVSEL İTEM SEKMESİ */}
-      {tab === 'item' && (
-        <>
-          <GridSection title="İşlevsel Güçlendirmeler">
-            {MARKET_ITEMS.filter((item) => item.kind === 'utility').map(renderItemCard)}
-          </GridSection>
-          <GridSection title="Kalıcı Gelişim">
-            {MARKET_ITEMS.filter((item) => item.kind === 'perk').map(renderItemCard)}
-          </GridSection>
-        </>
       )}
 
       {/* ENVANTER SEKMESİ */}
