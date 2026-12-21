@@ -2331,7 +2331,15 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
   return applyAchievements(nextState, skipRatingUnlocks ? { skipRatingUnlocks: true } : undefined);
 }
 
-export interface ToastItem { id: string; message: string; type: 'success' | 'warning' | 'error' | 'info'; }export interface AchievementToastItem { id: string; achievementId?: string; achievementName: string; tier: string; icon: string; description: string; }
+export interface ToastItem {
+  id: string;
+  message: string;
+  type: 'success' | 'warning' | 'error' | 'info';
+  action?: { label: string; onClick: () => void };
+  duration?: number;
+}
+export interface ToastOptions { action?: { label: string; onClick: () => void }; duration?: number; }
+export interface AchievementToastItem { id: string; achievementId?: string; achievementName: string; tier: string; icon: string; description: string; }
 interface LevelUpData { newLevel: number; }
 interface SeasonCompleteData { seriesTitle: string; season: number; }
 /** XP barı kartının verisi — kaynak etiketi defter kaydından gelir. */
@@ -2382,7 +2390,7 @@ export interface AppContextValue {
   isHistoryArchiveOpen: boolean;
   openHistoryArchive: () => void;
   closeHistoryArchive: (reason?: 'snooze' | 'done') => void;
-  toasts: ToastItem[]; showToast: (m: string, t?: ToastItem['type']) => void; achievementToasts: AchievementToastItem[];
+  toasts: ToastItem[]; showToast: (m: string, t?: ToastItem['type'], options?: ToastOptions) => void; dismissToast: (id: string) => void; achievementToasts: AchievementToastItem[];
   levelUpData: LevelUpData | null; seasonCompleteData: SeasonCompleteData | null; dismissLevelUp: () => void; dismissSeasonComplete: () => void;
   toggleLockedNames: () => void; toggleBadgeDetails: () => void; toggleReducedMotion: () => void; toggleFastCelebrations: () => void; xpGainData: XpGainPayload | null;
   coinGainData: { amount: number; label: string } | null;
@@ -2514,7 +2522,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Buluttan uygulanan kayıtta updatedAt bump edilmez (yankı yüklemesi olmasın).
   const skipUpdatedAtBumpRef = useRef(false);
 
-  const [toasts, setToasts] = useReducer((state: ToastItem[], a: any) => { toastsRef.current = a.type === 'add' ? [...state, a.toast] : state.filter((t) => t.id !== a.id); return toastsRef.current; }, []);
+  const [toasts, setToasts] = useReducer((state: ToastItem[], a: any) => { if (a.type === 'add') { const next = [...state, a.toast]; toastsRef.current = next.length > 3 ? next.slice(next.length - 3) : next; } else { toastsRef.current = state.filter((t) => t.id !== a.id); } return toastsRef.current; }, []);
   const [achievementToasts, setAchievementToasts] = useReducer((state: AchievementToastItem[], a: any) => { achievementToastsRef.current = a.type === 'add' ? [...state, a.toast] : state.filter((t) => t.id !== a.id); return achievementToastsRef.current; }, []);
   const [levelUpData, setLevelUpData] = useReducer((_s: any, a: any) => a, null); const [seasonCompleteData, setSeasonCompleteData] = useReducer((_s: any, a: any) => a, null);
   const bootStartRef = useRef(Date.now()); // boot uzlaşma penceresi başlangıcı
@@ -3138,7 +3146,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setTimeout(() => { isProcessingToastRef.current = false; setQueueTick((t) => t + 1); }, QUEUE_STEP_DURATION_MS);
   }, [data.pendingToasts, levelUpData, seasonCompleteData, queueTick, showAchievementToast, isQuestCelebrating, isContractCelebrating, contractTick, animationTick, coinGainData]);
 
-  const showToast = useCallback((message: string, type: ToastItem['type'] = 'success') => {
+  const dismissToast = useCallback((id: string) => { setToasts({ type: 'remove', id }); }, []);
+  const showToast = useCallback((message: string, type: ToastItem['type'] = 'success', options?: ToastOptions) => {
     // SIRA: yalnızca TAM EKRAN kutlamalar (seviye/sezon/görev) açıksa/beke-
     // leniyorsa ertelenir (modal altında kaybolmasın) → 400ms aralıkla dener.
     // Başarım bildirimleri artık ERTELENMEZ: stackOffset ile üstüne kaydırılır.
@@ -3148,8 +3157,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return;
       }
       toastRetryRef.current = null;
-      const id = uid(); setToasts({ type: 'add', toast: { id, message, type } });
-      setTimeout(() => setToasts({ type: 'remove', id }), 2800);
+      const duplicate = toastsRef.current.find((t) => t.message === message && t.type === type);
+      const defaultDuration = type === 'warning' || type === 'error' ? 5000 : 3000;
+      const id = uid();
+      const toast: ToastItem = {
+        id,
+        message,
+        type,
+        action: options?.action,
+        duration: options?.duration ?? (options?.action ? 6000 : defaultDuration),
+      };
+      if (duplicate) {
+        setToasts({ type: 'remove', id: duplicate.id });
+        toast.id = uid();
+        toast.duration = options?.duration ?? duplicate.duration ?? toast.duration;
+        toast.action = options?.action ?? duplicate.action;
+      }
+      setToasts({ type: 'add', toast });
     };
     attempt();
   }, []);
@@ -4105,7 +4129,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     editMovie, editSeries, addCollection, deleteCollection, renameCollection, setMovieCollection, setMoviePastQueue,
     setSeriesPastQueue, rateSeriesBulk, clearSeriesRatings, clearSeriesEpisodeRatings,
     exportData, archiveHistory, openHistoryArchive, closeHistoryArchive, importData, importLegacyData, resetData, exportShareList, importShareList,
-    showToast, dismissLevelUp, dismissSeasonComplete, isContractCelebrating, contractCelebrationData, requestContractCelebration, dismissContractCelebration, toggleLockedNames, toggleBadgeDetails, toggleReducedMotion, toggleFastCelebrations, updateAIHistory,
+    showToast, dismissToast, dismissLevelUp, dismissSeasonComplete, isContractCelebrating, contractCelebrationData, requestContractCelebration, dismissContractCelebration, toggleLockedNames, toggleBadgeDetails, toggleReducedMotion, toggleFastCelebrations, updateAIHistory,
     addCriterion, editCriterion, deleteCriterion, updateAltWatchTemplate, updateTheme,
     addPlanItem, deletePlanItem, updatePlanItem, grantXp, grantCoins, grantContractReward, purchaseItem,
     equipItem, activateItem, pinContract, consumeEffect, setSeriesRuntime, markMarketIntroSeen, rerollMarket, grantItem, recordMarketOutcome,
@@ -4119,7 +4143,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // `useMemo`: yalnızca veri veya geçici durumlardan biri değişince yeni nesne üretilir;
   // aksi hâlde tüketiciler gereksiz yere yeniden render edilmez.
   const value = useMemo<AppContextValue>(() => ({
-    data, hydrated, syncStatus, cloudConflict, resolveCloudConflict, isQuestCelebrating, isHistoryArchiveOpen, setIsQuestCelebrating, setNickname, recoverIdentity, adoptNetworkIdentity, updateShowcase, addMovie, deleteMovie, startWatchingMovie, togglePauseWatchingMovie, cancelWatchingMovie, canRateMovieWithTimer, startRewatchingMovie, togglePauseRewatchingMovie, cancelRewatchingMovie, canRateRewatchWithTimer, rewatchMovie, watchMovie, unwatchMovie, updateHistoryRating, addSeries, deleteSeries, addEpisodes, restoreEpisodes, watchEpisode, canWatchEpisode, unwatchEpisode, deleteEpisode, addGenre, deleteGenre, renameGenre, addReviewTag, deleteReviewTag, renameReviewTag, setTagSentiment, editMovie, editSeries, addCollection, deleteCollection, renameCollection, setMovieCollection, setMoviePastQueue, setSeriesPastQueue, rateSeriesBulk, clearSeriesRatings, clearSeriesEpisodeRatings, exportData, archiveHistory, openHistoryArchive, closeHistoryArchive, importData, importLegacyData, resetData, exportShareList, importShareList, toasts, showToast, achievementToasts, levelUpData, seasonCompleteData, dismissLevelUp, dismissSeasonComplete, isContractCelebrating, contractCelebrationData, requestContractCelebration, dismissContractCelebration, setContractCompletionPending, toggleLockedNames, toggleBadgeDetails, toggleReducedMotion, toggleFastCelebrations, xpGainData, coinGainData, queuedCoinGain, levelUpQueuedRef, contractCelebratingRef, contractQueuedRef, questCelebratingRef, questQueuedRef, levelUpOpenRef, seasonOpenRef, seasonQueuedRef, xpGainOpenRef, updateAIHistory, addCriterion, editCriterion, deleteCriterion, updateAltWatchTemplate, updateTheme, weeklyPlan: data.weeklyPlan || [], addPlanItem, deletePlanItem, updatePlanItem, grantXp, grantCoins, grantContractReward, purchaseItem, equipItem, activateItem, pinContract, consumeEffect, setSeriesRuntime, markMarketIntroSeen, rerollMarket, grantItem, recordMarketOutcome, toggleNotifications, toggleShareWatched, toggleSharePastWatched, toggleSpecificNotification, forceXpSync, syncAchievements, forceCloudUpload, forceCloudDownload, abandonMedia, reviveMedia, resolveDuel, resolveDuelTie, skipDuel, setDuelRounds, applyCalibrationSuggestion, setExternalActions
+    data, hydrated, syncStatus, cloudConflict, resolveCloudConflict, isQuestCelebrating, isHistoryArchiveOpen, setIsQuestCelebrating, setNickname, recoverIdentity, adoptNetworkIdentity, updateShowcase, addMovie, deleteMovie, startWatchingMovie, togglePauseWatchingMovie, cancelWatchingMovie, canRateMovieWithTimer, startRewatchingMovie, togglePauseRewatchingMovie, cancelRewatchingMovie, canRateRewatchWithTimer, rewatchMovie, watchMovie, unwatchMovie, updateHistoryRating, addSeries, deleteSeries, addEpisodes, restoreEpisodes, watchEpisode, canWatchEpisode, unwatchEpisode, deleteEpisode, addGenre, deleteGenre, renameGenre, addReviewTag, deleteReviewTag, renameReviewTag, setTagSentiment, editMovie, editSeries, addCollection, deleteCollection, renameCollection, setMovieCollection, setMoviePastQueue, setSeriesPastQueue, rateSeriesBulk, clearSeriesRatings, clearSeriesEpisodeRatings, exportData, archiveHistory, openHistoryArchive, closeHistoryArchive, importData, importLegacyData, resetData, exportShareList, importShareList, toasts, showToast, dismissToast, achievementToasts, levelUpData, seasonCompleteData, dismissLevelUp, dismissSeasonComplete, isContractCelebrating, contractCelebrationData, requestContractCelebration, dismissContractCelebration, setContractCompletionPending, toggleLockedNames, toggleBadgeDetails, toggleReducedMotion, toggleFastCelebrations, xpGainData, coinGainData, queuedCoinGain, levelUpQueuedRef, contractCelebratingRef, contractQueuedRef, questCelebratingRef, questQueuedRef, levelUpOpenRef, seasonOpenRef, seasonQueuedRef, xpGainOpenRef, updateAIHistory, addCriterion, editCriterion, deleteCriterion, updateAltWatchTemplate, updateTheme, weeklyPlan: data.weeklyPlan || [], addPlanItem, deletePlanItem, updatePlanItem, grantXp, grantCoins, grantContractReward, purchaseItem, equipItem, activateItem, pinContract, consumeEffect, setSeriesRuntime, markMarketIntroSeen, rerollMarket, grantItem, recordMarketOutcome, toggleNotifications, toggleShareWatched, toggleSharePastWatched, toggleSpecificNotification, forceXpSync, syncAchievements, forceCloudUpload, forceCloudDownload, abandonMedia, reviveMedia, resolveDuel, resolveDuelTie, skipDuel, setDuelRounds, applyCalibrationSuggestion, setExternalActions
   }), [
     data, hydrated, syncStatus, cloudConflict, isQuestCelebrating, isHistoryArchiveOpen, toasts, achievementToasts,
     levelUpData, seasonCompleteData, isContractCelebrating, contractCelebrationData,

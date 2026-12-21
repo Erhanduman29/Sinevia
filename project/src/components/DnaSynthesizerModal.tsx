@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import {
   X,
   Dna,
@@ -47,6 +48,7 @@ type SelectionTab = 'library' | 'watched' | 'past';
 import { tmdbGet } from '../lib/edgeApi';
 
 export default function DnaSynthesizerModal({ onClose }: DnaSynthesizerModalProps) {
+  const dialogRef = useDialogA11y<HTMLDivElement>(onClose);
   const { data, watchMovie, editMovie } = useApp();
   const { notifyEvent } = useTutorial();
 
@@ -425,6 +427,11 @@ export default function DnaSynthesizerModal({ onClose }: DnaSynthesizerModalProp
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="DNA Sentezle"
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         className="relative w-full h-full sm:h-auto sm:max-h-[92dvh] max-w-4xl bg-ink-950/95 border-0 sm:border border-emerald-500/30 rounded-none sm:rounded-[2rem] overflow-hidden shadow-[0_25px_80px_rgba(0,0,0,0.9)] flex flex-col [padding-top:env(safe-area-inset-top)] [padding-bottom:env(safe-area-inset-bottom)] sm:!pt-0 sm:!pb-0"
       >

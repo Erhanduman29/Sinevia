@@ -87,6 +87,7 @@ function AppContent() {
   const {
     toasts,
     achievementToasts,
+    dismissToast,
     levelUpData,
     seasonCompleteData,
     dismissLevelUp,
@@ -294,7 +295,7 @@ function AppContent() {
           <CoinGainOverlay key={`${coinGainData.amount}-${coinGainData.label}`} amount={coinGainData.amount} label={coinGainData.label} />
         )}
 
-        <Toasts toasts={toasts} stackOffset={achievementToasts.length > 0 ? achievementToasts.length * 104 : 0} />
+        <Toasts toasts={toasts} stackOffset={achievementToasts.length > 0 ? achievementToasts.length * 104 : 0} onDismiss={dismissToast} />
         <AchievementToasts toasts={achievementToasts} />
 
         {showNetworkAuthModal && (

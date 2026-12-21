@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { X, Star, Sparkles, SlidersHorizontal, StickyNote, Award, Flame, ThumbsUp, Meh, Frown, Skull, Check, Wand2, RotateCcw, Minus, Plus, Tag, History, ShieldAlert, Film, Swords } from 'lucide-react'; // YENİ: ShieldAlert ikonu eklendi
 import { useApp, DEFAULT_REVIEW_TAGS, isPositiveTag } from '../context/AppContext';
 import { useTutorial } from '../context/TutorialContext';
@@ -74,6 +75,7 @@ export default function RatingModal({
   onClose,
 }: RatingModalProps) {
   const { data, resolveDuel } = useApp();
+  const dialogRef = useDialogA11y<HTMLDivElement>(onClose);
   const { notifyModalOpen, notifyModalClose, notifyEvent } = useTutorial();
   const criteriaList = data.criteria || [];
 
@@ -393,6 +395,11 @@ export default function RatingModal({
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${title} puanlama`}
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-xl h-[100dvh] sm:h-auto bg-ink-950/95 border-0 sm:border border-ink-700/80 rounded-none sm:rounded-[2rem] overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,0.85)] flex flex-col max-h-none sm:max-h-[92dvh] animate-fade-in-up pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:pt-0 sm:pb-0"
       >

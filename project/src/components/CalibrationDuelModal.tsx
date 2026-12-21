@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import {
   ArrowLeft,
   ArrowRight,
@@ -285,6 +286,7 @@ function KeyCap({ children }: { children: React.ReactNode }) {
 }
 
 export default function CalibrationDuelModal({ onClose }: CalibrationDuelModalProps) {
+  const dialogRef = useDialogA11y<HTMLDivElement>(onClose);
   const { movies, series, duelSeenPairs } = useLibrary();
   const { resolveDuel, resolveDuelTie, skipDuel, showToast } = useActions();
   const { duelRounds: settingsRounds } = useSettings();
@@ -500,6 +502,11 @@ export default function CalibrationDuelModal({ onClose }: CalibrationDuelModalPr
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Puan Düellosu"
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         style={{ background: SURFACE, borderColor: LINE, color: TEXT }}
         className="relative w-full max-w-xl sm:max-w-4xl lg:max-w-5xl border rounded-2xl sm:rounded-[1.75rem] overflow-hidden shadow-[0_30px_90px_rgba(0,0,0,0.9)] flex flex-col max-h-[96dvh] sm:max-h-[94dvh] animate-fade-in-up"

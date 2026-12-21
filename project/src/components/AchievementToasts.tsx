@@ -8,7 +8,7 @@ import { SineCoinIcon } from './CoinPill';
 
 export default function AchievementToasts({ toasts }: { toasts: AchievementToastItem[] }) {
   return (
-    <div className="fixed bottom-4 right-4 z-[250] flex flex-col gap-3 items-end pointer-events-none">
+    <div className="fixed bottom-4 right-4 z-[250] flex flex-col gap-3 items-end pointer-events-none" role="status" aria-live="polite" aria-atomic="false">
       {toasts.map((t) => (
         <AchievementToast key={t.id} toast={t} />
       ))}

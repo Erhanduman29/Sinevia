@@ -1,6 +1,7 @@
 import { AlertTriangle } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { SHORTCUT_CLOSE_EVENT } from '../lib/shortcuts';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 interface Props {
   title: string;
@@ -64,6 +65,8 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
 }: Props) {
+  const titleId = useId();
+  const dialogRef = useDialogA11y<HTMLDivElement>(onCancel);
   useEffect(() => {
     const handleCloseRequest = () => onCancel();
     window.addEventListener(SHORTCUT_CLOSE_EVENT, handleCloseRequest);
@@ -73,6 +76,11 @@ export default function ConfirmDialog({
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 animate-fade-in" onClick={onCancel} style={MODAL_OVERLAY_STYLE}>
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
         className="w-full max-w-sm animate-uvPop"
         onClick={(e) => e.stopPropagation()}
         style={MODAL_STYLE}
@@ -84,6 +92,7 @@ export default function ConfirmDialog({
           </div>
           <button
             onClick={onCancel}
+            aria-label={cancelLabel || 'Kapat'}
             className="w-9 h-9 rounded-[var(--r-sm,10px)] font-extrabold text-lg leading-none transition-all duration-250 flex-shrink-0"
             style={{
               background: 'rgba(255, 255, 255, .08)',
@@ -109,7 +118,7 @@ export default function ConfirmDialog({
           </button>
         </div>
         <div className="p-6">
-          <h2 className="text-xl font-extrabold text-white mb-2" style={{
+          <h2 id={titleId} className="text-xl font-extrabold text-white mb-2" style={{
             background: 'linear-gradient(100deg, #fff 35%, #A5A5AA)',
             WebkitBackgroundClip: 'text',
             backgroundClip: 'text',

@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import {
   X, Shuffle, Film, Tv, Sparkles, Clock, Calendar, Star, PlayCircle,
   ExternalLink, Search, Youtube, RotateCcw, Eye, Filter, Zap, User, Users,
@@ -34,6 +35,7 @@ export default function PickModal({
   onClose,
 }: PickModalProps) {
   const { data: appData } = useApp();
+  const dialogRef = useDialogA11y<HTMLDivElement>(onClose);
 
   // Eskiden izlenenler sırasındaki filmler çark aday havuzuna girmez
   const cleanUnwatchedMovies = useMemo(
@@ -247,6 +249,11 @@ export default function PickModal({
       `}</style>
 
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Ne izlesem secimi"
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-2xl h-[100dvh] sm:h-auto bg-ink-950/95 border-0 sm:border border-ink-700/80 rounded-none sm:rounded-[2rem] overflow-hidden shadow-[0_25px_80px_rgba(0,0,0,0.85)] flex flex-col max-h-none sm:max-h-[92dvh] animate-fade-in-up pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:pt-0 sm:pb-0"
       >

@@ -1358,3 +1358,150 @@ body.reduce-motion .animate-spin {
    ============================================================ */
 button:not(:disabled) { touch-action: manipulation; }
 button:not(:disabled):active { translate: 0 1px; scale: 0.985; }
+
+/* ============================================================
+   SINEVIA 5.6 — TASARIM TEMELLERİ (additive)
+   Mevcut tema değişkenlerini ezmez; yeni bileşenler için ortak
+   yüzey/çizgi/metin/yarıçap/gölge/hareket token'ları sağlar.
+   ============================================================ */
+:root {
+  --sv-surface-0: #08080b;
+  --sv-surface-1: #0e0e13;
+  --sv-surface-2: #15151c;
+  --sv-surface-3: #1c1c25;
+  --sv-line-soft: rgba(244, 244, 242, 0.07);
+  --sv-line: rgba(244, 244, 242, 0.12);
+  --sv-line-strong: rgba(244, 244, 242, 0.2);
+  --sv-text-1: #f4f4f2;
+  --sv-text-2: #c9c9cf;
+  --sv-text-3: #9b9ba6;
+  --sv-radius-sm: 10px;
+  --sv-radius-md: 14px;
+  --sv-radius-lg: 18px;
+  --sv-radius-xl: 22px;
+  --sv-shadow-1: 0 8px 24px -14px rgba(0, 0, 0, 0.8);
+  --sv-shadow-2: 0 24px 60px -28px rgba(0, 0, 0, 0.9);
+  --sv-ring: 0 0 0 2px #08080b, 0 0 0 4px rgba(245, 158, 11, 0.75);
+  --sv-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sv-dur-fast: 140ms;
+  --sv-dur-base: 220ms;
+  --sv-dur-slow: 320ms;
+}
+
+.sv-card {
+  background: linear-gradient(165deg, rgba(28, 28, 37, 0.86), rgba(14, 14, 19, 0.92));
+  border: 1px solid var(--sv-line-soft);
+  border-radius: var(--sv-radius-lg);
+  box-shadow: var(--sv-shadow-1), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.sv-card-hover {
+  transition: border-color var(--sv-dur-base) var(--sv-ease), transform var(--sv-dur-base) var(--sv-ease), box-shadow var(--sv-dur-base) var(--sv-ease);
+}
+.sv-card-hover:hover {
+  border-color: var(--sv-line-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--sv-shadow-2), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.sv-label {
+  font-size: 10px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sv-text-3);
+}
+.sv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0 1rem;
+  border-radius: var(--sv-radius-sm);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  transition: transform var(--sv-dur-fast) var(--sv-ease), border-color var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease);
+}
+.sv-btn:focus-visible,
+.sv-focus:focus-visible {
+  outline: none;
+  box-shadow: var(--sv-ring);
+}
+.sv-btn-primary {
+  color: #1a1205;
+  background: linear-gradient(140deg, #ffe08a 0%, #f5b52e 48%, #d98a14 100%);
+  border: 1px solid rgba(255, 224, 138, 0.55);
+  box-shadow: 0 10px 26px -14px rgba(245, 181, 46, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.sv-btn-secondary {
+  color: var(--sv-text-1);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--sv-line);
+  box-shadow: var(--sv-shadow-1), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.sv-btn-ghost {
+  color: var(--sv-text-2);
+  background: transparent;
+  border: 1px solid transparent;
+}
+.sv-btn-ghost:hover {
+  color: var(--sv-text-1);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--sv-line-soft);
+}
+.sv-btn-danger {
+  color: #fff;
+  background: linear-gradient(150deg, #ff6b7a 0%, #e8384f 50%, #8e1220 130%);
+  border: 1px solid rgba(255, 107, 122, 0.5);
+  box-shadow: 0 10px 26px -14px rgba(232, 56, 79, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.sv-input {
+  min-height: 42px;
+  border-radius: var(--sv-radius-sm);
+  border: 1px solid var(--sv-line);
+  background: rgba(8, 8, 11, 0.65);
+  color: var(--sv-text-1);
+  transition: border-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease);
+}
+.sv-input::placeholder { color: var(--sv-text-3); }
+.sv-input:focus {
+  outline: none;
+  border-color: rgba(245, 181, 46, 0.65);
+  box-shadow: 0 0 0 3px rgba(245, 181, 46, 0.14);
+}
+.sv-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sv-text-3);
+}
+
+/* Mobil dokunma hedefi: görünür boyutu değiştirmeden görünmez alan genişletir (G7). */
+@media (max-width: 767px) {
+  .sv-tap { position: relative; }
+  .sv-tap::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+    border-radius: 12px;
+  }
+}
+
+/* Sistem tercihi: hareketi azalt (G6). Uygulama içi reduce-motion ayarına ek. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin {
+    animation-duration: 1s !important;
+    animation-iteration-count: infinite !important;
+  }
+}

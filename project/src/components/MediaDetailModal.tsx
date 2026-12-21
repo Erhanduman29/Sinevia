@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import {
   X, Calendar, Clock, Star, Film, Tv, PlayCircle, ExternalLink, Search,
   User, Users, Sparkles, StickyNote, SlidersHorizontal, Youtube, Layers,
@@ -34,6 +35,7 @@ interface MediaDetailModalProps {
 }
 
 export default function MediaDetailModal({ target, onClose, senderRating }: MediaDetailModalProps) {
+  const dialogRef = useDialogA11y<HTMLDivElement>(onClose);
   const {
     data: appData, startWatchingMovie, togglePauseWatchingMovie,
     cancelWatchingMovie, canRateMovieWithTimer, watchMovie, watchEpisode, updateHistoryRating,
@@ -282,6 +284,11 @@ export default function MediaDetailModal({ target, onClose, senderRating }: Medi
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Yapım detayı"
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         className={`relative w-full max-w-4xl h-[100dvh] sm:h-auto bg-ink-900/95 rounded-none sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-none sm:max-h-[min(90dvh,100%)] animate-fade-in-up pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:pt-0 sm:pb-0 ${senderRating != null ? 'border-0 sm:border border-gold-500/40' : 'border-0 sm:border border-ink-700/80'}`}
       >
