@@ -2231,7 +2231,7 @@ export default function StatsPage() {
                     <span>
                       {inflation.pendingCount} filmde düello kaynaklı puan farkı 0.5 veya daha fazla.
                       Puanı kalibre değere çekmek için <span className="font-black">Puanı Değiştir</span> düğmesine dokun.
-                      Bu değişiklikler puan başarımlarını, görevleri ve pazar görevlerini tetiklemez;
+                      Bu değişiklikler puan başarımlarını, görevleri ve görev tekliflerini tetiklemez;
                       yalnızca <span className="font-black">Puan D?ellosu Ustası</span> başarımını besler.
                     </span>
                   </div>

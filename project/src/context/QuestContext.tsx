@@ -219,7 +219,7 @@ export function QuestProvider({ children }: { children: ReactNode }) {
     return evaluateContractProgress(def, activeContract.startedAt, data);
   }, [activeContract, data]);
 
-  // Pazar görevi tamamlandığında AppContext'in XP/başarım efektleri aynı
+  // Görev teklifi tamamlandığında AppContext'in XP/başarım efektleri aynı
   // commit'te araya girmesin. Layout effect, pasif efektlerden ÖNCE çalışır;
   // böylece sözleşme kutlaması gerçekten ilk sırada açılır.
   useLayoutEffect(() => {
@@ -233,7 +233,7 @@ export function QuestProvider({ children }: { children: ReactNode }) {
 
   const activateContract = (contractId: string): boolean => {
     if (questState.activeContract) {
-      showToast('Aynı anda yalnızca 1 pazar görevi aktif olabilir.', 'warning');
+      showToast('Aynı anda yalnızca 1 görev teklifi aktif olabilir.', 'warning');
       return false;
     }
     const def = CONTRACT_MAP.get(contractId);
@@ -306,14 +306,14 @@ export function QuestProvider({ children }: { children: ReactNode }) {
       'cancelled',
       def?.type === 'weekly',
       0,
-      `Görev iptali: ${def?.title || 'Pazar görevi'}`,
+      `Görev iptali: ${def?.title || 'Görev teklifi'}`,
       `contract-cancel:${questState.activeContract.instanceId}`,
     );
     commitQuestState((prev) => ({ ...prev, activeContract: null }));
     showToast(
       questState.activeContract.free
-        ? 'Ücretsiz pazar görevi iptal edildi.'
-        : 'Pazar görevi iptal edildi. Satın alınan görev tüketildi.',
+        ? 'Ücretsiz görev teklifi iptal edildi.'
+        : 'Görev teklifi iptal edildi. Satın alınan görev tüketildi.',
       'info',
     );
   };
@@ -411,7 +411,7 @@ export function QuestProvider({ children }: { children: ReactNode }) {
     const gainedXp = Math.round(def.xpReward * boostedMultiplier);
     if (doubled) consumeEffect('util_double_reward');
     if (boosted) consumeEffect('util_xp_boost');
-    // Pazar görevi kutlaması her şeyden önce kuyruğa girer. Ödül dispatch'i
+    // Görev teklifi kutlaması her şeyden önce kuyruğa girer. Ödül dispatch'i
     // XP/başarım effect'lerini tetiklemeden önce ref'i işaretlemek gerekir;
     // aksi halde XP barı görev animasyonunun önüne geçiyor.
     requestContractCelebration({ contractId: activeContract.contractId, xp: gainedXp, coins, rarity: def.rarity });

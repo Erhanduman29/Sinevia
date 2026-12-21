@@ -789,8 +789,7 @@ export default function SeriesPage() {
   const [sendInitial, setSendInitial] = useState<{ title?: string; selectedIds?: string[] }>({});
 
   const [watchedFilter, setWatchedFilter] = useState<SeriesWatchedFilter>(false);
-  const [graveyardView, setGraveyardView] = useState(false);
-  const [statusMenuOpen, setStatusMenuOpen] = useState(false);
+  const [graveyardView, setGraveyardView] = useState(false);
   // Kart içi "alternatif izle" ⋯ menüsü — aynı anda tek kartta açık kalır
   const [watchMenuId, setWatchMenuId] = useState<string | null>(null);
   const [platformFilter, setPlatformFilter] = useState<string>('');
@@ -803,16 +802,15 @@ export default function SeriesPage() {
 
   /* Durum sekmesi + kart içi ⋯ menüleri: dışına tıklayınca kapan */
   useEffect(() => {
-    if (!statusMenuOpen && !watchMenuId) return;
+    if (!watchMenuId) return;
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target?.closest('[data-menu-root]')) return;
-      setStatusMenuOpen(false);
+      if (target?.closest('[data-menu-root]')) return;
       setWatchMenuId(null);
     };
     document.addEventListener('pointerdown', onPointerDown);
     return () => document.removeEventListener('pointerdown', onPointerDown);
-  }, [statusMenuOpen, watchMenuId]);
+  }, [watchMenuId]);
 
   /* PUANLAMA KORUMA (SAĞLAM)
      'Bölümü tamamla/geri al' tıklaması UNWATCH_EPISODE tetikler ve reducer
@@ -1248,6 +1246,30 @@ export default function SeriesPage() {
       {/* SEKMELER & TIKLANINCA AÇILAN ARAMA/FİLTRELEME BARI */}
       {series.length > 0 && (
         <div className="space-y-2.5">
+          {/* D2: arama her zaman görünür; filtreler gizli kalır */}
+          <div className="relative">
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 svp-ic-muted" aria-hidden="true" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Dizi, tür, yıl ara..."
+              aria-label="Dizi ara"
+              className="svp-search"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                title="Aramayı temizle"
+                aria-label="Aramayı temizle"
+                className="svp-x absolute right-2 top-1/2 -translate-y-1/2 p-1.5 min-h-9 min-w-9 sm:min-h-0 sm:min-w-0"
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
             <div className="svp-chipbar">
               <button
@@ -1268,36 +1290,21 @@ export default function SeriesPage() {
               >
                 Önceden <span className="svp-tab-n">({totalPast})</span>
               </button>
-              <div className="relative" data-menu-root>
-                <button
-                  onClick={() => setStatusMenuOpen((prev) => !prev)}
-                  className={`svp-tab px-2.5 sm:px-3 py-1.5 truncate ${graveyardView || watchedFilter === true ? 'svp-tab-on' : ''}`}
-                  aria-expanded={statusMenuOpen}
-                  title="Diğer durumlar"
-                >
-                  <MoreHorizontal size={13} />
-                  {graveyardView ? 'Yarım Bıraktıklarım' : watchedFilter === true ? 'Tamamlananlar' : 'Durum'}
-                </button>
-                {statusMenuOpen && (
-                  <div className="absolute right-0 top-full z-40 mt-2 flex w-44 flex-col gap-1 rounded-2xl border border-white/10 bg-ink-950/95 p-1.5 shadow-2xl backdrop-blur-md">
-                    <button
-                      type="button"
-                      onClick={() => { setGraveyardView(false); setWatchedFilter(true); setStatusMenuOpen(false); }}
-                      className="svp-btn-s w-full justify-start px-3 py-2 text-xs"
-                    >
-                      Tamamlananlar <span className="svp-tab-n">({totalCompleted})</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { setGraveyardView(true); setStatusMenuOpen(false); }}
-                      className="svp-btn-s w-full justify-start px-3 py-2 text-xs"
-                      title="Yarım bırakılan diziler (Yarım Bırakma)"
-                    >
-                      🪦 Yarım Bıraktıklarım <span className="svp-tab-n">({totalAbandoned})</span>
-                    </button>
-                  </div>
-                )}
-              </div>
+              <button
+                type="button"
+                onClick={() => { setGraveyardView(false); setWatchedFilter(true); }}
+                className={`svp-tab px-2.5 sm:px-3 py-1.5 truncate ${!graveyardView && watchedFilter === true ? 'svp-tab-on' : ''}`}
+              >
+                Tamamlananlar <span className="svp-tab-n">({totalCompleted})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => { setGraveyardView(true); setWatchedFilter(null); }}
+                className={`svp-tab px-2.5 sm:px-3 py-1.5 truncate ${graveyardView ? 'svp-tab-on' : ''}`}
+                title="Yarım bırakılan diziler"
+              >
+                Yarım Bıraktıklarım <span className="svp-tab-n">({totalAbandoned})</span>
+              </button>
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -1322,7 +1329,7 @@ export default function SeriesPage() {
                 className={`${isFilterPanelOpen || activeFilterCount > 0 ? 'svp-btn-p' : 'svp-btn-s'} flex-1 sm:flex-none min-w-0 px-3 sm:px-3.5 py-2 min-h-10 sm:min-h-0`}
               >
                 <SlidersHorizontal size={14} />
-                <span className="truncate min-w-0">Ara &amp; Filtrele</span>
+                <span className="truncate min-w-0">Filtreler</span>
                 {activeFilterCount > 0 && (
                   <span className="svp-tab-n">
                     {activeFilterCount}
@@ -1335,10 +1342,10 @@ export default function SeriesPage() {
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  title="Filtreleri sıfırla"
-                  className="svp-x p-2 min-h-10 min-w-10 sm:min-h-0 sm:min-w-0"
+                  title="Arama ve filtreleri sıfırla"
+                  className="svp-tab svp-tab-on px-2.5 sm:px-3 py-1.5 truncate"
                 >
-                  <X size={14} />
+                  {activeFilterCount} filtre aktif · Temizle
                 </button>
               )}
             </div>
@@ -1346,27 +1353,6 @@ export default function SeriesPage() {
 
           {isFilterPanelOpen && (
             <div className="svp-panel p-3 sm:p-4 space-y-3 animate-fade-in-up">
-              <div className="relative">
-                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 svp-ic-muted" />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Dizi, tür, yıl ara..."
-                  className="svp-search"
-                />
-                {search && (
-                  <button
-                    type="button"
-                    onClick={() => setSearch('')}
-                    title="Aramayı temizle"
-                    className="svp-x absolute right-2 top-1/2 -translate-y-1/2 p-1.5 min-h-9 min-w-9 sm:min-h-0 sm:min-w-0"
-                  >
-                    <X size={14} />
-                  </button>
-                )}
-              </div>
-
               {platformOptions.length > 0 && (
                 <div className="md:hidden">
                   <select
@@ -1446,7 +1432,7 @@ export default function SeriesPage() {
       ) : sortedSeries.length === 0 ? (
         <div className="svp-empty text-center py-8 px-4 sm:py-12 sm:px-6">
           <Tv size={40} className="mx-auto mb-3 opacity-40" />
-          <p className="svp-mono">{graveyardView ? 'Yarım Bıraktıklarımta yarım bırakılan dizi yok.' : watchedFilter === true ? 'Tamamen bitirdiğin bir dizi yok.' : watchedFilter === false ? 'Bölümleri kalan (izlenecek) dizi yok.' : 'Aramaya uygun dizi bulunamadı.'}</p>
+          <p className="svp-mono">{graveyardView ? 'Yarım Bıraktıklarım\'da yarım bırakılan dizi yok.' : watchedFilter === true ? 'Tamamen bitirdiğin bir dizi yok.' : watchedFilter === false ? 'Bölümleri kalan (izlenecek) dizi yok.' : 'Aramaya uygun dizi bulunamadı.'}</p>
         </div>
       ) : (
         <>

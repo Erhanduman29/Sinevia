@@ -308,32 +308,12 @@ export default function MoviesPage() {
   const [pastMoveNewColName, setPastMoveNewColName] = useState<string>('');
 
   const [watchedFilter, setWatchedFilter] = useState<WatchedFilterMode>('unwatched');
-  const [statusMenuOpen, setStatusMenuOpen] = useState(false);
   const [platformFilter, setPlatformFilter] = useState<string>('');
   const [abandonTarget, setAbandonTarget] = useState<Movie | null>(null);
   const [selectedGenres, setSelectedGenres] = useState<Set<string>>(new Set());
   const [sortMode, setSortMode] = useState<SortMode>('added');
   const [search, setSearch] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
-
-  /* "Durum ⋯" menüsü: dışına tıklayınca / Esc ile kapansın */
-  useEffect(() => {
-    if (!statusMenuOpen) return;
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (target?.closest('[data-menu-root]')) return;
-      setStatusMenuOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setStatusMenuOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [statusMenuOpen]);
 
   const activeTimerMovie = useMemo(() => libMovies.find((m) => !m.watched && m.startedAt) || null, [libMovies]);
 
@@ -837,6 +817,29 @@ export default function MoviesPage() {
       })()}
 
       <div className="space-y-2.5">
+        {/* D2: arama her zaman görünür; filtreler gizli kalır */}
+        <div className="relative mpx-search-field">
+          <Search size={15} className="mpx-search-ico absolute left-3 top-1/2 -translate-y-1/2 text-ink-500 z-10" aria-hidden="true" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Film veya koleksiyon adı ara..."
+            aria-label="Film ara"
+            className="mpx-input has-icon mpx-search"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label="Aramayı temizle"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-400 hover:text-white p-1"
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div data-tutorial="movies-filter" className="mpx-chipbar w-full sm:w-auto hide-scrollbar">
             <button
@@ -851,64 +854,31 @@ export default function MoviesPage() {
             >
               İzlenecek ({totalUnwatched})
             </button>
-            <div className="relative" data-menu-root>
-              <button
-                type="button"
-                onClick={() => setStatusMenuOpen((prev) => !prev)}
-                className={`mpx-chip ${['watched', 'past', 'graveyard'].includes(watchedFilter) ? 'on' : ''}`}
-                aria-expanded={statusMenuOpen}
-                title="Diğer durumlar"
-              >
-                <MoreHorizontal size={14} />
-                <span>
-                  {watchedFilter === 'watched'
-                    ? 'İzlenen'
-                    : watchedFilter === 'past'
-                      ? 'Önceden'
-                      : watchedFilter === 'graveyard'
-                        ? 'Yarım Bıraktıklarım'
-                        : 'Durum'}
-                </span>
-              </button>
-              {statusMenuOpen && (
-                <div className="absolute right-0 top-full z-40 mt-2 flex w-44 flex-col gap-1 rounded-2xl border border-white/10 bg-ink-950/95 p-1.5 shadow-2xl backdrop-blur-md">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setWatchedFilter('watched');
-                      setStatusMenuOpen(false);
-                    }}
-                    className={`mpx-btn mpx-btn-s mpx-btn-xs w-full justify-start ${watchedFilter === 'watched' ? 'on' : ''}`}
-                  >
-                    İzlenen ({totalWatched})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setWatchedFilter('past');
-                      setStatusMenuOpen(false);
-                    }}
-                    className={`mpx-btn mpx-btn-s mpx-btn-xs w-full justify-start ${watchedFilter === 'past' ? 'on' : ''}`}
-                  >
-                    <History size={12} /> Önceden ({totalPastWatched})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setWatchedFilter('graveyard');
-                      setStatusMenuOpen(false);
-                    }}
-                    className={`mpx-btn mpx-btn-s mpx-btn-xs w-full justify-start ${watchedFilter === 'graveyard' ? 'on' : ''}`}
-                    title="Yarım bırakılan filmler (Yarım Bırakma)"
-                  >
-                    🪦 Yarım Bıraktıklarım ({totalAbandoned})
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
+            <button
+                  type="button"
+                  onClick={() => setWatchedFilter('watched')}
+                  className={`mpx-chip ${watchedFilter === 'watched' ? 'on' : ''}`}
+                >
+                  İzlenen ({totalWatched})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWatchedFilter('past')}
+                  className={`mpx-chip ${watchedFilter === 'past' ? 'on' : ''}`}
+                >
+                  Önceden ({totalPastWatched})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWatchedFilter('graveyard')}
+                  className={`mpx-chip ${watchedFilter === 'graveyard' ? 'on' : ''}`}
+                  title="Yarım bırakılan filmler"
+                >
+                  Yarım Bıraktıklarım ({totalAbandoned})
+                </button>
+              </div>
 
-          <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5">
             {platformOptions.length > 0 && (
               <div className="hidden md:block">
                 <select
@@ -934,7 +904,7 @@ export default function MoviesPage() {
               }`}
             >
               <SlidersHorizontal size={14} />
-              <span>Ara & Filtrele</span>
+              <span>Filtreler</span>
               {activeFilterCount > 0 && (
                 <span className="mpx-idx ml-0.5">
                   {activeFilterCount}
@@ -944,40 +914,20 @@ export default function MoviesPage() {
             </button>
 
             {activeFilterCount > 0 && (
-              <button
-                type="button"
-                onClick={resetAllFilters}
-                title="Arama ve filtreleri sıfırla"
-                className="mpx-ibtn text-red-400"
-              >
-                <X size={14} />
-              </button>
-            )}
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  title="Arama ve filtreleri sıfırla"
+                  className="mpx-chip on"
+                >
+                  {activeFilterCount} filtre aktif · Temizle
+                </button>
+              )}
           </div>
         </div>
 
         {isFilterPanelOpen && (
           <div className="mpx-card mpx-hair p-3 sm:p-4 space-y-3 animate-fade-in">
-            <div className="relative mpx-search-field">
-              <Search size={15} className="mpx-search-ico absolute left-3 top-1/2 -translate-y-1/2 text-ink-500 z-10" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Film veya koleksiyon adı ara..."
-                className="mpx-input has-icon mpx-search"
-              />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => setSearch('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-400 hover:text-white p-1"
-                >
-                  <X size={14} />
-                </button>
-              )}
-            </div>
-
             {platformOptions.length > 0 && (
               <div className="md:hidden">
                 <select
@@ -1055,6 +1005,9 @@ export default function MoviesPage() {
             <button
               type="button"
               onClick={() => setIsPastCollectionOpen((prev) => !prev)}
+              aria-expanded={isPastCollectionOpen}
+              aria-controls="movies-past-panel"
+              aria-label={isPastCollectionOpen ? 'Önceden İzlenenler bölümünü kapat' : 'Önceden İzlenenler bölümünü aç'}
               className="flex items-center gap-2 flex-1 text-left min-w-0"
             >
               {isPastCollectionOpen ? (
@@ -1109,7 +1062,7 @@ export default function MoviesPage() {
           </div>
 
           {isPastCollectionOpen && (
-            <div className="border-t border-violet-500/25 animate-fade-in">
+            <div id="movies-past-panel" className="border-t border-violet-500/25 animate-fade-in">
               <div className="p-3 sm:p-4 custom-scrollbar">
                 {pastCollectionUnratedMovies.length === 0 ? (
                   <div className="mpx-empty">
@@ -1184,6 +1137,9 @@ export default function MoviesPage() {
             <button
               type="button"
               onClick={() => setIsCollectionsSectionOpen((prev) => !prev)}
+              aria-expanded={isCollectionsSectionOpen}
+              aria-controls="movies-collections-panel"
+              aria-label={isCollectionsSectionOpen ? 'Koleksiyonlar bölümünü kapat' : 'Koleksiyonlar bölümünü aç'}
               className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-ink-200 hover:text-gold-400 uppercase tracking-wide transition-colors min-w-0"
             >
               {isCollectionsSectionOpen ? <ChevronDown size={16} className="text-gold-400 flex-shrink-0" /> : <ChevronRight size={16} className="text-gold-400 flex-shrink-0" />}
@@ -1221,7 +1177,7 @@ export default function MoviesPage() {
           </div>
 
           {isCollectionsSectionOpen && (
-            <div className="space-y-2.5 animate-fade-in">
+            <div id="movies-collections-panel" className="space-y-2.5 animate-fade-in">
               {filteredCollections.map((coll) => {
                 const movies = collectionMap.get(coll.id) || [];
                 const visibleMovies = [...movies].sort((a, b) => parseInt(a.year || '9999', 10) - parseInt(b.year || '9999', 10));
@@ -1350,7 +1306,7 @@ export default function MoviesPage() {
             <Projector size={40} className="opacity-40" />
             <p className="text-sm">
               {watchedFilter === 'graveyard'
-                ? 'Yarım Bıraktıklarımta yarım bırakılan film yok.'
+                ? 'Yarım Bıraktıklarım\'da yarım bırakılan film yok.'
                 : watchedFilter === 'past'
                 ? 'Daha önce izlenen bağımsız film yok.'
                 : watchedFilter === 'watched'

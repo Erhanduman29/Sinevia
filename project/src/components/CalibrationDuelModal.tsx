@@ -22,7 +22,7 @@ import { isTypingTarget } from '../lib/shortcuts';
 import { useShortcuts } from '../hooks/useShortcuts';
 
 /**
- * KÖR KALİBRASYON DÜELLO MODALI (Zevk Puan D?ellosuu — Mod 2)
+ * KÖR KALİBRASYON DÜELLO MODALI (Zevk Puan Düellosuu — Mod 2)
  *
  * Medya türü (film/dizi) seçilir, ardından tür filtresi/rastgele mod ayarlanır.
  * pickDuelCandidatePair() ile sıradaki eşleşme seçilir; kullanıcı ← / → ile
@@ -532,7 +532,7 @@ export default function CalibrationDuelModal({ onClose }: CalibrationDuelModalPr
               style={{ color: RED }}
               className="inline-flex items-center gap-1.5 text-[9px] sm:text-[10px] font-black uppercase tracking-widest mb-0.5"
             >
-              <Swords size={12} /> Kör Puan D?ellosu
+              <Swords size={12} /> Kör Puan Düellosu
             </div>
             <h2
               style={{ color: TEXT }}

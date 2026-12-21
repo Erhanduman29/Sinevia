@@ -410,16 +410,16 @@ export const ACHIEVEMENT_DEFS: AchievementDef[] = [
     { threshold: 15, xp: 60, tier: 'silver', name: 'Hassas Terazi' },
     { threshold: 35, xp: 140, tier: 'gold', name: 'Dengeli Ölçek' },
     { threshold: 75, xp: 300, tier: 'platinum', name: 'Terazi Ustası' },
-    { threshold: 150, xp: 600, tier: 'emerald', name: 'Kusursuz Puan D?ellosu' },
+    { threshold: 150, xp: 600, tier: 'emerald', name: 'Kusursuz Puan Düellosu' },
     { threshold: 300, xp: 1200, tier: 'diamond', name: 'Mutlak Adalet' }
   ]},
 
   // --- PUAN ENFLASYONU KALİBRASYONU ---
-  { id: 'calibration_master', name: 'Puan D?ellosu Ustası', description: 'Puan enflasyonu panelinden {threshold} kez puan kalibrasyonu uygula.', icon: 'Scale', hidden: false, secret: false, category: 'Puanlama', tiers: [
+  { id: 'calibration_master', name: 'Puan Düellosu Ustası', description: 'Puan enflasyonu panelinden {threshold} kez puan düellosu uygula.', icon: 'Scale', hidden: false, secret: false, category: 'Puanlama', tiers: [
     { threshold: 1, xp: 15, tier: 'bronze', name: 'İlk Ayar' },
     { threshold: 3, xp: 40, tier: 'silver', name: 'İnce Ayar' },
     { threshold: 5, xp: 90, tier: 'gold', name: 'Dengeli Kalem' },
-    { threshold: 10, xp: 180, tier: 'platinum', name: 'Puan D?ellosu Ustası' },
+    { threshold: 10, xp: 180, tier: 'platinum', name: 'Puan Düellosu Ustası' },
     { threshold: 25, xp: 400, tier: 'emerald', name: 'Ölçü Bilgesi' },
     { threshold: 50, xp: 800, tier: 'diamond', name: 'Mutlak Denge' }
   ]},
@@ -495,7 +495,7 @@ export const ACHIEVEMENT_DEFS: AchievementDef[] = [
     { threshold: 40000, xp: 400, tier: 'emerald', name: 'Ekonomi Motoru' },
     { threshold: 100000, xp: 900, tier: 'diamond', name: 'Pazar İmparatoru' }
   ]},
-  { id: 'contract_finisher', name: 'Taahhüt Ustası', description: '{threshold} pazar görevini zamanında tamamla.', icon: 'ClipboardCheck', hidden: false, secret: false, category: 'Pazar', tiers: [
+  { id: 'contract_finisher', name: 'Taahhüt Ustası', description: '{threshold} görev teklifini zamanında tamamla.', icon: 'ClipboardCheck', hidden: false, secret: false, category: 'Pazar', tiers: [
     { threshold: 1, xp: 15, tier: 'bronze', name: 'İlk Teslim' },
     { threshold: 5, xp: 35, tier: 'silver', name: 'Güvenilir Oyuncu' },
     { threshold: 15, xp: 90, tier: 'gold', name: 'Taahhüt Ustası' },
@@ -510,10 +510,10 @@ export const ACHIEVEMENT_DEFS: AchievementDef[] = [
   ]},
 
   // --- GİZLİ PAZAR BAŞARIMLARI ---
-  { id: 'weekly_contract_fail', name: 'Kırık Taahhüt', description: 'Bir haftalık pazar görevini süresi içinde tamamlayamadın.', icon: 'Unlink', hidden: true, secret: true, category: 'Gizli', tiers: [
+  { id: 'weekly_contract_fail', name: 'Kırık Taahhüt', description: 'Bir haftalık görev teklifini süresi içinde tamamlayamadın.', icon: 'Unlink', hidden: true, secret: true, category: 'Gizli', tiers: [
     { threshold: 1, xp: 15, tier: 'bronze', name: 'Kırık Taahhüt' }
   ]},
-  { id: 'contract_cancelled', name: 'Yarıda Kalan Seans', description: 'Aktif bir pazar görevini kendi isteğinle iptal ettin.', icon: 'XCircle', hidden: true, secret: true, category: 'Gizli', tiers: [
+  { id: 'contract_cancelled', name: 'Yarıda Kalan Seans', description: 'Aktif bir görev teklifini kendi isteğinle iptal ettin.', icon: 'XCircle', hidden: true, secret: true, category: 'Gizli', tiers: [
     { threshold: 1, xp: 10, tier: 'bronze', name: 'Yarıda Kalan Seans' }
   ]}
 ];
@@ -974,13 +974,13 @@ export const ACHIEVEMENT_ILLUSTRATIONS: Record<string, AchievementArtLayers> = {
     line: 'M12 2.8C7.2 2.8 4.2 6 4.2 10.5C4.2 13.2 5.8 15.2 7.5 16.2V20H16.5V16.2C18.2 15.2 19.8 13.2 19.8 10.5C19.8 6 16.8 2.8 12 2.8Z M9.8 16.2V20 M14.2 16.2V20',
     core: 'M8.8 9.8A1.7 1.7 0 1 0 8.8 13.2A1.7 1.7 0 1 0 8.8 9.8Z M15.2 9.8A1.7 1.7 0 1 0 15.2 13.2A1.7 1.7 0 1 0 15.2 9.8Z',
   },
-  // 71. Terazi Ustası: Puan D?ellosu terazisi
+  // 71. Terazi Ustası: Puan Düellosu terazisi
   scale_master: {
     base: 'M3 15.5L6.5 8.5L10 15.5C8.5 17 4.5 17 3 15.5Z M14 15.5L17.5 8.5L21 15.5C19.5 17 15.5 17 14 15.5Z',
     line: 'M12 3V20 M4.5 7.5H19.5 M6.5 7.5L3 15.5H10L6.5 7.5Z M17.5 7.5L14 15.5H21L17.5 7.5Z M7 20H17',
     core: 'M12 2.5L14 5.5L12 8.5L10 5.5L12 2.5Z',
   },
-  // 72. Puan D?ellosu Ustası: Ayar kadranı ve ibre
+  // 72. Puan Düellosu Ustası: Ayar kadranı ve ibre
   calibration_master: {
     base: 'M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3Z',
     line: 'M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3Z M12 12L16.5 7.5 M7 16.5H17',

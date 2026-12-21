@@ -1012,7 +1012,7 @@ export default function WrappedModal({ onClose }: WrappedModalProps) {
                 </div>
               ) : (
                 <div className="bg-black/20 border border-white/5 rounded-xl p-4 text-sm text-ink-400 font-medium italic">
-                  Bu dönemde hiç kör kalibrasyon düellosuna katılmamışsın.
+                  Bu dönemde hiç puan düellosuna katılmamışsın.
                 </div>
               )}
             </div>

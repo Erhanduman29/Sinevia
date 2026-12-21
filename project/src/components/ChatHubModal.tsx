@@ -1395,7 +1395,7 @@ export default function ChatHubModal({
                   </div>
                   <h3 className="text-xl font-black text-white mb-2">Yeni Birebir Sohbet</h3>
                   <p className="text-sm text-ink-400 mb-6 max-w-sm">
-                    Arkadaşının 12 haneli ajan kodunu girerek hemen özel bir konuşma başlat.
+                    Arkadaşının 12 haneli profil kodunu girerek hemen özel bir konuşma başlat.
                   </p>
                   <input
                     type="text"

@@ -216,7 +216,7 @@ export function ContractCelebrationOverlay({ contractId, xp, coins, onClose }: P
               style={{ borderColor: `${visual.accent}66`, color: visual.accent, background: `${visual.accent}12` }}
             >
               <span className="h-1.5 w-1.5 rounded-full" style={{ background: visual.accent }} />
-              Pazar görevi tamamlandı
+              Görev teklifi tamamlandı
             </div>
 
             <h2

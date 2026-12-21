@@ -2325,7 +2325,7 @@ export default function SettingsPage() {
                 <Zap size={10} /> {duelRounds || 10} Tur
               </span>
             }
-            desc="Kör kalibrasyon düellosunun tur sayısını seç. Daha çok tur, puanların daha isabetli kalibre edilmesini sağlar."
+            desc="Puan düellosunun tur sayısını seç. Daha çok tur, puanların daha isabetli kalibre edilmesini sağlar."
           >
             <div className="grid grid-cols-5 gap-2 sm:gap-3">
               {[10, 15, 20, 30, 50].map((rounds) => {

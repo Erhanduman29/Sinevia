@@ -322,7 +322,7 @@ export const PAGE_TUTORIALS: TutorialDef[] = [
       {
         type: 'slide',
         title: 'Pazar & Envanter — emeğinin karşılığı',
-        desc: 'Görevlerden ve başarımlardan kazandığın SineCoin\'leri burada harcarsın. Pazar; pazar görevleri, güçlendirmeler, kozmetikler ve koleksiyon parçalarıyla dolu.',
+        desc: 'Görevlerden ve başarımlardan kazandığın SineCoin\'leri burada harcarsın. Pazar; görev teklifleri, güçlendirmeler, kozmetikler ve koleksiyon parçalarıyla dolu.',
       },
       {
         type: 'spotlight',
@@ -333,14 +333,14 @@ export const PAGE_TUTORIALS: TutorialDef[] = [
       {
         type: 'direct',
         target: 'market-tab-gorevler',
-        title: 'Önce pazar görevlerine bak',
-        desc: 'Şimdi "Görevler" sekmesine dokun. Pazar görevleri; izleme, puanlama veya plan hedefleri karşılığında ekstra coin ve XP kazandırır.',
+        title: 'Önce görev tekliflerine bak',
+        desc: 'Şimdi "Görevler" sekmesine dokun. Görev teklifleri; izleme, puanlama veya plan hedefleri karşılığında ekstra coin ve XP kazandırır.',
         hint: 'Görevler sekmesine dokun →',
       },
       {
         type: 'spotlight',
         target: 'market-contracts',
-        title: 'Pazar görevleri',
+        title: 'Görev teklifleri',
         desc: 'Bir görevi satın aldığında aktif görevin yoksa otomatik başlar; varsa envanterine eklenir. Süre bitmeden hedefi tamamla, ödülünü kap.',
       },
       {
@@ -359,7 +359,7 @@ export const PAGE_TUTORIALS: TutorialDef[] = [
       {
         type: 'slide',
         title: 'Envanter senin çantan',
-        desc: 'Satın aldığın her şey Envanter sekmesine düşer. Bir eşyaya tıklayarak detayını görüp kullanabilir, kuşanabilir veya bekleyen pazar görevini başlatabilirsin. Harcarken keyfini çıkar!',
+        desc: 'Satın aldığın her şey Envanter sekmesine düşer. Bir eşyaya tıklayarak detayını görüp kullanabilir, kuşanabilir veya bekleyen görev teklifini başlatabilirsin. Harcarken keyfini çıkar!',
       },
     ],
   },
