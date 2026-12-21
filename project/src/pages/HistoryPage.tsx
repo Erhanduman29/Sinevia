@@ -34,6 +34,7 @@ import { roundHalfRating } from '../lib/rating';
 import RatingModal from '../components/RatingModal';
 import MediaDetailModal from '../components/MediaDetailModal';
 import PaginationBar from '../components/PaginationBar';
+import EmptyState from '../components/EmptyState';
 import type { DetailModalTarget } from '../components/MediaDetailModal';
 import type { WatchHistoryItem, Movie, Series } from '../types';
 import type { ArchivedStats } from '../types/appState';
@@ -544,31 +545,34 @@ export default function HistoryPage() {
       {/* 4. İÇERİK ALANI */}
       <div id="history-list" className="scroll-mt-24" />
       {displayItems.length === 0 ? (
-        <div className="text-center py-14 bg-[color:var(--surface,var(--bg-surface))] border border-[color:var(--line-2,var(--border-dim))] rounded-3xl text-ink-500 px-4">
-          <div className="w-14 h-14 rounded-2xl bg-[color:var(--surface2,var(--bg-card))] border border-[color:var(--line-2,var(--border-dim))] flex items-center justify-center mx-auto mb-3">
-            {viewMode === 'past' ? (
-              <History size={28} className="text-violet-400/70" />
-            ) : (
-              <Film size={28} className="text-ink-600" />
-            )}
-          </div>
-          <p className="text-base sm:text-lg font-bold text-ink-200">
-            {viewMode === 'past'
+        <EmptyState
+          className="!mt-0"
+          icon={
+            <div className="w-14 h-14 rounded-2xl bg-[color:var(--surface2,var(--bg-card))] border border-[color:var(--line-2,var(--border-dim))] flex items-center justify-center">
+              {viewMode === 'past' ? (
+                <History size={28} className="text-violet-400/70" />
+              ) : (
+                <Film size={28} className="text-ink-600" />
+              )}
+            </div>
+          }
+          title={
+            viewMode === 'past'
               ? pastHistory.length === 0
                 ? 'Daha önce izlediklerim kısmında henüz film yok.'
                 : 'Aramaya ve filtrelere uygun kayıt bulunamadı.'
               : regularHistory.length === 0
               ? 'Henüz izlenen bir şey yok.'
-              : 'Aramaya ve filtrelere uygun kayıt bulunamadı.'}
-          </p>
-          <p className="text-xs sm:text-sm mt-1">
-            {viewMode === 'past'
+              : 'Aramaya ve filtrelere uygun kayıt bulunamadı.'
+          }
+          description={
+            viewMode === 'past'
               ? 'Bir filmi puanlarken "Önceden İzlendi" seçeneğini işaretlediğinde burada listelenir.'
               : regularHistory.length === 0
               ? 'Film veya dizi puanladıkça sinema günlüğün burada oluşacak.'
-              : 'Filtreleri sıfırlamayı veya arama kelimesini değiştirmeyi dene.'}
-          </p>
-        </div>
+              : 'Filtreleri sıfırlamayı veya arama kelimesini değiştirmeyi dene.'
+          }
+        />
       ) : viewMode === 'past' ? (
         <div className="space-y-3 sm:space-y-4 animate-fade-in">
           {pagedDisplayItems.map(({ item }) => {

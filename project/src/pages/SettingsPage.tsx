@@ -15,6 +15,7 @@ import { useQuests } from '../context/QuestContext';
 import { useTutorial } from '../context/TutorialContext';
 import type { RatingCriterion, ExternalActionTemplate } from '../types';
 import ConfirmDialog from '../components/ConfirmDialog';
+import PageHeader from '../components/PageHeader';
 import ShareImportModal from '../components/ShareImportModal';
 import MigrationWizardModal from '../components/MigrationWizardModal';
 import ShortcutsPanel from '../components/ShortcutsPanel';
@@ -1182,20 +1183,17 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6 animate-fade-in pb-10">
-      <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-ink-100 flex items-center gap-2.5">
-        <div
-          className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center"
-          style={{ borderRadius: 'var(--r-sm, 10px)', background: PREMIUM_RED_GRAD, color: '#fff', boxShadow: '0 8px 22px -8px rgba(232, 56, 79, .7), inset 0 1px 0 rgba(255, 255, 255, .35)' }}
-        >
-          <Settings size={20} />
-        </div>
-        Ayarlar
-      </h1>
+      <PageHeader
+        icon={<Settings size={20} />}
+        title="Ayarlar"
+        subtitle="Hesabını, görünümünü ve verilerini tek yerden yönet."
+        tone="red"
+      />
 
       {/* TUTORIAL MERKEZİ GİRİŞİ */}
       <button
         onClick={() => setCenterOpen(true)}
-        className="w-full flex items-center gap-4 p-5 rounded-[var(--r-lg,22px)] border text-left transition-all group backdrop-blur-sm hover:-translate-y-0.5"
+        className="w-full flex items-center gap-4 p-5 rounded-[var(--r-lg,22px)] border text-left transition duration-200 group backdrop-blur-sm hover:-translate-y-0.5"
         style={{ ...premiumCardStyle, borderRadius: 'var(--r-lg, 22px)' }}
       >
         <div

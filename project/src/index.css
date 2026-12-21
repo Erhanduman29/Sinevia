@@ -603,8 +603,8 @@ body[data-theme] [class*="to-yellow"]:not([class*="/"]) {
 }
 
 /* (B) KOYU zeminde soluk metin/ikon tabanı (light/paper hariç) */
-body[data-theme]:not([data-theme="light"]):not([data-theme="paper-light"]) [class*="text-ink-400"]:not([class*="/"]) { color: #8f8f9a !important; }
-body[data-theme]:not([data-theme="light"]):not([data-theme="paper-light"]) [class*="text-ink-500"]:not([class*="/"]) { color: #83838e !important; }
+body[data-theme]:not([data-theme="light"]):not([data-theme="paper-light"]) [class*="text-ink-400"]:not([class*="/"]) { color: #a4a4b0 !important; }
+body[data-theme]:not([data-theme="light"]):not([data-theme="paper-light"]) [class*="text-ink-500"]:not([class*="/"]) { color: #9797a3 !important; }
 body[data-theme]:not([data-theme="light"]):not([data-theme="paper-light"]) [class*="text-ink-600"]:not([class*="/"]) { color: #7b7b86 !important; }
 body[data-theme]:not([data-theme="light"]):not([data-theme="paper-light"]) [class*="text-ink-700"]:not([class*="/"]) { color: #73737e !important; }
 body[data-theme]:not([data-theme="light"]):not([data-theme="paper-light"]) [class*="placeholder-ink"]::placeholder { color: #8a8a95 !important; }
@@ -1388,6 +1388,24 @@ button:not(:disabled):active { translate: 0 1px; scale: 0.985; }
   --sv-dur-slow: 320ms;
 }
 
+/* Açık temalarda aynı token'lar aydınlık yüzeylere döner. */
+body[data-theme="light"],
+body[data-theme="paper-light"] {
+  --sv-surface-0: #f7f5f0;
+  --sv-surface-1: #ffffff;
+  --sv-surface-2: #f4f1ea;
+  --sv-surface-3: #ece8df;
+  --sv-line-soft: rgba(15, 23, 42, 0.08);
+  --sv-line: rgba(15, 23, 42, 0.14);
+  --sv-line-strong: rgba(15, 23, 42, 0.24);
+  --sv-text-1: #0f172a;
+  --sv-text-2: #334155;
+  --sv-text-3: #475569;
+  --sv-shadow-1: 0 8px 24px -16px rgba(15, 23, 42, 0.35);
+  --sv-shadow-2: 0 24px 60px -30px rgba(15, 23, 42, 0.4);
+  --sv-ring: 0 0 0 2px #ffffff, 0 0 0 4px rgba(180, 83, 9, 0.8);
+}
+
 .sv-card {
   background: linear-gradient(165deg, rgba(28, 28, 37, 0.86), rgba(14, 14, 19, 0.92));
   border: 1px solid var(--sv-line-soft);
@@ -1479,6 +1497,99 @@ button:not(:disabled):active { translate: 0 1px; scale: 0.985; }
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--sv-text-3);
+}
+.sv-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sv-text-2);
+}
+.sv-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--sv-line);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--sv-text-2);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.sv-divider {
+  height: 1px;
+  border: 0;
+  background: var(--sv-line-soft);
+}
+
+/* Boş durumlar (H4): tüm sayfalarda tek tip, token tabanlı yüzey. */
+.sv-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1.5rem;
+  padding: 3.5rem 1.5rem;
+  text-align: center;
+  border-radius: var(--sv-radius-xl);
+  border: 1px dashed var(--sv-line);
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--sv-surface-3) 55%, transparent),
+    color-mix(in srgb, var(--sv-surface-1) 72%, transparent)
+  );
+}
+.sv-empty-compact {
+  margin-top: 0;
+  padding: 2.25rem 1.25rem;
+}
+.sv-empty-icon {
+  display: flex;
+  margin-bottom: 0.75rem;
+  color: var(--sv-text-3);
+}
+.sv-empty-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--sv-text-1);
+  line-height: 1.4;
+}
+.sv-empty-desc {
+  margin-top: 0.25rem;
+  max-width: 24rem;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--sv-text-3);
+}
+.sv-empty-action {
+  margin-top: 1rem;
+}
+
+/* Açık tema yüzey düzeltmeleri (token tabanlı sınıflar). */
+body[data-theme="light"] .sv-card,
+body[data-theme="paper-light"] .sv-card {
+  background: linear-gradient(165deg, #ffffff, #f6f3ec);
+  box-shadow: var(--sv-shadow-1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+body[data-theme="light"] .sv-btn-secondary,
+body[data-theme="paper-light"] .sv-btn-secondary {
+  background: linear-gradient(160deg, #ffffff, #f1ede5);
+  box-shadow: var(--sv-shadow-1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+body[data-theme="light"] .sv-input,
+body[data-theme="paper-light"] .sv-input {
+  background: rgba(255, 255, 255, 0.92);
+}
+body[data-theme="light"] .sv-badge,
+body[data-theme="paper-light"] .sv-badge {
+  background: rgba(15, 23, 42, 0.05);
 }
 
 /* Mobil dokunma hedefi: görünür boyutu değiştirmeden görünmez alan genişletir (G7). */

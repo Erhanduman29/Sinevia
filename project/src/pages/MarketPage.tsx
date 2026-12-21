@@ -20,6 +20,8 @@ import { useActions, useGamification, useLibrary, useMarket } from '../context/s
 import { useQuests } from '../context/QuestContext';
 import { useTutorial } from '../context/TutorialContext';
 import CoinPill, { SineCoinIcon } from '../components/CoinPill';
+import EmptyState from '../components/EmptyState';
+import PageHeader from '../components/PageHeader';
 import { ContractArtwork, MarketArtwork } from '../components/MarketArtwork';
 import {
   formatCoins,
@@ -736,32 +738,31 @@ export default function MarketPage() {
         </div>
       )}
 
-      {/* Sayfa Başlığı — diğer sayfaların başlık diliyle uyumlu */}
-      <header data-tutorial="market-header" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="flex items-center gap-2.5 text-2xl font-black uppercase tracking-tight text-ink-100 sm:text-3xl">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-gold-300 via-gold-400 to-amber-600 text-ink-950 shadow-[0_8px_22px_-6px_rgba(245,158,11,0.75),inset_0_1px_0_rgba(255,255,255,0.5)] sm:h-10 sm:w-10">
-            <Store size={20} strokeWidth={2.4} />
-          </span>
-          <span>
-            Pazar
-          </span>
-        </h1>
-
-        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-          <span data-tutorial="market-coin" className="inline-flex">
-            <CoinPill amount={coins} size="md" onClick={() => setTab('cuzdan')} />
-          </span>
-          {couponActive ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold text-emerald-300 sm:text-[11px]">
-              <Tag className="h-3 w-3" /> %20 Kupon Aktif
-            </span>
-          ) : (
-            <span className="rounded-full border border-white/10 bg-ink-900/70 px-2.5 py-1 text-[10px] font-medium text-ink-400 sm:text-[11px]">
-              Yeni fırsatlar: <span className="font-bold text-ink-200">{nextWeek}</span>
-            </span>
-          )}
-        </div>
-      </header>
+      {/* Sayfa Başlığı — ortak PageHeader (A5 + H3) */}
+      <div data-tutorial="market-header">
+        <PageHeader
+          icon={<Store size={20} strokeWidth={2.4} />}
+          title="Pazar"
+          subtitle="Kozmetik, güçlendirme ve görev tekliflerini SineCoin ile aç."
+          tone="gold"
+          actions={
+            <>
+              <span data-tutorial="market-coin" className="inline-flex">
+                <CoinPill amount={coins} size="md" onClick={() => setTab('cuzdan')} />
+              </span>
+              {couponActive ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold text-emerald-300 sm:text-[11px]">
+                  <Tag className="h-3 w-3" /> %20 Kupon Aktif
+                </span>
+              ) : (
+                <span className="sv-badge">
+                  Yeni fırsatlar: <span className="font-bold">{nextWeek}</span>
+                </span>
+              )}
+            </>
+          }
+        />
+      </div>
 
       {/* Aktif Pazar Kontratı Gösterge Paneli */}
       {activeContract && activeDef && (
@@ -850,7 +851,7 @@ export default function MarketPage() {
               data-tutorial={`market-tab-${entry.id}`}
               aria-current={active ? 'page' : undefined}
               onClick={() => setTab(entry.id)}
-              className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[9px] font-black leading-none transition-all md:inline-flex md:shrink-0 md:flex-row md:gap-2 md:px-4 md:py-2.5 md:text-sm ${
+              className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[9px] font-black leading-none transition-colors md:inline-flex md:shrink-0 md:flex-row md:gap-2 md:px-4 md:py-2.5 md:text-sm ${
                 active
                   ? 'bg-gradient-to-r from-gold-400 to-amber-500 text-ink-950 shadow-[0_4px_15px_-3px_rgba(245,158,11,0.5)]'
                   : 'text-ink-300 hover:bg-white/5 hover:text-white'
@@ -882,7 +883,7 @@ export default function MarketPage() {
                   aria-selected={active}
                   data-tutorial={`market-subtab-${entry.id}`}
                   onClick={() => setMarketSubTab(entry.id)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-[11px] font-black transition-all sm:text-xs ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-[11px] font-black transition-colors sm:text-xs ${
                     active
                       ? 'border-white/15 bg-white/12 text-white'
                       : 'border-transparent text-ink-400 hover:bg-white/5 hover:text-white'
@@ -1063,7 +1064,7 @@ export default function MarketPage() {
             <EmptyState
               icon={<Package className="h-10 w-10" />}
               title="Envanterin henüz boş"
-              text="Mağazadan kontrat, kozmetik veya koleksiyon kartı alarak envanterini doldurabilirsin."
+              description="Mağazadan kontrat, kozmetik veya koleksiyon kartı alarak envanterini doldurabilirsin."
             />
           ) : (
              <>
@@ -1901,23 +1902,5 @@ function ItemCard({
         </button>
       </div>
     </article>
-  );
-}
-
-function EmptyState({
-  icon,
-  title,
-  text,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  text: string;
-}) {
-  return (
-    <div className="mt-6 flex flex-col items-center justify-center rounded-3xl border border-dashed border-white/15 bg-ink-900/40 px-6 py-16 text-center">
-      <div className="mb-3 text-ink-400">{icon}</div>
-      <p className="text-base font-black text-white">{title}</p>
-      <p className="mt-1 max-w-sm text-xs text-ink-400">{text}</p>
-    </div>
   );
 }

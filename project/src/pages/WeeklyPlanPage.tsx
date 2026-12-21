@@ -12,6 +12,7 @@ import { useVisibleNow } from '../hooks/useVisibleNow';
 import { ratingBgClass } from '../lib/utils';
 import RatingModal from '../components/RatingModal';
 import ConfirmDialog from '../components/ConfirmDialog';
+import EmptyState from '../components/EmptyState';
 import PickModal from '../components/PickModal';
 import type { Movie, WeeklyPlanItem } from '../types';
 
@@ -619,10 +620,12 @@ export default function WeeklyPlanPage() {
             })}
             
             {plan.length === 0 && (
-              <div className="wp-glass-soft wp-mono text-center py-10 text-ink-500 text-[11px] uppercase tracking-[0.2em] font-bold mr-4">
-                <TimelineIcon size={32} className="mx-auto mb-3 opacity-20 text-gold-400" />
-                Zaman çizelgen bomboş.
-              </div>
+              <EmptyState
+                compact
+                icon={<TimelineIcon size={32} className="text-gold-400" />}
+                title="Zaman çizelgen bomboş."
+                description="Planına film ekleyerek haftanı doldurmaya başla."
+              />
             )}
           </div>
         </div>

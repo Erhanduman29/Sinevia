@@ -22,6 +22,7 @@ import ShowcaseEditorModal from '../components/ShowcaseEditorModal';
 import ChatHubModal, { renderChatMessageBubble } from '../components/ChatHubModal';
 import RecommendationModals from '../components/RecommendationModals';
 import ConfirmDialog from '../components/ConfirmDialog';
+import EmptyState from '../components/EmptyState';
 import type { Movie } from '../types';
 import { handleImgFallback } from '../lib/selectors';
 import '../components/network-premium.css';
@@ -1040,9 +1041,12 @@ function NetworkPageContent() {
                 <Inbox size={16} className="text-violet-400" /> Sana Gelen Listeler ({incomingLists.length})
               </h3>
               {incomingLists.length === 0 ? (
-                <div className="ntw-card text-center py-10 border-dashed rounded-2xl">
-                  <p className="text-xs sm:text-sm text-ink-500 font-medium">Henüz gelen bir liste yok.</p>
-                </div>
+                <EmptyState
+                  compact
+                  icon={<Inbox size={28} className="text-violet-400" />}
+                  title="Henüz gelen bir liste yok."
+                  description="Arkadaşların sana özel bir koleksiyon listesi gönderdiğinde burada görünür."
+                />
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {incomingLists.map((list: any) => {
