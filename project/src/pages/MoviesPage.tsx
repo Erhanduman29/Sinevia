@@ -1861,6 +1861,8 @@ export default function MoviesPage() {
         <ConfirmDialog
           title="Koleksiyondan Toplu Aktarım"
           message={`"${confirmMoveColTarget.name}" koleksiyonundaki ${confirmMoveColTarget.count} adet izlenmemiş film (kendi koleksiyonundan silinmeden) "Önceden İzlenenler" sırasına eklenecek. Onaylıyor musun?`}
+          confirmLabel="Aktar"
+          cancelLabel="Vazgeç"
           onConfirm={executeConfirmedCollectionMove}
           onCancel={() => setConfirmMoveColTarget(null)}
         />
@@ -1870,6 +1872,8 @@ export default function MoviesPage() {
         <ConfirmDialog
           title="Film Sil"
           message={`"${deleteTarget.title}" silinecek. Emin misin?`}
+          confirmLabel="Filmi Sil"
+          cancelLabel="Vazgeç"
           onConfirm={() => { deleteMovie(deleteTarget.id); setDeleteTarget(null); }}
           onCancel={() => setDeleteTarget(null)}
         />

@@ -655,6 +655,8 @@ export default function WeeklyPlanPage() {
         <ConfirmDialog
           title="Plandan Kaldır"
           message={`"${deleteTarget.title || 'Bu yapım'}" haftalık plandan kaldırılacak. Emin misin?`}
+          confirmLabel="Plandan Kaldır"
+          cancelLabel="Vazgeç"
           onConfirm={() => { deletePlanItem(deleteTarget.id); setDeleteTarget(null); }}
           onCancel={() => setDeleteTarget(null)}
         />

@@ -1789,7 +1789,7 @@ export default function ChatHubModal({
                 title="Ajanı At"
                 message={`"${memberToKick.name}" adlı ajanı gruptan atmak istediğine emin misin?`}
                 confirmLabel="Evet, At"
-                cancelLabel="İptal"
+                cancelLabel="Vazgeç"
                 onConfirm={() => handleKickMemberFromGroup(memberToKick.id)}
                 onCancel={() => setMemberToKick(null)}
               />
@@ -1805,7 +1805,7 @@ export default function ChatHubModal({
                     : `"${groupActionConf.name}" grubundan ayrılmak istediğine emin misin?`
                 }
                 confirmLabel={groupActionConf.action === 'delete' ? 'Evet, Sil' : 'Evet, Ayrıl'}
-                cancelLabel="İptal"
+                cancelLabel="Vazgeç"
                 onConfirm={executeGroupAction}
                 onCancel={() => setGroupActionConf(null)}
               />

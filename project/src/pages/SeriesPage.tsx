@@ -2168,6 +2168,8 @@ export default function SeriesPage() {
         <ConfirmDialog
           title="Dizi Sil"
           message={`"${deleteTarget.title}" ve tüm bölümleri silinecek. Emin misin?`}
+          confirmLabel="Diziyi Sil"
+          cancelLabel="Vazgeç"
           onConfirm={() => {
             deleteSeries(deleteTarget.id);
             setDeleteTarget(null);
@@ -2180,6 +2182,8 @@ export default function SeriesPage() {
         <ConfirmDialog
           title="Bölümü Sil"
           message={`"${deleteEpisodeTarget.series.title}" dizisinin ${deleteEpisodeTarget.episode.season}. Sezon ${deleteEpisodeTarget.episode.episode}. Bölümü tamamen silinecek. Emin misin?`}
+          confirmLabel="Bölümü Sil"
+          cancelLabel="Vazgeç"
           onConfirm={() => {
             deleteEpisode(deleteEpisodeTarget.series.id, deleteEpisodeTarget.episode.id);
             setDeleteEpisodeTarget(null);

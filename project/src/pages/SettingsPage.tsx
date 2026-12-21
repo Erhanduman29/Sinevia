@@ -732,11 +732,11 @@ export default function SettingsPage() {
   const { movies, series, collections, genres, history, historyArchiveCutoff, lastHistoryArchiveAt } = useLibrary();
   const { criteria, reviewTags, tagSentiments, theme: activeTheme, altWatchTemplate, nickname, agentId, notificationsEnabled, notifyFriendRequests, notifyLists, notifyMessages, shareWatchedInFeed, sharePastWatchedInFeed, showLockedNames, showBadgeDetails, reducedMotion, fastCelebrations, externalActions, duelRounds } = useSettings();
   const {
-    addGenre, renameGenre, addReviewTag, deleteReviewTag, renameReviewTag, setTagSentiment,
+    addGenre, deleteGenre, renameGenre, addReviewTag, deleteReviewTag, renameReviewTag, setTagSentiment,
     addCollection, deleteCollection, renameCollection, exportData, importData,
     toggleLockedNames, toggleBadgeDetails, toggleReducedMotion, toggleFastCelebrations, addCriterion, editCriterion,
     deleteCriterion, updateAltWatchTemplate, updateTheme, toggleNotifications, toggleShareWatched, toggleSharePastWatched, toggleSpecificNotification, showToast,
-    setNickname, setExternalActions, forceCloudUpload, forceCloudDownload, setDuelRounds,
+    setNickname, setExternalActions, forceCloudUpload, getCloudUploadOwnerWarning, forceCloudDownload, setDuelRounds,
     openHistoryArchive,
   } = useActions();
   const { setCenterOpen, progress, notifyEvent } = useTutorial();
@@ -863,7 +863,10 @@ export default function SettingsPage() {
 
   const [editingGenre, setEditingGenre] = useState<string | null>(null);
   const [editGenreName, setEditGenreName] = useState('');
-  const [, setDeleteGenreTarget] = useState<string | null>(null);
+  const [deleteGenreTarget, setDeleteGenreTarget] = useState<string | null>(null);
+  const [cloudUploadConfirmOpen, setCloudUploadConfirmOpen] = useState(false);
+  const [cloudDownloadConfirmOpen, setCloudDownloadConfirmOpen] = useState(false);
+  const [cloudOwnerWarning, setCloudOwnerWarning] = useState<{ localOwner: string | null; agentId: string; message: string } | null>(null);
 
   const [newReviewTag, setNewReviewTag] = useState('');
   const [newTagSentiment, setNewTagSentiment] = useState<'positive' | 'negative'>('positive');
@@ -1558,26 +1561,14 @@ export default function SettingsPage() {
           >
             <div className="flex flex-col gap-2.5">
               <button
-                onClick={() => {
-                  const ok = window.confirm(
-                    'Bu cihazdaki kütüphane, başarımlar ve görevler buluttaki kaydın üzerine yazılacak. Diğer cihazların bir sonraki açılışta bu verileri alacak. Devam edilsin mi?',
-                  );
-                  if (!ok) return;
-                  forceCloudUpload();
-                }}
+                onClick={() => setCloudUploadConfirmOpen(true)}
                 className={`${BTN_P} px-4 py-2.5 text-xs sm:text-sm self-start`}
                 style={BTN_P_STYLE}
               >
                 <Upload size={16} /> Bu Cihazı Buluta Yükle
               </button>
               <button
-                onClick={async () => {
-                  const ok = window.confirm(
-                    'DİKKAT: Bu cihazdaki filmler, diziler, izleme geçmişi, başarımlar, görevler ve XP; buluttaki kayıtla BİREBİR değiştirilecek. Bu cihazda bulutta olmayan yeni veriler varsa kaybolur. Devam edilsin mi?',
-                  );
-                  if (!ok) return;
-                  await forceCloudDownload();
-                }}
+                onClick={() => setCloudDownloadConfirmOpen(true)}
                 className={`${BTN_S} px-4 py-2.5 text-xs sm:text-sm self-start text-ink-200`}
                 style={BTN_S_STYLE}
               >
@@ -2690,8 +2681,66 @@ export default function SettingsPage() {
         <ConfirmDialog
           title="Kriteri Sil"
           message="Bu kriteri silmek istediğine emin misin? Önceki yapıtlara verdiğin detaylı puanlar geçmişte kalır ancak yeni puanlamalarda bu kriteri kullanamazsın."
+          confirmLabel="Kriteri Sil"
           onConfirm={() => { deleteCriterion(deleteCritTarget); setDeleteCritTarget(null); }}
           onCancel={() => setDeleteCritTarget(null)}
+        />
+      )}
+
+      {deleteGenreTarget && (
+        <ConfirmDialog
+          title="Türü Sil"
+          message={`"${deleteGenreTarget}" türü kütüphaneden kaldırılacak. Emin misin?`}
+          confirmLabel="Türü Sil"
+          onConfirm={() => { deleteGenre(deleteGenreTarget); setDeleteGenreTarget(null); }}
+          onCancel={() => setDeleteGenreTarget(null)}
+        />
+      )}
+
+      {cloudUploadConfirmOpen && (
+        <ConfirmDialog
+          title="Bu Cihazı Buluta Yükle"
+          message="Bu cihazdaki kütüphane, başarımlar ve görevler buluttaki kaydın üzerine yazılacak. Diğer cihazların bir sonraki açılışta bu verileri alacak. Devam edilsin mi?"
+          confirmLabel="Evet, Yükle"
+          cancelLabel="Vazgeç"
+          onConfirm={() => {
+            setCloudUploadConfirmOpen(false);
+            const warning = getCloudUploadOwnerWarning();
+            if (warning) {
+              setCloudOwnerWarning(warning);
+              return;
+            }
+            forceCloudUpload();
+          }}
+          onCancel={() => setCloudUploadConfirmOpen(false)}
+        />
+      )}
+
+      {cloudOwnerWarning && (
+        <ConfirmDialog
+          title="Hesap Uyuşmazlığı"
+          message={cloudOwnerWarning.message}
+          confirmLabel="Yine de Yükle"
+          cancelLabel="Vazgeç"
+          onConfirm={() => {
+            setCloudOwnerWarning(null);
+            forceCloudUpload({ confirmedOwnerMismatch: true });
+          }}
+          onCancel={() => {
+            setCloudOwnerWarning(null);
+            showToast('Yükleme iptal edildi; hiçbir bulut kaydı değiştirilmedi.', 'info');
+          }}
+        />
+      )}
+
+      {cloudDownloadConfirmOpen && (
+        <ConfirmDialog
+          title="Bulutu Bu Cihaza İndir"
+          message="DİKKAT: Bu cihazdaki filmler, diziler, izleme geçmişi, başarımlar, görevler ve XP; buluttaki kayıtla BİREBİR değiştirilecek. Bu cihazda bulutta olmayan yeni veriler varsa kaybolur. Devam edilsin mi?"
+          confirmLabel="Evet, İndir"
+          cancelLabel="Vazgeç"
+          onConfirm={() => { setCloudDownloadConfirmOpen(false); void forceCloudDownload(); }}
+          onCancel={() => setCloudDownloadConfirmOpen(false)}
         />
       )}
 
@@ -2701,6 +2750,8 @@ export default function SettingsPage() {
           message={`"${deviceRevokeTarget.label || 'Bilinmeyen cihaz'}" tarayıcısındaki Sinevia Ağı oturumu kapatılacak. Tarayıcıdaki yedekler ve yerel veriler silinmez; tekrar giriş yapabilir.${
             deviceRevokeTarget.is_current ? ' Bu liste bildirdiğin kendi cihazın; çıkış yaptıktan sonra sayfa yenilenecek.' : ''
           } Devam edilsin mi?`}
+          confirmLabel="Çıkış Yap"
+          cancelLabel="Vazgeç"
           onConfirm={() => { const target = deviceRevokeTarget; setDeviceRevokeTarget(null); handleRevokeDevice(target); }}
           onCancel={() => setDeviceRevokeTarget(null)}
         />
@@ -2710,6 +2761,8 @@ export default function SettingsPage() {
         <ConfirmDialog
           title="Değerlendirme Başlığını Sil"
           message={`"${deleteReviewTagTarget}" başlığı seçim listesinden kaldırılacak. Emin misin?`}
+          confirmLabel="Başlığı Sil"
+          cancelLabel="Vazgeç"
           onConfirm={() => { deleteReviewTag(deleteReviewTagTarget); setDeleteReviewTagTarget(null); }}
           onCancel={() => setDeleteReviewTagTarget(null)}
         />

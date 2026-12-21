@@ -1823,7 +1823,7 @@ function NetworkPageContent() {
           title="Ajanı Ağdan Çıkar"
           message="Bu ajanı ağından çıkarmak istediğine emin misin? İrtibatınız tamamen kesilecek."
           confirmLabel="Evet, Çıkar"
-          cancelLabel="İptal"
+          cancelLabel="Vazgeç"
           onConfirm={() => { handleRemove(friendToRemove); setFriendToRemove(null); }}
           onCancel={() => setFriendToRemove(null)}
         />
