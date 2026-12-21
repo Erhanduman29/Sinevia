@@ -15,7 +15,6 @@ interface Props {
 // Premium modal tokenları (sinevia-premium.html ile uyumlu)
 const PREMIUM_LINE = 'var(--line-2, var(--border-dim, rgba(244, 244, 242, .13)))';
 const PREMIUM_LINE_SOFT = 'var(--line, var(--border-dim, rgba(244, 244, 242, .07)))';
-const PREMIUM_RADIUS = 'var(--r, 16px)';
 const PREMIUM_RADIUS_LG = 'var(--r-lg, 22px)';
 const PREMIUM_RADIUS_SM = 'var(--r-sm, 10px)';
 const PREMIUM_RED_GRAD =
@@ -130,14 +129,14 @@ export default function ConfirmDialog({
           <div className="flex justify-end gap-3">
             <button
               onClick={onCancel}
-              className={`${BTN_S_STYLE} inline-flex items-center justify-center gap-2 font-bold uppercase tracking-wider px-4 py-2.5 text-xs transition-all duration-300 hover:-translate-y-0.5 active:translate-y-px disabled:opacity-40 disabled:pointer-events-none`}
+              className="sv-btn sv-btn-secondary"
               style={BTN_S_STYLE}
             >
               {cancelLabel}
             </button>
             <button
               onClick={onConfirm}
-              className="inline-flex items-center justify-center gap-2 font-extrabold uppercase tracking-wider px-4 py-2.5 text-xs transition-all duration-300 hover:-translate-y-0.5 active:translate-y-px disabled:opacity-40 disabled:pointer-events-none"
+              className="sv-btn sv-btn-danger"
               style={BTN_P_STYLE}
             >
               <AlertTriangle size={14} /> {confirmLabel}

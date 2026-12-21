@@ -1,0 +1,67 @@
+import React from 'react';
+
+export type TabBarAccent = 'gold' | 'red' | 'azure' | 'emerald' | 'violet' | 'neutral';
+
+export interface TabBarItem {
+  id: string;
+  label: string;
+  icon?: React.ReactNode;
+  badge?: React.ReactNode;
+  tutorial?: string;
+}
+
+export interface TabBarProps {
+  items: TabBarItem[];
+  active: string;
+  onChange: (id: string) => void;
+  ariaLabel: string;
+  accent?: TabBarAccent;
+  className?: string;
+  dataTutorial?: string;
+}
+
+/**
+ * Tüm sayfalarda tek tip alt sekme çubuğu.
+ * Kabuk, yükseklik, yazı ve boşluklar aynıdır; yalnızca aktif renk
+ * sayfanın vurgu tonuna (`accent`) göre değişir.
+ */
+export default function TabBar({
+  items,
+  active,
+  onChange,
+  ariaLabel,
+  accent = 'gold',
+  className = '',
+  dataTutorial,
+}: TabBarProps) {
+  return (
+    <div
+      role="tablist"
+      aria-label={ariaLabel}
+      data-accent={accent}
+      data-tutorial={dataTutorial}
+      className={`sv-tabs ${className}`}
+    >
+      {items.map((item) => {
+        const selected = active === item.id;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            data-tutorial={item.tutorial}
+            onClick={() => onChange(item.id)}
+            className="sv-tab"
+          >
+            {item.icon && <span className="sv-tab-icon" aria-hidden="true">{item.icon}</span>}
+            <span className="sv-tab-label">{item.label}</span>
+            {item.badge !== undefined && item.badge !== null && item.badge !== false && (
+              <span className="sv-tab-badge">{item.badge}</span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

@@ -15,6 +15,8 @@ import { countWatchedCurrentMovies, countPastMovies, handleImgFallback } from '.
 import MediaDetailModal from '../components/MediaDetailModal';
 const WrappedModal = lazy(() => import('../components/WrappedModal'));
 import CalibrationDuelModal from '../components/CalibrationDuelModal';
+import PageHeader from '../components/PageHeader';
+import TabBar from '../components/TabBar';
 import { detectRatingAnomalies } from '../lib/calibrationEngine';
 import type { DetailModalTarget } from '../components/MediaDetailModal';
 import type { WatchHistoryItem } from '../types';
@@ -1127,81 +1129,51 @@ export default function StatsPage() {
   };
 
   return (
-    <div className="space-y-4 sm:space-y-6 animate-fade-in pb-10">
+    <div className="sv-page animate-fade-in">
       <style>{STATS_PREMIUM_CSS}</style>
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-ink-100 flex items-center gap-2.5">
-            <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl ${RED_TILE}`}>
-              <BarChart3 size={20} className="text-white" />
-            </div>
-            <span>İstatistik</span>
-          </h1>
-
+      <PageHeader
+        icon={<BarChart3 size={20} />}
+        title="İstatistik"
+        subtitle="İzleme alışkanlıkların, puanların ve sinema DNA'n tek bakışta."
+        tone="red"
+        actions={
           <div data-tutorial="stats-header" className="flex items-center gap-2 flex-wrap">
             <button
               onClick={() => setShowWrapped(true)}
-              className="relative overflow-hidden flex items-center gap-1.5 bg-gradient-to-r from-red-500 via-red-600 to-red-700 hover:from-rose-400 hover:to-red-500 text-white px-3 sm:px-4 py-1.5 sm:py-2 min-h-11 sm:min-h-0 rounded-full text-[11px] sm:text-xs font-black tracking-wider uppercase shadow-[0_10px_28px_-10px_rgba(232,56,79,0.8),inset_0_1px_0_rgba(255,255,255,0.35)] transition-all hover:scale-105"
+              className="sv-btn sv-btn-danger"
             >
-              <Sparkles size={13} /> <span>Wrapped Özeti</span>
+              <Sparkles size={14} /> <span>Wrapped Özeti</span>
             </button>
 
-            <div className="inline-flex items-center gap-1.5 bg-ink-900/80 border border-ink-700/60 px-3 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold text-ink-300">
+            <div className="sv-badge !px-3 !py-1.5 !text-[11px] sm:!text-xs">
               <Sparkles size={12} className="text-gold-400" />
               <span className="hidden xs:inline">Kimlik:</span>
               <span className={`${stats.ratingPersona.color} font-black`}>{stats.ratingPersona.label}</span>
             </div>
           </div>
-        </div>
+        }
+      />
 
-        <div data-tutorial="stats-modes" className="flex flex-col md:flex-row md:items-center justify-between gap-2 bg-ink-900/70 border border-ink-700/60 p-1.5 sm:p-2 rounded-2xl">
-          <div className="grid grid-cols-3 sm:flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => pickStatsMode('current')}
-              className={`flex items-center justify-center gap-1 px-2 sm:px-3.5 py-2 min-h-11 sm:min-h-0 rounded-xl text-[11px] sm:text-xs font-black transition-all truncate ${
-                statsMode === 'current'
-                  ? RED_PILL_ACTIVE
-                  : 'text-ink-400 hover:text-ink-100 hover:bg-white/[0.06]'
-              }`}
-            >
-              <Activity size={13} className="flex-shrink-0 hidden xs:inline" />
-              <span className="truncate">Güncel ({currentMoviesCount + currentSeriesCount})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => pickStatsMode('past')}
-              className={`flex items-center justify-center gap-1 px-2 sm:px-3.5 py-2 min-h-11 sm:min-h-0 rounded-xl text-[11px] sm:text-xs font-black transition-all truncate ${
-                statsMode === 'past'
-                  ? RED_PILL_ACTIVE
-                  : 'text-ink-400 hover:text-ink-100 hover:bg-white/[0.06]'
-              }`}
-            >
-              <History size={13} className="flex-shrink-0 hidden xs:inline" />
-              <span className="truncate">Önceden ({pastMoviesCount + pastSeriesCount})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => pickStatsMode('all')}
-              className={`flex items-center justify-center gap-1 px-2 sm:px-3.5 py-2 min-h-11 sm:min-h-0 rounded-xl text-[11px] sm:text-xs font-black transition-all truncate ${
-                statsMode === 'all'
-                  ? RED_PILL_ACTIVE
-                  : 'text-ink-400 hover:text-ink-100 hover:bg-white/[0.06]'
-              }`}
-            >
-              <Globe size={13} className="flex-shrink-0 hidden xs:inline" />
-              <span className="truncate">Tümü ({currentMoviesCount + currentSeriesCount + pastMoviesCount + pastSeriesCount})</span>
-            </button>
-          </div>
-
-          <span className="text-[11px] font-semibold text-ink-400 px-2 hidden lg:inline">
-            {statsMode === 'current'
-              ? 'Önceden izlediğin filmler ve diziler güncel istatistiklerine dahil edilmez.'
-              : statsMode === 'past'
-              ? 'Yalnızca daha önce izleyip puanladığın film ve dizilerin istatistikleri.'
-              : 'Güncel ve daha önce izlediğin tüm film ve dizilerin birleşik istatistikleri.'}
-          </span>
-        </div>
+      <div className="space-y-2">
+        <TabBar
+          accent="red"
+          ariaLabel="İstatistik kapsamı"
+          dataTutorial="stats-modes"
+          active={statsMode}
+          onChange={(id) => pickStatsMode(id as StatsScopeMode)}
+          items={[
+            { id: 'current', label: `Güncel (${currentMoviesCount + currentSeriesCount})`, icon: <Activity size={15} /> },
+            { id: 'past', label: `Önceden (${pastMoviesCount + pastSeriesCount})`, icon: <History size={15} /> },
+            { id: 'all', label: `Tümü (${currentMoviesCount + currentSeriesCount + pastMoviesCount + pastSeriesCount})`, icon: <Globe size={15} /> },
+          ]}
+        />
+        <p className="text-[11px] font-semibold text-ink-400 px-2 hidden lg:block">
+          {statsMode === 'current'
+            ? 'Önceden izlediğin filmler ve diziler güncel istatistiklerine dahil edilmez.'
+            : statsMode === 'past'
+            ? 'Yalnızca daha önce izleyip puanladığın film ve dizilerin istatistikleri.'
+            : 'Güncel ve daha önce izlediğin tüm film ve dizilerin birleşik istatistikleri.'}
+        </p>
       </div>
 
       <div data-tutorial="stats-heatmap" className={`${PREMIUM_PANEL} relative overflow-hidden`}>
@@ -1617,10 +1589,18 @@ export default function StatsPage() {
             <h2 className="text-base sm:text-lg font-extrabold uppercase tracking-tight text-ink-100 flex items-center gap-2"><Crown size={18} className="text-gold-400" /> Yıldızlar Geçidi</h2>
             <p className="text-xs text-ink-400 mt-0.5">En çok tercih ettiğin yönetmenler, oyuncular ve stüdyolar</p>
           </div>
-          <div className="grid grid-cols-3 sm:flex bg-ink-950 rounded-xl p-1 border border-ink-800 w-full sm:w-fit gap-1">
-            <button type="button" onClick={() => setPeopleTab('directors')} className={`flex items-center justify-center gap-1 px-2.5 py-1.5 min-h-11 sm:min-h-0 rounded-lg text-xs font-bold transition-all ${peopleTab === 'directors' ? RED_PILL_ACTIVE : 'text-ink-400 hover:text-ink-100 hover:bg-white/[0.06]'}`}><User size={12} /> Yönetmen</button>
-            <button type="button" onClick={() => setPeopleTab('cast')} className={`flex items-center justify-center gap-1 px-2.5 py-1.5 min-h-11 sm:min-h-0 rounded-lg text-xs font-bold transition-all ${peopleTab === 'cast' ? RED_PILL_ACTIVE : 'text-ink-400 hover:text-ink-100 hover:bg-white/[0.06]'}`}><Users size={12} /> Oyuncu</button>
-            <button type="button" onClick={() => setPeopleTab('studios')} className={`flex items-center justify-center gap-1 px-2.5 py-1.5 min-h-11 sm:min-h-0 rounded-lg text-xs font-bold transition-all ${peopleTab === 'studios' ? RED_PILL_ACTIVE : 'text-ink-400 hover:text-ink-100 hover:bg-white/[0.06]'}`}><Building2 size={12} /> Stüdyo</button>
+          <div className="min-w-0 sm:w-auto">
+            <TabBar
+              accent="red"
+              ariaLabel="Yıldızlar Geçidi sekmeleri"
+              active={peopleTab}
+              onChange={(id) => setPeopleTab(id as 'directors' | 'cast' | 'studios')}
+              items={[
+                { id: 'directors', label: 'Yönetmen', icon: <User size={15} /> },
+                { id: 'cast', label: 'Oyuncu', icon: <Users size={15} /> },
+                { id: 'studios', label: 'Stüdyo', icon: <Building2 size={15} /> },
+              ]}
+            />
           </div>
         </div>
 

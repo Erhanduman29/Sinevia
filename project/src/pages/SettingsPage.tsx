@@ -16,6 +16,7 @@ import { useTutorial } from '../context/TutorialContext';
 import type { RatingCriterion, ExternalActionTemplate } from '../types';
 import ConfirmDialog from '../components/ConfirmDialog';
 import PageHeader from '../components/PageHeader';
+import TabBar from '../components/TabBar';
 import ShareImportModal from '../components/ShareImportModal';
 import MigrationWizardModal from '../components/MigrationWizardModal';
 import ShortcutsPanel from '../components/ShortcutsPanel';
@@ -232,7 +233,7 @@ const BRIDGE_KNOWN_PLACEHOLDERS = ['title', 'title_slug', 'title_plus', 'year', 
 const BRIDGE_ICON_NAMES = ['ExternalLink', 'Play', 'Search', 'Info', 'Film', 'MessageSquare', 'MonitorPlay'];
 const BRIDGE_ICONS: Record<string, LucideIcon> = { ExternalLink, Play, Search, Info, Film, MessageSquare, MonitorPlay };
 const BRIDGE_SCOPE_LABELS: Record<ExternalActionTemplate['targetScope'], string> = { all: 'Tümü', movie: 'Film', series: 'Dizi' };
-const BRIDGE_MONO: React.CSSProperties = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' };
+const BRIDGE_MONO: React.CSSProperties = { fontFamily: "'Archivo', ui-sans-serif, sans-serif", fontVariantNumeric: 'tabular-nums' };
 const BRIDGE_ACCENT = 'var(--red, var(--color-1, #e8384f))';
 const BRIDGE_TEXT = 'var(--text-main, #f4f4f2)';
 const BRIDGE_MUTED = 'var(--muted, #9a9a96)';
@@ -1182,7 +1183,7 @@ export default function SettingsPage() {
   );
 
   return (
-    <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6 animate-fade-in pb-10">
+    <div className="sv-page max-w-4xl mx-auto animate-fade-in">
       <PageHeader
         icon={<Settings size={20} />}
         title="Ayarlar"
@@ -1218,46 +1219,16 @@ export default function SettingsPage() {
       </button>
 
       {/* AYAR SEKMELERİ — içerik ve koruma mantığı aynıdır, yalnızca görsel gruplama. */}
-      <div
-        className="flex gap-1.5 sm:gap-2 overflow-x-auto md:flex-wrap md:overflow-visible pb-1 -mx-1 px-1 hide-scrollbar p-1.5"
-        style={{ background: PREMIUM_ROW_BG, borderRadius: PREMIUM_RADIUS, border: `1px solid ${PREMIUM_LINE_SOFT}` }}
-        role="tablist"
-        aria-label="Ayar sekmeleri"
-      >
-        {SETTINGS_TABS.map((tab) => {
-          const isActive = activeSettingsTab === tab.id;
+      <TabBar
+        accent="red"
+        ariaLabel="Ayar sekmeleri"
+        active={activeSettingsTab}
+        onChange={(id) => setActiveSettingsTab(id as SettingsTabId)}
+        items={SETTINGS_TABS.map((tab) => {
           const TabIcon = tab.icon;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveSettingsTab(tab.id)}
-              role="tab"
-              aria-selected={isActive}
-              aria-current={isActive ? 'page' : undefined}
-              className={
-                isActive
-                  ? 'flex items-center gap-1.5 px-3 sm:px-4 py-2 whitespace-nowrap text-xs sm:text-sm font-bold transition-all duration-300'
-                  : 'flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-[var(--r-sm,10px)] whitespace-nowrap text-xs sm:text-sm font-bold text-ink-400 hover:text-ink-200 hover:bg-white/[.05] border border-transparent hover:border-[color:var(--line-2,rgba(244,244,242,.13))] transition-all duration-300'
-              }
-              style={
-                isActive
-                  ? {
-                      background: PREMIUM_RED_GRAD,
-                      borderRadius: 'var(--r-sm, 10px)',
-                      color: '#fff',
-                      border: '1px solid transparent',
-                      boxShadow:
-                        '0 6px 22px -8px rgba(232, 56, 79, .55), inset 0 1px 0 rgba(255, 255, 255, .25)',
-                    }
-                  : undefined
-              }
-            >
-              <TabIcon size={15} />
-              {tab.label}
-            </button>
-          );
+          return { id: tab.id, label: tab.label, icon: <TabIcon size={15} /> };
         })}
-      </div>
+      />
 
       {activeSettingsTab === 'general' && (
         <>

@@ -22,6 +22,7 @@ import PickModal from '../components/PickModal';
 import MediaDetailModal from '../components/MediaDetailModal';
 import AbandonModal from '../components/AbandonModal';
 import PaginationBar from '../components/PaginationBar';
+import PageHeader from '../components/PageHeader';
 import type { SeriesWatchedFilter } from '../lib/selectors';
 import type { Series, Episode } from '../types';
 import { handleImgFallback, seriesRatingScore } from '../lib/selectors';
@@ -1142,106 +1143,101 @@ export default function SeriesPage() {
     : false;
 
   return (
-    <div className="svp-root space-y-3 sm:space-y-5 overflow-x-clip sm:overflow-x-visible">
+    <div className="svp-root sv-page overflow-x-clip sm:overflow-x-visible">
       <style>{SERIES_PREMIUM_CSS}</style>
 
       {/* ÜST BAŞLIK & AKSİYON BARI (mobil: sm: sabitlemeleri ≥768'i birebir korur) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="svp-h1 text-2xl sm:text-3xl flex items-center gap-2 sm:gap-2.5">
-            <div className="svp-tile">
-              <Tv size={20} />
-            </div>
-            <span className="svp-grad-text">Diziler</span>
-          </h1>
-
-          {/* MOBİL: Dizi Ekle + ⋯ taşma menüsü */}
-          <div className="flex items-center gap-1.5 md:hidden">
-            <button
-              onClick={() => setShowAdd(true)}
-              className="svp-btn-p px-2.5 py-1.5 text-[11px]"
-            >
-              <Plus size={16} />
-              Dizi Ekle
-            </button>
-            <div className="relative">
+      <PageHeader
+        icon={<Tv size={20} />}
+        title="Diziler"
+        subtitle="Takip ettiğin, tamamladığın ve sıradaki tüm diziler."
+        tone="red"
+        actions={
+          <>
+            {/* MOBİL: Dizi Ekle + ⋯ taşma menüsü */}
+            <div className="flex items-center gap-1.5 md:hidden">
               <button
-                type="button"
-                onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="svp-btn-s min-h-8 min-w-8 px-2 py-1.5"
-                aria-label="Diğer dizi işlemleri"
-                aria-expanded={mobileMenuOpen}
+                onClick={() => setShowAdd(true)}
+                className="sv-btn sv-btn-primary sv-btn-sm"
               >
-                <MoreHorizontal size={16} />
+                <Plus size={16} />
+                Dizi Ekle
               </button>
-              {mobileMenuOpen && (
-                <div className="absolute right-0 top-full z-40 mt-2 flex w-44 flex-col gap-1 rounded-2xl border border-white/10 bg-ink-950/95 p-1.5 shadow-2xl backdrop-blur-md">
-                  <button
-                    onClick={() => { openSendModal(); setMobileMenuOpen(false); }}
-                    className="svp-btn-s w-full justify-start px-3 py-2 text-xs"
-                  >
-                    <Send size={15} className="flex-shrink-0 svp-ic-a2" />
-                    <span className="truncate min-w-0">Tavsiye Et</span>
-                  </button>
-                  <button
-                    onClick={() => { handleSyncTMDBSeries(); setMobileMenuOpen(false); }}
-                    disabled={isSyncing}
-                    className="svp-btn-s w-full justify-start px-3 py-2 text-xs"
-                  >
-                    <RefreshCw size={15} className={`flex-shrink-0 ${isSyncing ? 'animate-spin' : ''}`} />
-                    <span className="truncate min-w-0">{isSyncing ? 'Taranıyor...' : 'Eksikleri Tamamla'}</span>
-                  </button>
-                  <button
-                    onClick={() => { setShowPick(true); setMobileMenuOpen(false); }}
-                    className="svp-btn-s w-full justify-start px-3 py-2 text-xs"
-                  >
-                    <Shuffle size={15} className="flex-shrink-0" />
-                    <span className="truncate min-w-0">Ne İzlesem</span>
-                  </button>
-                </div>
-              )}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen((prev) => !prev)}
+                  className="sv-btn sv-btn-secondary sv-btn-sm sv-btn-icon"
+                  aria-label="Diğer dizi işlemleri"
+                  aria-expanded={mobileMenuOpen}
+                >
+                  <MoreHorizontal size={16} />
+                </button>
+                {mobileMenuOpen && (
+                  <div className="absolute right-0 top-full z-40 mt-2 flex w-48 flex-col gap-1 rounded-2xl border border-white/10 bg-ink-950/95 p-1.5 shadow-2xl backdrop-blur-md">
+                    <button
+                      onClick={() => { openSendModal(); setMobileMenuOpen(false); }}
+                      className="sv-btn sv-btn-ghost sv-btn-sm !justify-start w-full"
+                    >
+                      <Send size={15} className="flex-shrink-0 svp-ic-a2" />
+                      <span className="truncate min-w-0">Tavsiye Et</span>
+                    </button>
+                    <button
+                      onClick={() => { handleSyncTMDBSeries(); setMobileMenuOpen(false); }}
+                      disabled={isSyncing}
+                      className="sv-btn sv-btn-ghost sv-btn-sm !justify-start w-full"
+                    >
+                      <RefreshCw size={15} className={`flex-shrink-0 ${isSyncing ? 'animate-spin' : ''}`} />
+                      <span className="truncate min-w-0">{isSyncing ? 'Taranıyor...' : 'Eksikleri Tamamla'}</span>
+                    </button>
+                    <button
+                      onClick={() => { setShowPick(true); setMobileMenuOpen(false); }}
+                      className="sv-btn sv-btn-ghost sv-btn-sm !justify-start w-full"
+                    >
+                      <Shuffle size={15} className="flex-shrink-0" />
+                      <span className="truncate min-w-0">Ne İzlesem</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        </div>
 
-        {/* MASAÜSTÜ: tüm işlemler aynen korunur */}
-        <div className="hidden md:flex md:flex-nowrap items-center gap-1.5 md:gap-2">
-          {/* ARKADAŞA TAVSİYE (TEKLİ & TOPLU) */}
-          <button
-            onClick={() => openSendModal()}
-            className="svp-btn-s flex-1 sm:flex-none min-w-0 px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-8 sm:min-h-0 rounded-xl sm:rounded-[13px] text-xs sm:text-[13px]"
-            title="Arkadaşına tekli veya çoklu dizi listesi öner"
-          >
-            <Send size={15} className="flex-shrink-0 svp-ic-a2" />
-            <span className="truncate min-w-0">Tavsiye Et</span>
-          </button>
-
-          <button
-            onClick={handleSyncTMDBSeries}
-            disabled={isSyncing}
-            className="svp-btn-s flex-1 sm:flex-none min-w-0 px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-8 sm:min-h-0 rounded-xl sm:rounded-[13px] text-xs sm:text-[13px]"
-          >
-            <RefreshCw size={15} className={`flex-shrink-0 ${isSyncing ? 'animate-spin' : ''}`} />
-            <span className="truncate min-w-0">{isSyncing ? 'Taranıyor...' : 'Eksikleri Tamamla'}</span>
-          </button>
-
-          <button
-            onClick={() => setShowPick(true)}
-            className="svp-btn-s flex-1 sm:flex-none min-w-0 px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-8 sm:min-h-0 rounded-xl sm:rounded-[13px] text-xs sm:text-[13px]"
-          >
-            <Shuffle size={15} className="flex-shrink-0" />
-            <span className="truncate min-w-0">Ne İzlesem</span>
-          </button>
-
-          <button
-            onClick={() => setShowAdd(true)}
-            className="svp-btn-p px-3 py-2 text-xs"
-          >
-            <Plus size={18} />
-            Dizi Ekle
-          </button>
-        </div>
-      </div>
+            {/* MASAÜSTÜ: tüm işlemler aynen korunur */}
+            <div className="hidden md:flex md:flex-nowrap items-center gap-2">
+              <button
+                onClick={() => openSendModal()}
+                className="sv-btn sv-btn-secondary"
+                title="Arkadaşına tekli veya çoklu dizi listesi öner"
+              >
+                <Send size={15} className="flex-shrink-0 svp-ic-a2" />
+                <span className="truncate min-w-0">Tavsiye Et</span>
+              </button>
+              <button
+                onClick={handleSyncTMDBSeries}
+                disabled={isSyncing}
+                className="sv-btn sv-btn-secondary"
+              >
+                <RefreshCw size={15} className={`flex-shrink-0 ${isSyncing ? 'animate-spin' : ''}`} />
+                <span className="truncate min-w-0">{isSyncing ? 'Taranıyor...' : 'Eksikleri Tamamla'}</span>
+              </button>
+              <button
+                onClick={() => setShowPick(true)}
+                className="sv-btn sv-btn-secondary"
+              >
+                <Shuffle size={15} className="flex-shrink-0" />
+                <span className="truncate min-w-0">Ne İzlesem</span>
+              </button>
+              <button
+                onClick={() => setShowAdd(true)}
+                className="sv-btn sv-btn-primary"
+              >
+                <Plus size={16} />
+                Dizi Ekle
+              </button>
+            </div>
+          </>
+        }
+      />
 
       {/* SEKMELER & TIKLANINCA AÇILAN ARAMA/FİLTRELEME BARI */}
       {series.length > 0 && (
@@ -1255,7 +1251,7 @@ export default function SeriesPage() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Dizi, tür, yıl ara..."
               aria-label="Dizi ara"
-              className="svp-search"
+              className="sv-input w-full h-[42px] pl-10 pr-9"
             />
             {search && (
               <button
@@ -1314,7 +1310,7 @@ export default function SeriesPage() {
                     value={platformFilter}
                     onChange={(e) => setPlatformFilter(e.target.value)}
                     title="Platforma göre filtrele"
-                    className="svp-btn-s px-3 sm:px-3.5 py-2 min-h-10 sm:min-h-0"
+                    className="sv-input !w-auto min-w-[160px] px-3"
                   >
                     <option value="">Tüm Platformlar</option>
                     {platformOptions.map((p) => (
@@ -1326,12 +1322,12 @@ export default function SeriesPage() {
               <button
                 type="button"
                 onClick={() => setIsFilterPanelOpen((prev) => !prev)}
-                className={`${isFilterPanelOpen || activeFilterCount > 0 ? 'svp-btn-p' : 'svp-btn-s'} flex-1 sm:flex-none min-w-0 px-3 sm:px-3.5 py-2 min-h-10 sm:min-h-0`}
+                className={`sv-btn ${isFilterPanelOpen || activeFilterCount > 0 ? 'sv-btn-danger' : 'sv-btn-secondary'} flex-1 sm:flex-none min-w-0`}
               >
                 <SlidersHorizontal size={14} />
                 <span className="truncate min-w-0">Filtreler</span>
                 {activeFilterCount > 0 && (
-                  <span className="svp-tab-n">
+                  <span className="sv-tab-badge">
                     {activeFilterCount}
                   </span>
                 )}
@@ -1343,9 +1339,9 @@ export default function SeriesPage() {
                   type="button"
                   onClick={resetAllFilters}
                   title="Arama ve filtreleri sıfırla"
-                  className="svp-tab svp-tab-on px-2.5 sm:px-3 py-1.5 truncate"
+                  className="sv-btn sv-btn-danger sv-btn-sm"
                 >
-                  {activeFilterCount} filtre aktif · Temizle
+                  Temizle
                 </button>
               )}
             </div>
@@ -1359,7 +1355,7 @@ export default function SeriesPage() {
                     value={platformFilter}
                     onChange={(e) => setPlatformFilter(e.target.value)}
                     title="Platforma göre filtrele"
-                    className="svp-btn-s w-full px-3 py-2 min-h-10"
+                    className="sv-input w-full"
                   >
                     <option value="">Tüm Platformlar</option>
                     {platformOptions.map((p) => (

@@ -35,6 +35,8 @@ import RatingModal from '../components/RatingModal';
 import MediaDetailModal from '../components/MediaDetailModal';
 import PaginationBar from '../components/PaginationBar';
 import EmptyState from '../components/EmptyState';
+import PageHeader from '../components/PageHeader';
+import TabBar from '../components/TabBar';
 import type { DetailModalTarget } from '../components/MediaDetailModal';
 import type { WatchHistoryItem, Movie, Series } from '../types';
 import type { ArchivedStats } from '../types/appState';
@@ -283,34 +285,21 @@ export default function HistoryPage() {
   };
 
   return (
-    <div className="space-y-4 sm:space-y-6 animate-fade-in">
-      {/* 1. BAŞLIK — KATALOG MASTHEAD */}
-      <div className="relative overflow-hidden rounded-2xl border border-[color:var(--line-2,var(--border-dim))] bg-[color:var(--glass, var(--bg-card))] shadow-[var(--shadow,0_1px_3px_rgba(0,0,0,0.25))] p-4 sm:p-5">
-        <div className="absolute inset-x-4 sm:inset-x-6 -bottom-px h-px bg-gradient-to-r from-[color:var(--red, var(--color-1, #e8384f))] via-[color:var(--red-hi,var(--color-2))] to-transparent opacity-70" />
-        <div className="flex items-start sm:items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[color:var(--red, var(--color-1, #e8384f))] to-[color:var(--red-deep,var(--color-3))] border border-[color:var(--line-2,var(--border-dim))] flex items-center justify-center shadow-[0_8px_22px_-8px_var(--red, var(--color-1, #e8384f))]">
-              <Clock size={20} className="text-white" />
-            </div>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-black text-ink-100 tracking-tight leading-none">
-                Geçmiş
-              </h1>
-              <p className="text-[11px] font-medium text-ink-400 mt-1">
-                İzlediğin tüm yapımların kronolojik zaman tüneli ve inceleme arşivin
-              </p>
-            </div>
-          </div>
-          {history.length > 0 && (
+    <div className="sv-page animate-fade-in">
+      <PageHeader
+        icon={<Clock size={20} />}
+        title="Geçmiş"
+        subtitle="İzlediğin tüm yapımların kronolojik zaman tüneli ve inceleme arşivin"
+        tone="red"
+        actions={
+          history.length > 0 ? (
             <div className="flex items-center gap-2">
-              <span className={`${monoLabel} text-ink-400`}>Arşiv</span>
-              <span className="text-lg font-black text-ink-50 tabular-nums leading-none">
-                {String(history.length).padStart(3, '0')}
-              </span>
+              <span className="sv-label">Arşiv</span>
+              <span className="sv-badge tabular-nums">{String(history.length).padStart(3, '0')}</span>
             </div>
-          )}
-        </div>
-      </div>
+          ) : undefined
+        }
+      />
 
       {/* 2. SİNEMA GÜNLÜĞÜ ÖZET — MONO SAYAÇ BANDI */}
       {history.length > 0 && (
@@ -369,47 +358,36 @@ export default function HistoryPage() {
       {history.length > 0 && (
         <div className="space-y-2.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div
-              data-tutorial="history-views"
-              className="grid grid-cols-3 sm:flex items-center bg-[color:var(--surface,var(--bg-surface))] border border-[color:var(--line-2,var(--border-dim))] rounded-xl p-1 gap-1 backdrop-blur-md"
-            >
-              <ViewTab
-                active={viewMode === 'timeline'}
-                onClick={() => setViewMode('timeline')}
-                icon={<LayoutList size={13} className="flex-shrink-0" />}
-                label="Zaman Tüneli"
-              />
-              <ViewTab
-                active={viewMode === 'grid'}
-                onClick={() => setViewMode('grid')}
-                icon={<LayoutGrid size={13} className="flex-shrink-0" />}
-                label="Poster Vitrini"
-              />
-              <ViewTab
-                active={viewMode === 'past'}
-                onClick={() => setViewMode('past')}
-                icon={<History size={13} className="flex-shrink-0" />}
-                label={`Önceden (${pastHistory.length})`}
-                accent="violet"
+            <div className="min-w-0 flex-1">
+              <TabBar
+                accent="red"
+                ariaLabel="Geçmiş görünümleri"
+                dataTutorial="history-views"
+                active={viewMode}
+                onChange={(id) => setViewMode(id as ViewMode)}
+                items={[
+                  { id: 'timeline', label: 'Zaman Tüneli', icon: <LayoutList size={15} />, tutorial: 'history-view-timeline' },
+                  { id: 'grid', label: 'Poster Vitrini', icon: <LayoutGrid size={15} />, tutorial: 'history-view-grid' },
+                  { id: 'past', label: `Önceden (${pastHistory.length})`, icon: <History size={15} />, tutorial: 'history-view-past' },
+                ]}
               />
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
+                aria-expanded={isFilterPanelOpen}
                 onClick={() => setIsFilterPanelOpen((prev) => !prev)}
-                className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-3.5 py-2 min-h-11 sm:min-h-0 rounded-xl text-xs font-bold border transition-all ${
+                className={`sv-btn sv-btn-secondary flex-1 sm:flex-none ${
                   isFilterPanelOpen || activeFilterCount > 0
-                    ? 'bg-[color:var(--surface2,var(--bg-card))] text-[color:var(--red-hi,var(--color-1))] border-[color:var(--red, var(--color-1, #e8384f))]/40 shadow-[0_0_18px_-6px_var(--red, var(--color-1, #e8384f))]'
-                    : 'bg-[color:var(--surface,var(--bg-surface))] hover:bg-[color:var(--surface2,var(--bg-card))] text-ink-300 border-[color:var(--line-2,var(--border-dim))]'
+                    ? '!text-red-300 !border-red-500/40'
+                    : ''
                 }`}
               >
                 <SlidersHorizontal size={14} className="text-[color:var(--red-hi,var(--color-1))]" />
-                <span className="uppercase tracking-wider">Ara & Filtrele</span>
+                <span>Ara &amp; Filtrele</span>
                 {activeFilterCount > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-[color:var(--red, var(--color-1, #e8384f))] text-white text-[10px] font-black tabular-nums">
-                    {activeFilterCount}
-                  </span>
+                  <span className="sv-tab-badge">{activeFilterCount}</span>
                 )}
                 {isFilterPanelOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
               </button>
@@ -419,7 +397,8 @@ export default function HistoryPage() {
                   type="button"
                   onClick={resetAllFilters}
                   title="Filtreleri sıfırla"
-                  className="p-2 min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 flex items-center justify-center rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30 text-xs font-bold transition-colors"
+                  aria-label="Filtreleri sıfırla"
+                  className="sv-btn sv-btn-danger sv-btn-icon"
                 >
                   <X size={14} />
                 </button>
@@ -437,7 +416,7 @@ export default function HistoryPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Yapım adı, başlık, tür veya inceleme notu ara..."
-                  className="w-full h-11 bg-[color:var(--bg-surface,#12121a)] border border-[color:var(--line,var(--border-dim))] rounded-xl pl-9 pr-8 text-xs sm:text-sm text-[color:var(--text-main,#f4f4f2)] placeholder:text-[color:var(--muted,#9a9a96)] focus:outline-none focus:border-[color:var(--red,var(--color-1,#e8384f))] focus:ring-1 focus:ring-[color:var(--red,var(--color-1,#e8384f))] transition-all"
+                  className="sv-input w-full h-11 pl-9 pr-8"
                 />
                 {search && (
                   <button
@@ -1089,41 +1068,6 @@ function StatCell({
   }
 
   return <div className={baseClass}>{content}</div>;
-}
-
-function ViewTab({
-  active,
-  onClick,
-  icon,
-  label,
-  accent = 'gold',
-}: {
-  active: boolean;
-  onClick: () => void;
-  icon: React.ReactNode;
-  label: string;
-  accent?: 'gold' | 'violet';
-}) {
-  const activeCls =
-    accent === 'violet'
-      ? 'bg-violet-500 text-white shadow-md'
-      : 'bg-[color:var(--red, var(--color-1, #e8384f))] text-white shadow-[0_0_16px_-4px_var(--red, var(--color-1, #e8384f))]';
-  const idleCls =
-    accent === 'violet'
-      ? 'text-ink-400 hover:text-violet-300'
-      : 'text-ink-400 hover:text-[color:var(--red-hi,var(--color-1))]';
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`flex items-center justify-center gap-1 px-2 sm:px-3 py-1.5 min-h-11 sm:min-h-0 rounded-lg text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all truncate ${
-        active ? activeCls : idleCls
-      }`}
-    >
-      {icon}
-      <span className="truncate">{label}</span>
-    </button>
-  );
 }
 
 function FilterChip({

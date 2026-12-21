@@ -3,6 +3,10 @@ export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Archivo', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['Archivo', 'ui-sans-serif', 'sans-serif'],
+      },
       screens: {
         xs: '475px',
       },

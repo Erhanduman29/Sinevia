@@ -29,6 +29,7 @@ import CalibrationDuelModal from '../components/CalibrationDuelModal';
 import MediaDetailModal from '../components/MediaDetailModal';
 import type { DetailModalTarget } from '../components/MediaDetailModal';
 import type { Movie, Series, Episode, WatchHistoryItem } from '../types';
+import PageHeader from '../components/PageHeader';
 import { RANK_TIERS } from '../lib/rankTiers';
 
 // Nadiren açılan ağır modal: yalnızca ilk kez açıldığında indirilir.
@@ -1526,17 +1527,22 @@ export default function HomePage() {
   const nextSectionIdx = () => String(++sectionCounter).padStart(2, '0');
 
   return (
-    <div className="space-y-3.5 sm:space-y-8 animate-fade-in pb-6 sm:pb-10 max-w-[1400px] mx-auto">
-      {/* SÜRÜM — ana sayfanın en üstünde her zaman görünür. */}
-      <div className="flex items-center justify-end">
-        <span
-          className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1 text-[9.5px] font-black uppercase tracking-[0.18em] text-emerald-300/90"
-          title={`Sinevia uygulama sürümü: ${APP_VERSION}`}
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
-          Sürüm {APP_VERSION_LABEL}
-        </span>
-      </div>
+    <div className="sv-page animate-fade-in max-w-[1400px] mx-auto">
+      <PageHeader
+        icon={<Clapperboard size={20} />}
+        title="Ana Sayfa"
+        subtitle="Sinevia evrenine genel bakış."
+        tone="gold"
+        actions={
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-emerald-300/90"
+            title={`Sinevia uygulama sürümü: ${APP_VERSION}`}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
+            Sürüm {APP_VERSION_LABEL}
+          </span>
+        }
+      />
       <style>{HOME_PREMIUM_CSS}</style>
 
       {/* =========================================================
@@ -1617,9 +1623,9 @@ export default function HomePage() {
                   </button>
                 </div>
 
-                <h1 className={`snv-hero-name ${equippedNameEffect?.nameEffectClass || ''}`}>
+                <h2 className={`snv-hero-name ${equippedNameEffect?.nameEffectClass || ''}`}>
                   {nickname}
-                </h1>
+                </h2>
                 <div className="snv-hero-sub">{userPersona.subtitle}</div>
               </div>
             </div>

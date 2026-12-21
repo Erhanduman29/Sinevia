@@ -14,6 +14,8 @@ import RatingModal from '../components/RatingModal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import EmptyState from '../components/EmptyState';
 import PickModal from '../components/PickModal';
+import PageHeader from '../components/PageHeader';
+import TabBar from '../components/TabBar';
 import type { Movie, WeeklyPlanItem } from '../types';
 
 // Matematiksel beyni içeri aktarıyoruz
@@ -386,34 +388,32 @@ export default function WeeklyPlanPage() {
   };
 
   return (
-    <div className="wp-root space-y-4 sm:space-y-6 pb-8 animate-fade-in">
+    <div className="wp-root sv-page animate-fade-in">
       <style>{WEEKLY_PREMIUM_CSS}</style>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-        <h1 className="wp-title text-2xl sm:text-3xl font-black uppercase tracking-tight text-white flex items-center gap-3 drop-shadow-md">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-gold-600 to-gold-700 border border-white/20 flex items-center justify-center shadow-[0_10px_28px_-10px_var(--color-1),inset_0_1px_0_rgba(255,255,255,0.35)]">
-            <CalendarClock size={18} sm-size={20} className="text-white" />
-          </div>
-          <div>
-            <div className="leading-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-ink-200">Haftalık Plan</div>
-            <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] text-ink-500 mt-1">planlama &amp; takvim</div>
-          </div>
-        </h1>
-
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
-          <div data-tutorial="plan-view" className="flex bg-ink-950/80 p-1 rounded-xl border border-ink-800/80 shadow-inner w-full sm:w-auto backdrop-blur-xl">
-            <button onClick={() => setViewMode('list')} className={`flex-1 sm:w-28 flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 min-h-11 sm:min-h-0 rounded-lg text-[11px] font-black uppercase tracking-[0.14em] transition-all ${viewMode === 'list' ? 'bg-gradient-to-r from-gold-600 to-gold-700 text-white shadow-[0_8px_20px_-8px_var(--color-1)]' : 'text-ink-500 hover:text-ink-200'}`}>
-              <LayoutList size={13} /> PANO
-            </button>
-            <button onClick={() => setViewMode('timeline')} className={`flex-1 sm:w-28 flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 min-h-11 sm:min-h-0 rounded-lg text-[11px] font-black uppercase tracking-[0.14em] transition-all ${viewMode === 'timeline' ? 'bg-gradient-to-r from-gold-600 to-gold-700 text-white shadow-[0_8px_20px_-8px_var(--color-1)]' : 'text-ink-500 hover:text-ink-200'}`}>
-              <Activity size={13} /> ÇİZELGE
-            </button>
-          </div>
-          <button onClick={() => setShowAdd({})} data-tutorial="plan-add" className="w-full sm:w-auto flex items-center justify-center gap-1.5 bg-gradient-to-r from-gold-600 to-gold-700 text-white px-5 py-2.5 sm:py-2.5 min-h-11 sm:min-h-0 rounded-xl font-black text-xs uppercase tracking-[0.1em] shadow-[0_10px_28px_-10px_var(--color-1),inset_0_1px_0_rgba(255,255,255,0.3)] hover:shadow-[0_16px_36px_-10px_var(--color-1)] hover:-translate-y-0.5 transition-all">
+      <PageHeader
+        icon={<CalendarClock size={20} />}
+        title="Haftalık Plan"
+        subtitle="Planlama & takvim"
+        tone="gold"
+        actions={
+          <button onClick={() => setShowAdd({})} data-tutorial="plan-add" className="sv-btn sv-btn-primary">
             <Plus size={16} strokeWidth={3} /> Plana Ekle
           </button>
-        </div>
-      </div>
+        }
+      />
+
+      <TabBar
+        accent="gold"
+        ariaLabel="Plan görünümleri"
+        dataTutorial="plan-view"
+        active={viewMode}
+        onChange={(id) => setViewMode(id as 'list' | 'timeline')}
+        items={[
+          { id: 'list', label: 'Pano', icon: <LayoutList size={15} /> },
+          { id: 'timeline', label: 'Çizelge', icon: <Activity size={15} /> },
+        ]}
+      />
 
       <div className="wp-hr2 border-t" />
 

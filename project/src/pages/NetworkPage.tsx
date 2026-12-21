@@ -23,6 +23,8 @@ import ChatHubModal, { renderChatMessageBubble } from '../components/ChatHubModa
 import RecommendationModals from '../components/RecommendationModals';
 import ConfirmDialog from '../components/ConfirmDialog';
 import EmptyState from '../components/EmptyState';
+import PageHeader from '../components/PageHeader';
+import TabBar from '../components/TabBar';
 import type { Movie } from '../types';
 import { handleImgFallback } from '../lib/selectors';
 import '../components/network-premium.css';
@@ -705,7 +707,50 @@ function NetworkPageContent() {
   }
 
   return (
-    <div className="ntw-root max-w-6xl mx-auto space-y-5 pb-10 animate-fade-in font-sans px-2 sm:px-0">
+    <div className="ntw-root sv-page max-w-6xl mx-auto animate-fade-in">
+      <PageHeader
+        icon={<Users size={20} />}
+        title="Sinevia Ağı"
+        subtitle="Arkadaşlarınla bağlan, paylaş ve sıralamada yarış."
+        tone="azure"
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => setShowShowcaseModal(true)}
+              className="sv-btn sv-btn-secondary sm:hidden"
+            >
+              <Crown size={15} />
+              Vitrinim ({myValidShowcase.length}/{showcaseLimit(perks)})
+            </button>
+            <button
+              type="button"
+              onClick={() => agentId && openProfileModal(agentId)}
+              className="sv-btn sv-btn-secondary"
+            >
+              <Eye size={15} /> Profilim
+            </button>
+            <button
+              type="button"
+              onClick={() => { navigator.clipboard.writeText(agentId || ''); showToast('Kod kopyalandı!', 'success'); }}
+              className="sv-btn sv-btn-secondary"
+              title="Profil kodunu kopyala"
+            >
+              <span className="max-w-[110px] truncate font-black tracking-widest">{agentId}</span>
+              <Copy size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsChatHubOpen(true)}
+              className="sv-btn sv-btn-primary"
+            >
+              <MessageCircle size={16} />
+              Mesaj Merkezi
+              {totalUnread > 0 && <span className="sv-tab-badge">{totalUnread}</span>}
+            </button>
+          </>
+        }
+      />
 
       {/* KENDİ ÜST PROFİL VE VİTRİN BARIN */}
       <div className="ntw-card flex flex-col lg:flex-row items-center justify-between gap-4 p-4 sm:p-5">
@@ -719,7 +764,7 @@ function NetworkPageContent() {
               {nickname?.[0]?.toUpperCase() || 'U'}
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white leading-tight group-hover:text-emerald-300 transition-colors">{nickname}</h1>
+              <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white leading-tight group-hover:text-emerald-300 transition-colors">{nickname}</h2>
               <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                 <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-lg">Lvl {level}</span>
                 <span className="text-xs text-ink-300 px-2 py-0.5 bg-ink-900 rounded-lg border border-ink-800">{totalXp} XP</span>
@@ -764,46 +809,21 @@ function NetworkPageContent() {
           </div>
         </div>
 
-        <div className="flex flex-wrap sm:flex-row items-center gap-2 w-full lg:w-auto">
-          <button onClick={() => setShowShowcaseModal(true)} className="sm:hidden w-full min-h-11 flex items-center justify-center gap-2 bg-gold-500/10 hover:bg-gold-500/20 border border-gold-500/30 text-gold-400 px-4 py-2.5 rounded-xl transition-all">
-            <Crown size={15} />
-            <span className="text-xs font-black uppercase tracking-wider">Vitrinim ({myValidShowcase.length}/{showcaseLimit(perks)})</span>
-          </button>
-          <button onClick={() => agentId && openProfileModal(agentId)} className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-ink-900 hover:bg-ink-800 border border-ink-700 text-ink-200 px-4 py-3 min-h-11 sm:min-h-0 rounded-xl text-xs font-bold transition-all">
-            <Eye size={15} className="text-emerald-400" /> Profilim
-          </button>
-          <button onClick={() => { navigator.clipboard.writeText(agentId || ''); showToast('Kod kopyalandı!', 'success'); }} className="flex-1 sm:flex-none flex items-center gap-2.5 bg-ink-900/50 hover:bg-ink-800 border border-ink-800 hover:border-emerald-500/40 px-4 py-3 min-h-11 sm:min-h-0 rounded-xl transition-all group justify-center">
-            <span className="text-emerald-400 text-sm font-black tracking-widest truncate">{agentId}</span>
-            <Copy size={15} className="text-ink-500 group-hover:text-emerald-400 transition-colors shrink-0" />
-          </button>
-          <button onClick={() => setIsChatHubOpen(true)} className="w-full sm:w-auto flex items-center justify-center gap-2 bg-azure-600/20 hover:bg-azure-600/30 border border-azure-500/30 text-azure-400 px-5 py-3 min-h-11 sm:min-h-0 rounded-xl transition-all shadow-sm">
-            <MessageCircle size={18} />
-            <span className="text-xs sm:text-sm font-bold uppercase tracking-wider">Mesaj Merkezi</span>
-            {totalUnread > 0 && <span className="bg-red-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full ml-1">{totalUnread}</span>}
-          </button>
-        </div>
       </div>
 
       {/* ANA SEKMELER */}
-      <div className="flex flex-wrap bg-ink-900/40 p-1.5 rounded-2xl border border-ink-800 overflow-hidden">
-        {[
-          { id: 'feed', label: 'Akış', icon: Activity },
-          { id: 'friends', label: `Arkadaşlar`, icon: Users, badge: pendingIncoming.length + totalUnread },
-          { id: 'lists', label: 'Listeler', icon: Inbox, badge: unreadListsCount },
-          { id: 'leaderboard', label: 'Sıralama', icon: Trophy }
-        ].map(tab => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id as TabType)}
-            data-tutorial={tab.id === 'friends' ? 'network-friends' : `network-tab-${tab.id}`}
-            className={`flex-1 min-w-[90px] sm:min-w-[120px] flex items-center justify-center gap-2 py-3 min-h-11 sm:min-h-0 rounded-xl text-xs sm:text-sm font-bold transition-all relative ${activeTab === tab.id ? 'bg-ink-800 text-white shadow-md border border-ink-700/50 scale-[1.02]' : 'text-ink-500 hover:text-ink-300'}`}
-          >
-            <tab.icon size={16} className={activeTab === tab.id && tab.id === 'feed' ? 'text-emerald-400' : activeTab === tab.id && tab.id === 'friends' ? 'text-azure-400' : activeTab === tab.id && tab.id === 'lists' ? 'text-violet-400' : activeTab === tab.id ? 'text-gold-400' : ''} />
-            {tab.label}
-            {tab.badge ? <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-red-500 rounded-full border border-ink-950" /> : null}
-          </button>
-        ))}
-      </div>
+      <TabBar
+        accent="azure"
+        ariaLabel="Sinevia Ağı sekmeleri"
+        active={activeTab}
+        onChange={(id) => setActiveTab(id as TabType)}
+        items={[
+          { id: 'feed', label: 'Akış', icon: <Activity size={15} />, tutorial: 'network-tab-feed' },
+          { id: 'friends', label: 'Arkadaşlar', icon: <Users size={15} />, badge: (pendingIncoming.length + totalUnread) || undefined, tutorial: 'network-friends' },
+          { id: 'lists', label: 'Listeler', icon: <Inbox size={15} />, badge: unreadListsCount || undefined, tutorial: 'network-tab-lists' },
+          { id: 'leaderboard', label: 'Sıralama', icon: <Trophy size={15} />, tutorial: 'network-tab-leaderboard' },
+        ]}
+      />
 
       <div className="min-h-[600px]">
         {/* ============================== */}

@@ -10,6 +10,8 @@ import { RANK_TIERS } from '../lib/rankTiers';
 import QuestBoard from '../components/QuestBoard';
 import TitleGallery from '../components/TitleGallery';
 import XpLedgerTab from '../components/XpLedgerTab';
+import PageHeader from '../components/PageHeader';
+import TabBar from '../components/TabBar';
 
 // ============================================================
 // CANLI GERÇEK METAL & MÜCEVHER KADEME PALETİ
@@ -271,7 +273,7 @@ const ACHV_SOLID_CSS = `
   gap:4px;
   padding:3.5px 10px;
   border-radius:7px;
-  font-family:'JetBrains Mono',monospace;
+  font-family:'Archivo', ui-sans-serif, sans-serif;
   font-size:11px;
   font-weight:800;
   background:var(--tier-badge-bg);
@@ -289,7 +291,7 @@ const ACHV_SOLID_CSS = `
   gap:4px;
   padding:3.5px 10px;
   border-radius:7px;
-  font-family:'JetBrains Mono',monospace;
+  font-family:'Archivo', ui-sans-serif, sans-serif;
   font-size:11px;
   font-weight:800;
   background:var(--tier-badge-bg);
@@ -303,7 +305,7 @@ const ACHV_SOLID_CSS = `
   gap:4px;
   padding:2.5px 8px;
   border-radius:999px;
-  font-family:'JetBrains Mono',monospace;
+  font-family:'Archivo', ui-sans-serif, sans-serif;
   font-size:10px;
   font-weight:900;
   color:#FDE68A;
@@ -1018,64 +1020,29 @@ export default function AchievementsPage() {
   const closestTrophy = trophyVaultInsights.closestLocked;
 
   return (
-    <div className="space-y-4 sm:space-y-6 animate-fade-in pb-10">
+    <div className="sv-page animate-fade-in">
       <style>{ACHV_SOLID_CSS}</style>
 
       {/* ÜST BAŞLIK VE SEKME (TAB) SEÇİCİ */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
-        <h1 className="text-base sm:text-3xl font-black uppercase tracking-tight text-ink-100 flex items-center gap-2">
-          <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#FFC800] text-[#09090D] flex items-center justify-center shrink-0">
-            <Icons.Trophy size={16} />
-          </div>
-          <span>Başarımlar</span>
-        </h1>
-
-        <div
-          data-tutorial="ach-tabs"
-          className="grid grid-cols-4 sm:flex p-0.5 sm:p-1 rounded-lg sm:rounded-xl w-full sm:w-auto bg-[#0D0D12] border border-[#22222C]"
-        >
-          <button
-            onClick={() => setActiveTab('trophies')}
-            className={`sm:w-32 flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1.5 sm:py-2.5 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-black whitespace-nowrap transition-all ${
-              activeTab === 'trophies'
-                ? 'bg-[#FFC800] text-[#09090D]'
-                : 'text-ink-400 hover:text-ink-200'
-            }`}
-          >
-            <Icons.Medal size={14} className="hidden sm:block" /> KUPALAR
-          </button>
-          <button
-            onClick={() => setActiveTab('quests')}
-            className={`sm:w-32 flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1.5 sm:py-2.5 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-black whitespace-nowrap transition-all ${
-              activeTab === 'quests'
-                ? 'bg-violet-600 text-white'
-                : 'text-ink-400 hover:text-ink-200'
-            }`}
-          >
-            <Icons.Target size={14} className="hidden sm:block" /> GÖREV PANOSU
-          </button>
-          <button
-            onClick={() => setActiveTab('titles')}
-            className={`sm:w-32 flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1.5 sm:py-2.5 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-black whitespace-nowrap transition-all ${
-              activeTab === 'titles'
-                ? 'bg-rose-600 text-white'
-                : 'text-ink-400 hover:text-ink-200'
-            }`}
-          >
-            <Icons.Crown size={14} className="hidden sm:block" /> UNVANLAR
-          </button>
-          <button
-            onClick={() => setActiveTab('xp')}
-            className={`sm:w-32 flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1.5 sm:py-2.5 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-black whitespace-nowrap transition-all ${
-              activeTab === 'xp'
-                ? 'bg-emerald-600 text-white'
-                : 'text-ink-400 hover:text-ink-200'
-            }`}
-          >
-            <Icons.ScrollText size={14} className="hidden sm:block" /> XP GEÇMİŞİ
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        icon={<Icons.Trophy size={20} />}
+        title="Başarımlar"
+        subtitle="Kupalarını, görevlerini, unvanlarını ve XP geçmişini tek yerden takip et."
+        tone="gold"
+      />
+      <TabBar
+        accent="gold"
+        ariaLabel="Başarım sekmeleri"
+        dataTutorial="ach-tabs"
+        active={activeTab}
+        onChange={(id) => setActiveTab(id as ViewTab)}
+        items={[
+          { id: 'trophies', label: 'Kupalar', icon: <Icons.Medal size={15} /> },
+          { id: 'quests', label: 'Görev Panosu', icon: <Icons.Target size={15} /> },
+          { id: 'titles', label: 'Unvanlar', icon: <Icons.Crown size={15} /> },
+          { id: 'xp', label: 'XP Geçmişi', icon: <Icons.ScrollText size={15} /> },
+        ]}
+      />
 
       {/* SOY KÜTÜĞÜ (UNVANLAR) SEKME İÇERİĞİ */}
       {activeTab === 'titles' && <TitleGallery />}

@@ -84,7 +84,7 @@ body[data-theme='paper-light'] .ai-root {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 1rem;
+  padding: 0 1rem 1rem;
   border-bottom: 1px solid var(--ai-line);
   background: var(--ai-surf);
   backdrop-filter: blur(20px) saturate(140%);
@@ -92,7 +92,7 @@ body[data-theme='paper-light'] .ai-root {
   box-shadow: 0 18px 44px -26px rgba(0, 0, 0, 0.9);
 }
 @media (min-width: 768px) {
-  .ai-topbar { padding: 1.25rem; }
+  .ai-topbar { padding: 0 1.25rem 1.25rem; }
 }
 /* alt kırmızı saç teli */
 .ai-topbar::after {

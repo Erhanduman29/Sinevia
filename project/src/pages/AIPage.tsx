@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Bot, User, Sparkles, Loader2, Plus, Check, Film } from 'lucide-react';
+import { Send, Bot, User, Loader2, Plus, Check, Film } from 'lucide-react';
+import PageHeader from '../components/PageHeader';
 import { useApp } from '../context/AppContext';
 import { useTutorial } from '../context/TutorialContext';
 import type { AIMessage } from '../context/AppContext';
@@ -267,24 +268,24 @@ Eğer bir yapım öneriyorsan veya kütüphaneye eklemen gerekiyorsa, cevabını
 
       {/* Üst bar */}
       <div className="ai-topbar">
-        <div className="flex items-center gap-3">
-          <div className="ai-botmark w-10 h-10 md:w-12 md:h-12">
-            <Bot className="w-5 h-5 md:w-6 md:h-6" />
-          </div>
-          <div>
-            <h1 className="ai-title text-2xl sm:text-3xl font-black uppercase tracking-tight">AI Asistan</h1>
-            <p className="ai-kicker"><Sparkles size={12} /> Kişisel Sinema Asistanın</p>
-          </div>
-        </div>
-        
-        {messages.length > 1 && (
-          <button 
-            onClick={handleClearHistory}
-            className="ai-btn-s px-3 py-2.5 md:py-1.5 min-h-11 md:min-h-0"
-          >
-            Sohbeti Temizle
-          </button>
-        )}
+        <PageHeader
+          icon={<Bot size={20} />}
+          title="AI Asistan"
+          subtitle="Kişisel Sinema Asistanın"
+          tone="violet"
+          className="w-full"
+          actions={
+            messages.length > 1 ? (
+              <button
+                type="button"
+                onClick={handleClearHistory}
+                className="sv-btn sv-btn-secondary"
+              >
+                Sohbeti Temizle
+              </button>
+            ) : undefined
+          }
+        />
       </div>
 
       {/* Mesaj akışı */}

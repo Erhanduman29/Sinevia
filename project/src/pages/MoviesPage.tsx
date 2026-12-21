@@ -27,6 +27,7 @@ import PickModal from '../components/PickModal';
 import MediaDetailModal from '../components/MediaDetailModal';
 import AbandonModal from '../components/AbandonModal';
 import PaginationBar from '../components/PaginationBar';
+import PageHeader from '../components/PageHeader';
 import type { Movie, ExternalActionTemplate } from '../types';
 import '../components/movies-premium.css';
 
@@ -663,106 +664,104 @@ export default function MoviesPage() {
   const plannedMovieIds = useMemo(() => { const ids = new Set<string>(); (weeklyPlan || []).forEach(p => ids.add(p.movieId)); return ids; }, [weeklyPlan]);
 
   return (
-    <div className="space-y-4 sm:space-y-5 mpx-root">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-ink-100 flex items-center gap-2.5">
-            <div className="mpx-tile">
-              <Projector size={20} />
-            </div>
-            Filmler
-          </h1>
-
-          <div className="flex items-center gap-1.5 md:hidden">
-            <button
-              onClick={() => setShowAdd(true)}
-              data-tutorial="movies-add"
-              className="mpx-btn mpx-btn-p mpx-btn-xs"
-            >
-              <Plus size={16} strokeWidth={2.5} /> Film Ekle
-            </button>
-            <div className="relative">
+    <div className="mpx-root sv-page">
+      <PageHeader
+        icon={<Projector size={20} />}
+        title="Filmler"
+        subtitle="İzlediğin, izleyeceğin ve keşfedeceğin tüm filmler tek yerde."
+        tone="red"
+        actions={
+          <>
+            <div className="flex items-center gap-1.5 md:hidden">
               <button
-                onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="mpx-btn mpx-btn-s mpx-btn-xs"
-                aria-expanded={mobileMenuOpen}
-                aria-label="Diğer film aksiyonları"
+                onClick={() => setShowAdd(true)}
+                data-tutorial="movies-add"
+                className="sv-btn sv-btn-primary sv-btn-sm"
               >
-                <MoreHorizontal size={16} />
+                <Plus size={16} strokeWidth={2.5} /> Film Ekle
               </button>
-              {mobileMenuOpen && (
-                <div className="absolute right-0 top-full z-40 mt-2 flex w-44 flex-col gap-1 rounded-2xl border border-white/10 bg-ink-950/95 p-1.5 shadow-2xl backdrop-blur-md">
-                  <button
-                    onClick={() => { setMobileMenuOpen(false); openSendModal(); }}
-                    className="mpx-btn mpx-btn-s mpx-btn-xs w-full justify-start"
-                  >
-                    <Send size={15} className="flex-shrink-0 text-violet-400" />
-                    <span className="truncate">Tavsiye Et</span>
-                  </button>
-                  <button
-                    onClick={() => { setMobileMenuOpen(false); handleSyncTMDB(); }}
-                    disabled={isSyncing}
-                    className="mpx-btn mpx-btn-s mpx-btn-xs w-full justify-start"
-                  >
-                    <RefreshCw size={15} className={`flex-shrink-0 ${isSyncing ? 'animate-spin' : ''}`} />
-                    <span className="truncate">{isSyncing ? 'Taranıyor' : 'Eksikleri Tamamla'}</span>
-                  </button>
-                  <button
-                    onClick={() => { setMobileMenuOpen(false); setShowPick(true); }}
-                    data-tutorial="movies-pick"
-                    className="mpx-btn mpx-btn-s mpx-btn-xs w-full justify-start"
-                  >
-                    <Shuffle size={15} className="flex-shrink-0" />
-                    <span className="truncate">Ne İzlesem</span>
-                  </button>
-                </div>
-              )}
+              <div className="relative">
+                <button
+                  onClick={() => setMobileMenuOpen((prev) => !prev)}
+                  className="sv-btn sv-btn-secondary sv-btn-sm sv-btn-icon"
+                  aria-expanded={mobileMenuOpen}
+                  aria-label="Diğer film aksiyonları"
+                >
+                  <MoreHorizontal size={16} />
+                </button>
+                {mobileMenuOpen && (
+                  <div className="absolute right-0 top-full z-40 mt-2 flex w-48 flex-col gap-1 rounded-2xl border border-white/10 bg-ink-950/95 p-1.5 shadow-2xl backdrop-blur-md">
+                    <button
+                      onClick={() => { setMobileMenuOpen(false); openSendModal(); }}
+                      className="sv-btn sv-btn-ghost sv-btn-sm !justify-start w-full"
+                    >
+                      <Send size={15} className="flex-shrink-0 text-violet-400" />
+                      <span className="truncate">Tavsiye Et</span>
+                    </button>
+                    <button
+                      onClick={() => { setMobileMenuOpen(false); handleSyncTMDB(); }}
+                      disabled={isSyncing}
+                      className="sv-btn sv-btn-ghost sv-btn-sm !justify-start w-full"
+                    >
+                      <RefreshCw size={15} className={`flex-shrink-0 ${isSyncing ? 'animate-spin' : ''}`} />
+                      <span className="truncate">{isSyncing ? 'Taranıyor' : 'Eksikleri Tamamla'}</span>
+                    </button>
+                    <button
+                      onClick={() => { setMobileMenuOpen(false); setShowPick(true); }}
+                      data-tutorial="movies-pick"
+                      className="sv-btn sv-btn-ghost sv-btn-sm !justify-start w-full"
+                    >
+                      <Shuffle size={15} className="flex-shrink-0" />
+                      <span className="truncate">Ne İzlesem</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        </div>
 
-        <div className="hidden md:flex md:flex-nowrap items-center gap-1.5 sm:gap-2">
-          <button
-            onClick={() => openSendModal()}
-            className="mpx-btn mpx-btn-s mpx-btn-xs flex-1 sm:flex-none"
-            title="Arkadaşına tekli veya çoklu film listesi öner"
-          >
-            <Send size={15} className="flex-shrink-0 text-violet-400" />
-            <span className="truncate">Tavsiye Et</span>
-          </button>
-
-          <button
-            onClick={() => setShowDna(true)}
-            className="mpx-btn mpx-btn-s mpx-btn-xs flex-1 sm:flex-none"
-          >
-            <Dna size={15} className="flex-shrink-0 text-emerald-400" />
-            <span className="truncate">DNA</span>
-          </button>
-          <button
-            onClick={handleSyncTMDB}
-            disabled={isSyncing}
-            className="mpx-btn mpx-btn-s mpx-btn-xs flex-1 sm:flex-none"
-          >
-            <RefreshCw size={15} className={`flex-shrink-0 ${isSyncing ? 'animate-spin' : ''}`} />
-            <span className="truncate">{isSyncing ? 'Taranıyor' : 'Eksikleri Tamamla'}</span>
-          </button>
-          <button
-            onClick={() => setShowPick(true)}
-            data-tutorial="movies-pick"
-            className="mpx-btn mpx-btn-s mpx-btn-xs flex-1 sm:flex-none"
-          >
-            <Shuffle size={15} className="flex-shrink-0" />
-            <span className="truncate">Ne İzlesem</span>
-          </button>
-          <button
-            onClick={() => setShowAdd(true)}
-            data-tutorial="movies-add"
-            className="mpx-btn mpx-btn-p"
-          >
-            <Plus size={18} /> Film Ekle
-          </button>
-        </div>
-      </div>
+            <div className="hidden md:flex md:flex-nowrap items-center gap-2">
+              <button
+                onClick={() => openSendModal()}
+                className="sv-btn sv-btn-secondary"
+                title="Arkadaşına tekli veya çoklu film listesi öner"
+              >
+                <Send size={15} className="flex-shrink-0 text-violet-400" />
+                <span className="truncate">Tavsiye Et</span>
+              </button>
+              <button
+                onClick={() => setShowDna(true)}
+                className="sv-btn sv-btn-secondary"
+              >
+                <Dna size={15} className="flex-shrink-0 text-emerald-400" />
+                <span className="truncate">DNA</span>
+              </button>
+              <button
+                onClick={handleSyncTMDB}
+                disabled={isSyncing}
+                className="sv-btn sv-btn-secondary"
+              >
+                <RefreshCw size={15} className={`flex-shrink-0 ${isSyncing ? 'animate-spin' : ''}`} />
+                <span className="truncate">{isSyncing ? 'Taranıyor' : 'Eksikleri Tamamla'}</span>
+              </button>
+              <button
+                onClick={() => setShowPick(true)}
+                data-tutorial="movies-pick"
+                className="sv-btn sv-btn-secondary"
+              >
+                <Shuffle size={15} className="flex-shrink-0" />
+                <span className="truncate">Ne İzlesem</span>
+              </button>
+              <button
+                onClick={() => setShowAdd(true)}
+                data-tutorial="movies-add"
+                className="sv-btn sv-btn-primary"
+              >
+                <Plus size={16} /> Film Ekle
+              </button>
+            </div>
+          </>
+        }
+      />
 
       {activeTimerMovie && (() => {
         const info = getMovieTimerInfo(activeTimerMovie, nowMs);
@@ -826,7 +825,7 @@ export default function MoviesPage() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Film veya koleksiyon adı ara..."
             aria-label="Film ara"
-            className="mpx-input has-icon mpx-search"
+            className="sv-input w-full h-[42px] pl-10 pr-9"
           />
           {search && (
             <button
@@ -885,7 +884,7 @@ export default function MoviesPage() {
                   value={platformFilter}
                   onChange={(e) => setPlatformFilter(e.target.value)}
                   title="Platforma göre filtrele"
-                  className="mpx-btn mpx-btn-xs mpx-btn-s sm:flex-none"
+                  className="sv-input !w-auto min-w-[160px] px-3"
                 >
                   <option value="">Tüm Platformlar</option>
                   {platformOptions.map((p) => (
@@ -899,16 +898,12 @@ export default function MoviesPage() {
             <button
               type="button"
               onClick={() => setIsFilterPanelOpen((prev) => !prev)}
-              className={`mpx-btn mpx-btn-xs mpx-filter-btn flex-1 sm:flex-none ${
-                isFilterPanelOpen || activeFilterCount > 0 ? 'mpx-btn-s on' : 'mpx-btn-s'
-              }`}
+              className={`sv-btn ${isFilterPanelOpen || activeFilterCount > 0 ? 'sv-btn-danger' : 'sv-btn-secondary'} flex-1 sm:flex-none`}
             >
               <SlidersHorizontal size={14} />
               <span>Filtreler</span>
               {activeFilterCount > 0 && (
-                <span className="mpx-idx ml-0.5">
-                  {activeFilterCount}
-                </span>
+                <span className="sv-tab-badge">{activeFilterCount}</span>
               )}
               {isFilterPanelOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
             </button>
@@ -918,9 +913,9 @@ export default function MoviesPage() {
                   type="button"
                   onClick={resetAllFilters}
                   title="Arama ve filtreleri sıfırla"
-                  className="mpx-chip on"
+                  className="sv-btn sv-btn-danger sv-btn-sm"
                 >
-                  {activeFilterCount} filtre aktif · Temizle
+                  Temizle
                 </button>
               )}
           </div>
@@ -934,7 +929,7 @@ export default function MoviesPage() {
                   value={platformFilter}
                   onChange={(e) => setPlatformFilter(e.target.value)}
                   title="Platforma göre filtrele"
-                  className="mpx-btn mpx-btn-xs mpx-btn-s w-full"
+                  className="sv-input w-full"
                 >
                   <option value="">Tüm Platformlar</option>
                   {platformOptions.map((p) => (

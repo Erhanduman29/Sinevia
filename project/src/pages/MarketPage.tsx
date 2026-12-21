@@ -22,6 +22,7 @@ import { useTutorial } from '../context/TutorialContext';
 import CoinPill, { SineCoinIcon } from '../components/CoinPill';
 import EmptyState from '../components/EmptyState';
 import PageHeader from '../components/PageHeader';
+import TabBar from '../components/TabBar';
 import { ContractArtwork, MarketArtwork } from '../components/MarketArtwork';
 import {
   formatCoins,
@@ -699,7 +700,7 @@ export default function MarketPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 pb-24 pt-4 sm:px-6 sm:pt-6">
+    <div className="sv-page mx-auto w-full max-w-7xl">
       {/* İlk Giriş Tanıtım Modalı */}
       {!market.marketIntroSeen && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
@@ -767,7 +768,7 @@ export default function MarketPage() {
       {/* Aktif Pazar Kontratı Gösterge Paneli */}
       {activeContract && activeDef && (
         <div
-          className={`group relative mt-4 overflow-hidden rounded-2xl border ${CONTRACT_RARITY_STYLES[activeDef.rarity].border} ${CONTRACT_RARITY_STYLES[activeDef.rarity].bg} ${CONTRACT_RARITY_STYLES[activeDef.rarity].shadow} p-4 sm:mt-6 sm:rounded-3xl sm:p-6`}
+          className={`group relative overflow-hidden rounded-2xl border ${CONTRACT_RARITY_STYLES[activeDef.rarity].border} ${CONTRACT_RARITY_STYLES[activeDef.rarity].bg} ${CONTRACT_RARITY_STYLES[activeDef.rarity].shadow} p-4 sm:rounded-3xl sm:p-6`}
         >
           <div
             className={`pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r ${CONTRACT_RARITY_STYLES[activeDef.rarity].accentBar}`}
@@ -836,65 +837,41 @@ export default function MarketPage() {
       )}
 
       {/* Sekme Navigasyonu — 4 üst sekme: Pazar, Görevler, Envanter, Cüzdan */}
-      <nav
-        data-tutorial="market-tabs"
-        aria-label="Pazar bölümleri"
-        className="mt-4 grid grid-cols-4 gap-1 rounded-2xl border border-white/10 bg-ink-900/75 p-1 backdrop-blur-md md:mt-6 md:flex md:gap-1.5 md:p-1.5"
-      >
-        {TABS.map((entry) => {
+      <TabBar
+        accent="gold"
+        ariaLabel="Pazar bölümleri"
+        dataTutorial="market-tabs"
+        active={tab}
+        onChange={(id) => setTab(id as Tab)}
+        items={TABS.map((entry) => {
           const Icon = entry.icon;
-          const active = tab === entry.id;
-          return (
-            <button
-              key={entry.id}
-              type="button"
-              data-tutorial={`market-tab-${entry.id}`}
-              aria-current={active ? 'page' : undefined}
-              onClick={() => setTab(entry.id)}
-              className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[9px] font-black leading-none transition-colors md:inline-flex md:shrink-0 md:flex-row md:gap-2 md:px-4 md:py-2.5 md:text-sm ${
-                active
-                  ? 'bg-gradient-to-r from-gold-400 to-amber-500 text-ink-950 shadow-[0_4px_15px_-3px_rgba(245,158,11,0.5)]'
-                  : 'text-ink-300 hover:bg-white/5 hover:text-white'
-              }`}
-            >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              <span className="truncate">{entry.label}</span>
-            </button>
-          );
+          return {
+            id: entry.id,
+            label: entry.label,
+            icon: <Icon size={15} aria-hidden="true" />,
+            tutorial: `market-tab-${entry.id}`,
+          };
         })}
-      </nav>
+      />
 
       {/* PAZAR SEKMESİ — alt bölümler: Vitrin, İşlevsel, Kozmetik, Koleksiyon Kartları */}
       {tab === 'pazar' && (
-        <div data-tutorial="market-items">
-          <div
-            role="tablist"
-            aria-label="Pazar alt bölümleri"
-            className="mt-4 flex gap-1.5 overflow-x-auto rounded-2xl border border-white/10 bg-ink-900/60 p-1.5 hide-scrollbar"
-          >
-            {MARKET_SUBTABS.map((entry) => {
+        <div data-tutorial="market-items" className="sv-page">
+          <TabBar
+            accent="gold"
+            ariaLabel="Pazar alt bölümleri"
+            active={marketSubTab}
+            onChange={(id) => setMarketSubTab(id as MarketSubTab)}
+            items={MARKET_SUBTABS.map((entry) => {
               const Icon = entry.icon;
-              const active = marketSubTab === entry.id;
-              return (
-                <button
-                  key={entry.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  data-tutorial={`market-subtab-${entry.id}`}
-                  onClick={() => setMarketSubTab(entry.id)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-[11px] font-black transition-colors sm:text-xs ${
-                    active
-                      ? 'border-white/15 bg-white/12 text-white'
-                      : 'border-transparent text-ink-400 hover:bg-white/5 hover:text-white'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  {entry.label}
-                </button>
-              );
+              return {
+                id: entry.id,
+                label: entry.label,
+                icon: <Icon size={15} aria-hidden="true" />,
+                tutorial: `market-subtab-${entry.id}`,
+              };
             })}
-          </div>
+          />
 
           {marketSubTab === 'vitrin' && (
             <>
