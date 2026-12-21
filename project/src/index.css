@@ -1606,6 +1606,12 @@ body[data-theme="paper-light"] {
   overflow-x: auto;
   scrollbar-width: none;
 }
+/* Sağa yaslı sekme çubuğu (Haftalık Plan, Başarımlar gibi sayfalar için). */
+.sv-tabs--right {
+  width: 100%;
+  max-width: none;
+  justify-content: flex-end;
+}
 .sv-tabs::-webkit-scrollbar {
   display: none;
 }

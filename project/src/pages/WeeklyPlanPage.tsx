@@ -405,6 +405,7 @@ export default function WeeklyPlanPage() {
 
       <TabBar
         accent="gold"
+        alignment="end"
         ariaLabel="Plan görünümleri"
         dataTutorial="plan-view"
         active={viewMode}

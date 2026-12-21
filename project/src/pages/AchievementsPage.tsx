@@ -1032,6 +1032,7 @@ export default function AchievementsPage() {
       />
       <TabBar
         accent="gold"
+        alignment="end"
         ariaLabel="Başarım sekmeleri"
         dataTutorial="ach-tabs"
         active={activeTab}
