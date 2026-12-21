@@ -859,9 +859,7 @@ export default function MarketPage() {
         <div data-tutorial="market-items" className="sv-page">
           <TabBar
             accent="gold"
-            alignment="start"
             ariaLabel="Pazar alt bölümleri"
-            className="w-full sm:w-auto"
             active={marketSubTab}
             onChange={(id) => setMarketSubTab(id as MarketSubTab)}
             items={MARKET_SUBTABS.map((entry) => {

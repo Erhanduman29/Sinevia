@@ -18,7 +18,7 @@ export interface TabBarProps {
   onChange: (id: string) => void;
   ariaLabel: string;
   accent?: TabBarAccent;
-  /** Sekmelerin yatay hizalaması: 'start' (varsayılan), 'center' veya 'end' (sağa yaslı). */
+  /** Sekmelerin yatay hizalaması: 'start', 'center' veya 'end' (varsayılan; sağa yaslı). */
   alignment?: 'start' | 'center' | 'end';
   className?: string;
   dataTutorial?: string;
@@ -34,18 +34,19 @@ export default function TabBar({
   onChange,
   ariaLabel,
   accent = 'gold',
-  alignment = 'start',
+  alignment = 'end',
   className = '',
   dataTutorial,
 }: TabBarProps) {
-  const isRight = alignment === 'end';
+  const alignClass =
+    alignment === 'start' ? 'sv-tabs--start' : alignment === 'center' ? 'sv-tabs--center' : 'sv-tabs--right';
   return (
     <div
       role="tablist"
       aria-label={ariaLabel}
       data-accent={accent}
       data-tutorial={dataTutorial}
-      className={`sv-tabs ${isRight ? 'sv-tabs--right' : ''} ${className}`}
+      className={`sv-tabs ${alignClass} ${className}`}
     >
       {items.map((item) => {
         const selected = active === item.id;
