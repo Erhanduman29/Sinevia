@@ -340,7 +340,7 @@ export default function MediaDetailModal({ target, onClose, senderRating }: Medi
                     )}
                     {isInPastQueue && (
                       <span className="inline-flex items-center gap-1 text-[11px] font-bold text-violet-300 bg-violet-500/15 border border-violet-500/30 px-2.5 py-0.5 rounded-full">
-                        <History size={11} /> Eskiden İzlenenler Sırasında
+                        <History size={11} /> Önceden İzlenenler Sırasında
                       </span>
                     )}
                     {senderRating != null && (
@@ -614,7 +614,7 @@ export default function MediaDetailModal({ target, onClose, senderRating }: Medi
                   <p className="text-xs sm:text-sm text-ink-200 leading-relaxed">{overview}</p>
                 ) : (
                   <p className="text-xs text-ink-500 italic">
-                    Bu yapım için henüz bir özet bilgisi bulunmuyor. Filmler/Diziler sayfasındaki "Eksikleri Bul" butonunu kullanarak TMDB verilerini çekebilirsin.
+                    Bu yapım için henüz bir özet bilgisi bulunmuyor. Filmler/Diziler sayfasındaki "Eksikleri Tamamla" butonunu kullanarak TMDB verilerini çekebilirsin.
                   </p>
                 )}
               </div>

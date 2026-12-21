@@ -394,8 +394,8 @@ export default function WeeklyPlanPage() {
             <CalendarClock size={18} sm-size={20} className="text-white" />
           </div>
           <div>
-            <div className="leading-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-ink-200">Haftalık Planlayıcı</div>
-            <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.26em] text-ink-500 mt-1">maraton · haftalık ızgara</div>
+            <div className="leading-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-ink-200">Haftalık Plan</div>
+            <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] text-ink-500 mt-1">planlama &amp; takvim</div>
           </div>
         </h1>
 
@@ -409,7 +409,7 @@ export default function WeeklyPlanPage() {
             </button>
           </div>
           <button onClick={() => setShowAdd({})} data-tutorial="plan-add" className="w-full sm:w-auto flex items-center justify-center gap-1.5 bg-gradient-to-r from-gold-600 to-gold-700 text-white px-5 py-2.5 sm:py-2.5 min-h-11 sm:min-h-0 rounded-xl font-black text-xs uppercase tracking-[0.1em] shadow-[0_10px_28px_-10px_var(--color-1),inset_0_1px_0_rgba(255,255,255,0.3)] hover:shadow-[0_16px_36px_-10px_var(--color-1)] hover:-translate-y-0.5 transition-all">
-            <Plus size={16} strokeWidth={3} /> Maraton Planla
+            <Plus size={16} strokeWidth={3} /> Plana Ekle
           </button>
         </div>
       </div>

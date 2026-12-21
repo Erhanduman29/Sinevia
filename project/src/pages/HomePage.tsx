@@ -501,7 +501,7 @@ button.snv-readout-box.is-coin:hover .snv-coin-arrow{transform:translateX(3px)}
   transition:width .8s ease;
 }
 
-/* Sağ Vitrin İçeriği: Kuşanılan Özel Görev Arması Detaylı Kart */
+/* Sağ Vitrin İçeriği: Kuşanılan Özel Görev Rozeti Detaylı Kart */
 .snv-badge-body{
   display:flex;
   align-items:center;
@@ -1216,6 +1216,18 @@ export default function HomePage() {
   const [spotlightOffset, setSpotlightOffset] = useState(0);
   const [spotlightMoreOpen, setSpotlightMoreOpen] = useState(false);
   const [detailTarget, setDetailTarget] = useState<DetailModalTarget | null>(null);
+  const [howItWorksOpen, setHowItWorksOpen] = useState<boolean>(() => {
+    if (history.length < 3) return true;
+    try { return localStorage.getItem('sinevia_how_it_works_open') === 'true'; } catch { return false; }
+  });
+  const showHowItWorks = history.length < 3 || howItWorksOpen;
+  const toggleHowItWorks = () => {
+    setHowItWorksOpen((prev) => {
+      const next = !prev;
+      try { localStorage.setItem('sinevia_how_it_works_open', String(next)); } catch { /* yok */ }
+      return next;
+    });
+  };
 
   const [networkFeed, setNetworkFeed] = useState<any[]>([]);
   const [profilesMap, setProfilesMap] = useState<Record<string, any>>({});
@@ -1525,25 +1537,6 @@ export default function HomePage() {
           Sürüm {APP_VERSION_LABEL}
         </span>
       </div>
-      {!networkUser && (
-        <div className="rounded-[18px] border border-amber-500/30 bg-amber-950/20 p-4 sm:p-6 animate-fade-in" style={{ backgroundColor: 'rgba(245, 158, 11, .12)' }}>
-          <div className="flex items-center gap-3 mb-2">
-            <ShieldAlert size={16} className="text-amber-400 flex-shrink-0" />
-            <span className="font-bold text-amber-300 text-sm sm:text-base">Şu an yerel çalışıyorsun</span>
-          </div>
-          <p className="text-amber-200/90 text-xs sm:text-sm leading-relaxed mb-3">
-            Kütüphanen, kayıtların ve ayarların bu cihazda kalmaya devam ediyor. Sosyal özellikleri
-            (arkadaşlık, mesaj, öneri akışı, liderlik tablosu) kullanmak için <strong>Sinevia Ağı'na bağlanmalısın.</strong>
-          </p>
-          <button
-            onClick={() => window.dispatchEvent(new CustomEvent('sinevia-open-network-auth'))}
-            className="font-extrabold uppercase tracking-wider px-5 py-2 rounded-xl text-white transition-all hover:-translate-y-0.5 active:translate-y-px shrink-0"
-            style={{ background: 'linear-gradient(120deg, #d4a53c, #9a7420)', boxShadow: '0 8px 22px -10px rgba(212, 165, 60, .7)' }}
-          >
-            Hesabını Bağla
-          </button>
-        </div>
-      )}
       <style>{HOME_PREMIUM_CSS}</style>
 
       {/* =========================================================
@@ -1551,7 +1544,6 @@ export default function HomePage() {
           ========================================================= */}
       <section className="hn-sec">
         <div className="hn-sec-t">
-          <span className="hn-idx">{nextSectionIdx()}</span>
           <h2>Sinevia Kartı</h2>
           <span className="ln" />
           <button type="button" className="hn-more" onClick={() => navigateTo('achievements')}>
@@ -1615,7 +1607,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     className="snv-code-btn"
-                    title="Ajan kodunu kopyala"
+                    title="Profil kodunu kopyala"
                     onClick={() => {
                       navigator.clipboard.writeText(agentId || '');
                       showToast('Kod kopyalandı!', 'success');
@@ -1761,7 +1753,7 @@ export default function HomePage() {
               </div>
             </button>
 
-            {/* Sağ Vitrin: Kuşanılan Özel Görev Arması */}
+            {/* Sağ Vitrin: Kuşanılan Özel Görev Rozeti */}
             <button
               type="button"
               className="snv-deck-panel"
@@ -1774,7 +1766,7 @@ export default function HomePage() {
             >
               <div className="snv-deck-head">
                 <span className="snv-deck-title rose">
-                  <ShieldAlert size={13} /> Kuşanılan Görev Arması
+                  <ShieldAlert size={13} /> Kuşanılan Görev Rozeti
                 </span>
                 <span className="snv-deck-pill">
                   {activeBadgeDef
@@ -1859,7 +1851,7 @@ export default function HomePage() {
           <Shuffle size={13} /> Ne İzlesem
         </button>
         <button type="button" className="hn-btn hn-btn-s hn-action" onClick={() => setShowDnaModal(true)}>
-          <Dna size={13} /> DNA Sentezle
+          <Dna size={13} /> Zevkine G?re ?ner
         </button>
         <button type="button" className="hn-btn hn-btn-s hn-action" onClick={() => setShowBulkAdd('movie')}>
           <Clapperboard size={13} /> Katalog
@@ -1869,13 +1861,207 @@ export default function HomePage() {
         </button>
       </div>
 
+      {/* =========================================================
+          02 · GÜNÜN SİNEMA KARTI
+          ========================================================= */}
+      {spotlightMovie && (() => {
+        const isSpotlightTimerActive = activeTimerMovie?.id === spotlightMovie.id;
+        const spotlightColName = spotlightMovie.collectionId ? collections.find((c) => c.id === spotlightMovie.collectionId)?.name : null;
+        const spotlightNo = String(movies.findIndex((m) => m.id === spotlightMovie.id) + 1).padStart(3, '0');
+
+        return (
+          <section className="hn-sec">
+            <div className="hn-sec-t">
+              <h2>Günün Filmi</h2>
+              {eligibleMovies.length > 1 && (
+                <button type="button" className="hn-more" onClick={() => setSpotlightOffset((prev) => prev + 1)}>
+                  <RefreshCw size={12} /> Kartı Değiştir
+                </button>
+              )}
+              <span className="ln" />
+              <button type="button" className="hn-more ml-auto" onClick={() => navigateTo('movies')}>
+                Tüm Filmler <ChevronRight size={13} />
+              </button>
+            </div>
+
+            <div className="hn-spotlight">
+              <div
+                className="hn-sp-poster"
+                onClick={() => setDetailTarget({ type: 'movie', data: spotlightMovie })}
+                role="button"
+                tabIndex={0}
+                title="Sinema Kartını Gör"
+              >
+                {spotlightMovie.posterUrl ? (
+                  <img src={spotlightMovie.posterUrl} alt={spotlightMovie.title} />
+                ) : (
+                  <span className="hn-big-letter" aria-hidden="true">{(spotlightMovie.title || 'S').charAt(0).toUpperCase()}</span>
+                )}
+                <span className="hn-filmbadge">Sinema Kartı</span>
+                {spotlightMovie.rating != null && <span className="hn-rate">{spotlightMovie.rating}</span>}
+              </div>
+
+              <div className="hn-sp-body">
+                <div className="hn-sp-head">
+                  <div className="hn-sp-kick">Kayıt No. {spotlightNo} · Vitrin Önerisi</div>
+                  <h2>{spotlightMovie.title}</h2>
+                  <div className="hn-meta-chips">
+                    {spotlightMovie.year && <span><b>{spotlightMovie.year}</b></span>}
+                    {spotlightMovie.runtime && <span><b>{spotlightMovie.runtime}</b> dk</span>}
+                    {spotlightMovie.directors && spotlightMovie.directors.length > 0 && <span>Yönetmen <b>{spotlightMovie.directors[0]}</b></span>}
+                    {spotlightMovie.cast && spotlightMovie.cast.length > 0 && <span>Oyuncu <b>{spotlightMovie.cast.slice(0, 2).join(', ')}</b></span>}
+                    {spotlightColName && <span>Koleksiyon <b>{spotlightColName}</b></span>}
+                  </div>
+
+                  {spotlightMovie.genres.length > 0 && (
+                    <div className="hn-genre-row">
+                      {spotlightMovie.genres.map((g) => <span key={g} className="hn-genre">{g}</span>)}
+                    </div>
+                  )}
+                </div>
+
+                {spotlightMovie.overview ? (
+                  <p className="hn-gdesc">{spotlightMovie.overview}</p>
+                ) : (
+                  <p className="hn-gdesc hn-gdesc-empty">Bu film için henüz özet bilgisi çekilmemiş. Filmler sekmesindeki "Eksikleri Tamamla" butonuyla özeti indirebilirsin.</p>
+                )}
+
+                <div className="hn-btnrow">
+                  <button type="button" className="hn-btn hn-btn-p" onClick={() => handleRequestRateMovie(spotlightMovie)}>
+                    <Star size={12} className="hn-btn-ic" /> Puanla
+                  </button>
+                  <button type="button" className="hn-btn hn-btn-s hn-sp-extra" onClick={() => setDetailTarget({ type: 'movie', data: spotlightMovie })}>
+                    <Eye size={12} className="hn-btn-ic" /> Künye
+                  </button>
+                  {!isSpotlightTimerActive && (
+                    <button
+                      type="button"
+                      className="hn-btn hn-btn-g"
+                      onClick={() => startWatchingMovie(spotlightMovie.id, false)}
+                      disabled={Boolean(activeTimerMovie)}
+                    >
+                      <Play size={12} className="hn-btn-ic" /> Başlat
+                    </button>
+                  )}
+                  {isSpotlightPlanned ? (
+                    <span className="hn-planned hn-sp-extra"><Lock size={11} className="hn-btn-ic" /> Takvime Planlandı</span>
+                  ) : (
+                    <button type="button" className="hn-btn hn-btn-g hn-sp-extra" onClick={() => navigateTo('plan')}>
+                      <Calendar size={12} className="hn-btn-ic" /> Planlayıcıya Git
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="hn-btn hn-btn-s hn-sp-more"
+                    onClick={() => setSpotlightMoreOpen((prev) => !prev)}
+                    aria-expanded={spotlightMoreOpen}
+                    aria-label="Diğer aksiyonlar"
+                  >
+                    <MoreHorizontal size={14} className="hn-btn-ic" /> Diğer
+                  </button>
+                  {spotlightMoreOpen && (
+                    <div className="hn-sp-more-menu">
+                      <button
+                        type="button"
+                        className="hn-btn hn-btn-s"
+                        onClick={() => { setSpotlightMoreOpen(false); setDetailTarget({ type: 'movie', data: spotlightMovie }); }}
+                      >
+                        <Eye size={12} className="hn-btn-ic" /> Künye
+                      </button>
+                      {isSpotlightPlanned ? (
+                        <span className="hn-sp-more-item"><Lock size={11} className="hn-btn-ic" /> Takvime Planlandı</span>
+                      ) : (
+                        <button
+                          type="button"
+                          className="hn-btn hn-btn-g"
+                          onClick={() => { setSpotlightMoreOpen(false); navigateTo('plan'); }}
+                        >
+                          <Calendar size={12} className="hn-btn-ic" /> Planlayıcıya Git
+                        </button>
+                      )}
+                      {getMovieWatchLinks(spotlightMovie).map((link, idx) => {
+                        const LinkIcon = link.icon;
+                        return (
+                          <a
+                            key={idx}
+                            href={link.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hn-link-chip"
+                            onClick={() => setSpotlightMoreOpen(false)}
+                          >
+                            {link.logo ? <img src={link.logo} alt={link.text} className="hn-link-logo" /> : <LinkIcon size={11} />}
+                            {link.text}
+                          </a>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <div className="hn-links">
+                  {getMovieWatchLinks(spotlightMovie).map((link, idx) => {
+                    const LinkIcon = link.icon;
+                    return (
+                      <a key={idx} href={link.href} target="_blank" rel="noopener noreferrer" className="hn-link-chip">
+                        {link.logo ? <img src={link.logo} alt={link.text} className="hn-link-logo" /> : <LinkIcon size={11} />}
+                        {link.text}
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
+
+      {/* =========================================================
+          03 · İZLEMEYE DEVAM ET
+          ========================================================= */}
+      {ongoingSeries.length > 0 && (
+        <section className="hn-sec">
+          <div className="hn-sec-t">
+            <h2>İzlemeye Devam Et — {Math.min(ongoingSeries.length, 5)} Dizi</h2>
+            <span className="ln" />
+            <button type="button" className="hn-more" onClick={() => navigateTo('series')}>Tüm Diziler <ChevronRight size={13} /></button>
+          </div>
+
+          <div className="hn-series-grid">
+            {ongoingSeries.slice(0, 5).map(({ series, episode, watchedCount, totalCount, pct }) => (
+              <div key={series.id} className="hn-scard">
+                <button
+                  type="button"
+                  className="hn-sposter"
+                  onClick={() => setDetailTarget({ type: 'series', data: series })}
+                  title="Sinema Kartını Gör"
+                >
+                  {series.posterUrl && <img src={series.posterUrl} alt={series.title} />}
+                  <span className="hn-sl" aria-hidden="true">{(series.title || 'S').charAt(0).toUpperCase()}</span>
+                  <span className="hn-ep">S{episode.season} B{episode.episode}</span>
+                </button>
+
+                <div className="hn-sinfo">
+                  <h4>{series.title}</h4>
+                  <span className="hn-next-ep">Sıradaki: <b>S{episode.season} B{episode.episode}</b></span>
+                  <div className="hn-prog-lab"><span>{watchedCount} / {totalCount} Bölüm</span><i>%{pct}</i></div>
+                  <div className="hn-prog"><i style={{ width: `${Math.max(4, pct)}%` }} /></div>
+                  <button type="button" className="hn-rate-btn" onClick={() => setPickedItem({ kind: 'series', series, episode })}>
+                    <Star size={11} className="hn-btn-ic" /> Bölümü Puanla
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* ==============================
           PAZAR GÖREVLERİ
           ============================== */}
       <section className="hn-sec">
         <div className="hn-sec-t">
-          <span className="hn-idx">{nextSectionIdx()}</span>
-          <h2>Pazar Görevleri</h2>
+          <h2>Görev Teklifleri</h2>
           <span className="ln" />
           <button type="button" className="hn-more" onClick={() => navigateTo('market')}>
             Pazara Git <ChevronRight size={13} />
@@ -1915,7 +2101,7 @@ export default function HomePage() {
                         {def?.icon || '🎯'}
                       </span>
                       <div className="min-w-0">
-                        <h3 className="truncate text-[12px] sm:text-[13px] font-black text-white">{def?.title || 'Aktif Pazar Görevi'}</h3>
+                        <h3 className="truncate text-[12px] sm:text-[13px] font-black text-white">{def?.title || 'Aktif Görev Teklifi'}</h3>
                         <p className="mt-0.5 line-clamp-1 text-[9.5px] sm:text-[10px] text-ink-400">{def?.description}</p>
                       </div>
                     </div>
@@ -2032,208 +2218,10 @@ export default function HomePage() {
       })()}
 
       {/* =========================================================
-          02 · GÜNÜN SİNEMA KARTI
-          ========================================================= */}
-      {spotlightMovie && (() => {
-        const isSpotlightTimerActive = activeTimerMovie?.id === spotlightMovie.id;
-        const spotlightColName = spotlightMovie.collectionId ? collections.find((c) => c.id === spotlightMovie.collectionId)?.name : null;
-        const spotlightNo = String(movies.findIndex((m) => m.id === spotlightMovie.id) + 1).padStart(3, '0');
-
-        return (
-          <section className="hn-sec">
-            <div className="hn-sec-t">
-              <span className="hn-idx">{nextSectionIdx()}</span>
-              <h2>Günün Sinema Kartı</h2>
-              {eligibleMovies.length > 1 && (
-                <button type="button" className="hn-more" onClick={() => setSpotlightOffset((prev) => prev + 1)}>
-                  <RefreshCw size={12} /> Kartı Değiştir
-                </button>
-              )}
-              <span className="ln" />
-              <button type="button" className="hn-more ml-auto" onClick={() => navigateTo('movies')}>
-                Tüm Filmler <ChevronRight size={13} />
-              </button>
-            </div>
-
-            <div className="hn-spotlight">
-              <div
-                className="hn-sp-poster"
-                onClick={() => setDetailTarget({ type: 'movie', data: spotlightMovie })}
-                role="button"
-                tabIndex={0}
-                title="Sinema Kartını Gör"
-              >
-                {spotlightMovie.posterUrl ? (
-                  <img src={spotlightMovie.posterUrl} alt={spotlightMovie.title} />
-                ) : (
-                  <span className="hn-big-letter" aria-hidden="true">{(spotlightMovie.title || 'S').charAt(0).toUpperCase()}</span>
-                )}
-                <span className="hn-filmbadge">Sinema Kartı</span>
-                {spotlightMovie.rating != null && <span className="hn-rate">{spotlightMovie.rating}</span>}
-              </div>
-
-              <div className="hn-sp-body">
-                <div className="hn-sp-head">
-                  <div className="hn-sp-kick">Kayıt No. {spotlightNo} · Vitrin Önerisi</div>
-                  <h2>{spotlightMovie.title}</h2>
-                  <div className="hn-meta-chips">
-                    {spotlightMovie.year && <span><b>{spotlightMovie.year}</b></span>}
-                    {spotlightMovie.runtime && <span><b>{spotlightMovie.runtime}</b> dk</span>}
-                    {spotlightMovie.directors && spotlightMovie.directors.length > 0 && <span>Yönetmen <b>{spotlightMovie.directors[0]}</b></span>}
-                    {spotlightMovie.cast && spotlightMovie.cast.length > 0 && <span>Oyuncu <b>{spotlightMovie.cast.slice(0, 2).join(', ')}</b></span>}
-                    {spotlightColName && <span>Koleksiyon <b>{spotlightColName}</b></span>}
-                  </div>
-
-                  {spotlightMovie.genres.length > 0 && (
-                    <div className="hn-genre-row">
-                      {spotlightMovie.genres.map((g) => <span key={g} className="hn-genre">{g}</span>)}
-                    </div>
-                  )}
-                </div>
-
-                {spotlightMovie.overview ? (
-                  <p className="hn-gdesc">{spotlightMovie.overview}</p>
-                ) : (
-                  <p className="hn-gdesc hn-gdesc-empty">Bu film için henüz özet bilgisi çekilmemiş. Filmler sekmesindeki "Eksikleri Bul" butonuyla özeti indirebilirsin.</p>
-                )}
-
-                <div className="hn-btnrow">
-                  <button type="button" className="hn-btn hn-btn-p" onClick={() => handleRequestRateMovie(spotlightMovie)}>
-                    <Star size={12} className="hn-btn-ic" /> Puanla
-                  </button>
-                  <button type="button" className="hn-btn hn-btn-s hn-sp-extra" onClick={() => setDetailTarget({ type: 'movie', data: spotlightMovie })}>
-                    <Eye size={12} className="hn-btn-ic" /> Künye
-                  </button>
-                  {!isSpotlightTimerActive && (
-                    <button
-                      type="button"
-                      className="hn-btn hn-btn-g"
-                      onClick={() => startWatchingMovie(spotlightMovie.id, false)}
-                      disabled={Boolean(activeTimerMovie)}
-                    >
-                      <Play size={12} className="hn-btn-ic" /> Başlat
-                    </button>
-                  )}
-                  {isSpotlightPlanned ? (
-                    <span className="hn-planned hn-sp-extra"><Lock size={11} className="hn-btn-ic" /> Takvime Planlandı</span>
-                  ) : (
-                    <button type="button" className="hn-btn hn-btn-g hn-sp-extra" onClick={() => navigateTo('plan')}>
-                      <Calendar size={12} className="hn-btn-ic" /> Planlayıcıya Git
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="hn-btn hn-btn-s hn-sp-more"
-                    onClick={() => setSpotlightMoreOpen((prev) => !prev)}
-                    aria-expanded={spotlightMoreOpen}
-                    aria-label="Diğer aksiyonlar"
-                  >
-                    <MoreHorizontal size={14} className="hn-btn-ic" /> Diğer
-                  </button>
-                  {spotlightMoreOpen && (
-                    <div className="hn-sp-more-menu">
-                      <button
-                        type="button"
-                        className="hn-btn hn-btn-s"
-                        onClick={() => { setSpotlightMoreOpen(false); setDetailTarget({ type: 'movie', data: spotlightMovie }); }}
-                      >
-                        <Eye size={12} className="hn-btn-ic" /> Künye
-                      </button>
-                      {isSpotlightPlanned ? (
-                        <span className="hn-sp-more-item"><Lock size={11} className="hn-btn-ic" /> Takvime Planlandı</span>
-                      ) : (
-                        <button
-                          type="button"
-                          className="hn-btn hn-btn-g"
-                          onClick={() => { setSpotlightMoreOpen(false); navigateTo('plan'); }}
-                        >
-                          <Calendar size={12} className="hn-btn-ic" /> Planlayıcıya Git
-                        </button>
-                      )}
-                      {getMovieWatchLinks(spotlightMovie).map((link, idx) => {
-                        const LinkIcon = link.icon;
-                        return (
-                          <a
-                            key={idx}
-                            href={link.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="hn-link-chip"
-                            onClick={() => setSpotlightMoreOpen(false)}
-                          >
-                            {link.logo ? <img src={link.logo} alt={link.text} className="hn-link-logo" /> : <LinkIcon size={11} />}
-                            {link.text}
-                          </a>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                <div className="hn-links">
-                  {getMovieWatchLinks(spotlightMovie).map((link, idx) => {
-                    const LinkIcon = link.icon;
-                    return (
-                      <a key={idx} href={link.href} target="_blank" rel="noopener noreferrer" className="hn-link-chip">
-                        {link.logo ? <img src={link.logo} alt={link.text} className="hn-link-logo" /> : <LinkIcon size={11} />}
-                        {link.text}
-                      </a>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </section>
-        );
-      })()}
-
-      {/* =========================================================
-          03 · İZLEMEYE DEVAM ET
-          ========================================================= */}
-      {ongoingSeries.length > 0 && (
-        <section className="hn-sec">
-          <div className="hn-sec-t">
-            <span className="hn-idx">{nextSectionIdx()}</span>
-            <h2>İzlemeye Devam Et — {Math.min(ongoingSeries.length, 5)} Dizi</h2>
-            <span className="ln" />
-            <button type="button" className="hn-more" onClick={() => navigateTo('series')}>Tüm Diziler <ChevronRight size={13} /></button>
-          </div>
-
-          <div className="hn-series-grid">
-            {ongoingSeries.slice(0, 5).map(({ series, episode, watchedCount, totalCount, pct }) => (
-              <div key={series.id} className="hn-scard">
-                <button
-                  type="button"
-                  className="hn-sposter"
-                  onClick={() => setDetailTarget({ type: 'series', data: series })}
-                  title="Sinema Kartını Gör"
-                >
-                  {series.posterUrl && <img src={series.posterUrl} alt={series.title} />}
-                  <span className="hn-sl" aria-hidden="true">{(series.title || 'S').charAt(0).toUpperCase()}</span>
-                  <span className="hn-ep">S{episode.season} B{episode.episode}</span>
-                </button>
-
-                <div className="hn-sinfo">
-                  <h4>{series.title}</h4>
-                  <span className="hn-next-ep">Sıradaki: <b>S{episode.season} B{episode.episode}</b></span>
-                  <div className="hn-prog-lab"><span>{watchedCount} / {totalCount} Bölüm</span><i>%{pct}</i></div>
-                  <div className="hn-prog"><i style={{ width: `${Math.max(4, pct)}%` }} /></div>
-                  <button type="button" className="hn-rate-btn" onClick={() => setPickedItem({ kind: 'series', series, episode })}>
-                    <Star size={11} className="hn-btn-ic" /> Bölümü Puanla
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* =========================================================
           ROZETLER + SİNEVİA AĞI
           ========================================================= */}
       <section className="hn-sec">
         <div className="hn-sec-t">
-          <span className="hn-idx">{nextSectionIdx()}</span>
           <h2>Başarımlar &amp; Sinevia Ağı</h2>
           <span className="ln" />
         </div>
@@ -2323,7 +2311,6 @@ export default function HomePage() {
       {recentWatched.length > 0 && (
         <section className="hn-sec">
           <div className="hn-sec-t">
-            <span className="hn-idx">{nextSectionIdx()}</span>
             <h2>Son İzlenenler</h2>
             <span className="ln" />
             <button type="button" className="hn-more" onClick={() => navigateTo('history')}>Geçmiş <ChevronRight size={13} /></button>
@@ -2364,6 +2351,23 @@ export default function HomePage() {
       {/* =========================================================
           BENTO — SİNEVİA NASIL ÇALIŞIR?
           ========================================================= */}
+      {history.length >= 3 && (
+        <div className="flex justify-center pt-1">
+          <button
+            type="button"
+            onClick={toggleHowItWorks}
+            aria-expanded={howItWorksOpen}
+            aria-controls="home-how-it-works"
+            className="sv-tap inline-flex items-center gap-2 px-4 py-2 rounded-full border border-ink-700/70 bg-ink-900/60 text-[11px] sm:text-xs font-bold text-ink-300 hover:text-ink-100 hover:border-ink-600 transition-colors"
+          >
+            <Sparkles size={13} className="text-gold-400" aria-hidden="true" />
+            Sinevia nasıl çalışır?
+            <ChevronRight size={13} className={`transition-transform ${howItWorksOpen ? 'rotate-90' : ''}`} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      {showHowItWorks && (
+        <div id="home-how-it-works" className="pt-4 sm:pt-10 pb-6 sm:pb-12">
       <div className="pt-4 sm:pt-10 pb-6 sm:pb-12">
         <div className="text-center mb-4 sm:mb-10">
           <div className="hn-bento-badge"><Sparkles size={12} /> Yeni Nesil Sinema Deneyimi</div>
@@ -2378,8 +2382,8 @@ export default function HomePage() {
           </div>
           <div className="hn-bento-card">
             <div className="hn-bento-ic"><Dna size={18} /></div>
-            <h4>DNA Laboratuvarı</h4>
-            <p>İki favori filminin DNA'sını sentezle. Algoritma bu karışımın genetiğine en uygun yapımı bulup önersin.</p>
+            <h4>Zevk Laboratuvarı</h4>
+            <p>İki favori filminin zevkini sentezle. Algoritma bu karışımın genetiğine en uygun yapımı bulup önersin.</p>
           </div>
           <div className="hn-bento-card">
             <div className="hn-bento-ic"><Shuffle size={18} /></div>
@@ -2414,6 +2418,8 @@ export default function HomePage() {
         </div>
       </div>
 
+        </div>
+      )}
       {showBulkAdd && <BulkAddModal initialTab={showBulkAdd} onClose={() => setShowBulkAdd(false)} />}
       {showPick && <PickModal seriesCount={allNextEpisodes.length} unwatchedMovies={eligibleMovies} nextEpisodes={allNextEpisodes} onPick={(item) => setPickedItem(item)} onClose={() => setShowPick(false)} />}
       {showDnaModal && (

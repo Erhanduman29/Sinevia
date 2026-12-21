@@ -37,7 +37,7 @@ export const XP_EVENT_SOURCES: readonly XpEventSource[] = [
 export const XP_SOURCE_LABELS: Record<XpEventSource, string> = {
   achievement: 'Başarım',
   quest: 'Görev',
-  contract: 'Pazar Görevi',
+  contract: 'Görev Teklifi',
   market: 'Pazar',
   system: 'Sistem',
   legacy: 'Devralınan XP',

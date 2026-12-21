@@ -395,13 +395,13 @@ export const ACHIEVEMENT_DEFS: AchievementDef[] = [
   ]},
 
   // --- SİNEMATİK OTOPSİ (YARIM BIRAKILAN FİLMLER) ---
-  { id: 'ruthless_critic', name: 'Sinematik Otopsi', description: 'Film süresinin yarısından önce terk edip otopsisini tamamladığın {threshold} film.', icon: 'Skull', hidden: false, secret: false, category: 'Özel', tiers: [
-    { threshold: 1, xp: 25, tier: 'bronze', name: 'İlk Otopsi' },
+  { id: 'ruthless_critic', name: 'Yarım Bırakma', description: 'Film süresinin yarısından önce terk edip yarım bırakmasini tamamladığın {threshold} film.', icon: 'Skull', hidden: false, secret: false, category: 'Özel', tiers: [
+    { threshold: 1, xp: 25, tier: 'bronze', name: 'İlk Yarım Bırakma' },
     { threshold: 3, xp: 60, tier: 'silver', name: 'Erken Teşhis' },
     { threshold: 7, xp: 150, tier: 'gold', name: 'Zaman Kurtaran' },
     { threshold: 15, xp: 300, tier: 'platinum', name: 'Baş Adli Tabip' },
     { threshold: 30, xp: 600, tier: 'emerald', name: 'Bileti Kesen' },
-    { threshold: 50, xp: 1200, tier: 'diamond', name: 'Otopsi Efendisi' }
+    { threshold: 50, xp: 1200, tier: 'diamond', name: 'Yarım Bırakma Efendisi' }
   ]},
 
   // --- KÖR KALİBRASYON (PUAN DÜELLOLARI) ---
@@ -410,16 +410,16 @@ export const ACHIEVEMENT_DEFS: AchievementDef[] = [
     { threshold: 15, xp: 60, tier: 'silver', name: 'Hassas Terazi' },
     { threshold: 35, xp: 140, tier: 'gold', name: 'Dengeli Ölçek' },
     { threshold: 75, xp: 300, tier: 'platinum', name: 'Terazi Ustası' },
-    { threshold: 150, xp: 600, tier: 'emerald', name: 'Kusursuz Kalibrasyon' },
+    { threshold: 150, xp: 600, tier: 'emerald', name: 'Kusursuz Puan D?ellosu' },
     { threshold: 300, xp: 1200, tier: 'diamond', name: 'Mutlak Adalet' }
   ]},
 
   // --- PUAN ENFLASYONU KALİBRASYONU ---
-  { id: 'calibration_master', name: 'Kalibrasyon Ustası', description: 'Puan enflasyonu panelinden {threshold} kez puan kalibrasyonu uygula.', icon: 'Scale', hidden: false, secret: false, category: 'Puanlama', tiers: [
+  { id: 'calibration_master', name: 'Puan D?ellosu Ustası', description: 'Puan enflasyonu panelinden {threshold} kez puan kalibrasyonu uygula.', icon: 'Scale', hidden: false, secret: false, category: 'Puanlama', tiers: [
     { threshold: 1, xp: 15, tier: 'bronze', name: 'İlk Ayar' },
     { threshold: 3, xp: 40, tier: 'silver', name: 'İnce Ayar' },
     { threshold: 5, xp: 90, tier: 'gold', name: 'Dengeli Kalem' },
-    { threshold: 10, xp: 180, tier: 'platinum', name: 'Kalibrasyon Ustası' },
+    { threshold: 10, xp: 180, tier: 'platinum', name: 'Puan D?ellosu Ustası' },
     { threshold: 25, xp: 400, tier: 'emerald', name: 'Ölçü Bilgesi' },
     { threshold: 50, xp: 800, tier: 'diamond', name: 'Mutlak Denge' }
   ]},
@@ -968,19 +968,19 @@ export const ACHIEVEMENT_ILLUSTRATIONS: Record<string, AchievementArtLayers> = {
     line: 'M2.5 5.5C6 4.5 9.5 5.5 12 7.5C14.5 5.5 18 4.5 21.5 5.5V19C18 18 14.5 19 12 21C9.5 19 6 18 2.5 19V5.5Z M12 7.5V21',
     core: 'M6 10H9.5 M6 13H9.5 M14.5 10H18 M14.5 13H18',
   },
-  // 70. Sinematik Otopsi: Neşterli otopsi kurukafası
+  // 70. Yarım Bırakma: Neşterli yarım bırakma kurukafası
   ruthless_critic: {
     base: 'M12 2.8C7.2 2.8 4.2 6 4.2 10.5C4.2 13.2 5.8 15.2 7.5 16.2V20H16.5V16.2C18.2 15.2 19.8 13.2 19.8 10.5C19.8 6 16.8 2.8 12 2.8Z',
     line: 'M12 2.8C7.2 2.8 4.2 6 4.2 10.5C4.2 13.2 5.8 15.2 7.5 16.2V20H16.5V16.2C18.2 15.2 19.8 13.2 19.8 10.5C19.8 6 16.8 2.8 12 2.8Z M9.8 16.2V20 M14.2 16.2V20',
     core: 'M8.8 9.8A1.7 1.7 0 1 0 8.8 13.2A1.7 1.7 0 1 0 8.8 9.8Z M15.2 9.8A1.7 1.7 0 1 0 15.2 13.2A1.7 1.7 0 1 0 15.2 9.8Z',
   },
-  // 71. Terazi Ustası: Kalibrasyon terazisi
+  // 71. Terazi Ustası: Puan D?ellosu terazisi
   scale_master: {
     base: 'M3 15.5L6.5 8.5L10 15.5C8.5 17 4.5 17 3 15.5Z M14 15.5L17.5 8.5L21 15.5C19.5 17 15.5 17 14 15.5Z',
     line: 'M12 3V20 M4.5 7.5H19.5 M6.5 7.5L3 15.5H10L6.5 7.5Z M17.5 7.5L14 15.5H21L17.5 7.5Z M7 20H17',
     core: 'M12 2.5L14 5.5L12 8.5L10 5.5L12 2.5Z',
   },
-  // 72. Kalibrasyon Ustası: Ayar kadranı ve ibre
+  // 72. Puan D?ellosu Ustası: Ayar kadranı ve ibre
   calibration_master: {
     base: 'M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3Z',
     line: 'M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3Z M12 12L16.5 7.5 M7 16.5H17',

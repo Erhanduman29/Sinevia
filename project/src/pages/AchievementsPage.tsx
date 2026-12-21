@@ -922,7 +922,7 @@ export default function AchievementsPage() {
     });
   });
 
-  // Kupa Kasası İstatistikleri
+  // Kupalar İstatistikleri
   const trophyVaultInsights = useMemo((): {
     earnedTrophyXp: number;
     closestLocked: ClosestLockedTrophy | null;
@@ -1027,7 +1027,7 @@ export default function AchievementsPage() {
           <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#FFC800] text-[#09090D] flex items-center justify-center shrink-0">
             <Icons.Trophy size={16} />
           </div>
-          <span>Ödüller &amp; Kariyer</span>
+          <span>Başarımlar</span>
         </h1>
 
         <div
@@ -1036,17 +1036,17 @@ export default function AchievementsPage() {
         >
           <button
             onClick={() => setActiveTab('trophies')}
-            className={`sm:w-32 flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1.5 sm:py-2.5 rounded-md sm:rounded-lg text-[9px] sm:text-xs font-black whitespace-nowrap transition-all ${
+            className={`sm:w-32 flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1.5 sm:py-2.5 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-black whitespace-nowrap transition-all ${
               activeTab === 'trophies'
                 ? 'bg-[#FFC800] text-[#09090D]'
                 : 'text-ink-400 hover:text-ink-200'
             }`}
           >
-            <Icons.Medal size={14} className="hidden sm:block" /> KUPA KASASI
+            <Icons.Medal size={14} className="hidden sm:block" /> KUPALAR
           </button>
           <button
             onClick={() => setActiveTab('quests')}
-            className={`sm:w-32 flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1.5 sm:py-2.5 rounded-md sm:rounded-lg text-[9px] sm:text-xs font-black whitespace-nowrap transition-all ${
+            className={`sm:w-32 flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1.5 sm:py-2.5 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-black whitespace-nowrap transition-all ${
               activeTab === 'quests'
                 ? 'bg-violet-600 text-white'
                 : 'text-ink-400 hover:text-ink-200'
@@ -1056,23 +1056,23 @@ export default function AchievementsPage() {
           </button>
           <button
             onClick={() => setActiveTab('titles')}
-            className={`sm:w-32 flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1.5 sm:py-2.5 rounded-md sm:rounded-lg text-[9px] sm:text-xs font-black whitespace-nowrap transition-all ${
+            className={`sm:w-32 flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1.5 sm:py-2.5 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-black whitespace-nowrap transition-all ${
               activeTab === 'titles'
                 ? 'bg-rose-600 text-white'
                 : 'text-ink-400 hover:text-ink-200'
             }`}
           >
-            <Icons.Crown size={14} className="hidden sm:block" /> SOY KÜTÜĞÜ
+            <Icons.Crown size={14} className="hidden sm:block" /> UNVANLAR
           </button>
           <button
             onClick={() => setActiveTab('xp')}
-            className={`sm:w-32 flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1.5 sm:py-2.5 rounded-md sm:rounded-lg text-[9px] sm:text-xs font-black whitespace-nowrap transition-all ${
+            className={`sm:w-32 flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1.5 sm:py-2.5 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-black whitespace-nowrap transition-all ${
               activeTab === 'xp'
                 ? 'bg-emerald-600 text-white'
                 : 'text-ink-400 hover:text-ink-200'
             }`}
           >
-            <Icons.ScrollText size={14} className="hidden sm:block" /> XP DEFTERİ
+            <Icons.ScrollText size={14} className="hidden sm:block" /> XP GEÇMİŞİ
           </button>
         </div>
       </div>
@@ -1141,7 +1141,7 @@ export default function AchievementsPage() {
               </div>
             </div>
 
-            {/* Kupa Kasası özeti */}
+            {/* Kupalar özeti */}
             <div className="rounded-xl border border-[#3A3012] bg-[#12121A] p-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[9px] font-black uppercase tracking-widest text-[#FFD026] flex items-center gap-1">
@@ -1271,7 +1271,7 @@ export default function AchievementsPage() {
                 </div>
               </div>
 
-              {/* Sağ: Geliştirilmiş Kupa Kasası Özeti */}
+              {/* Sağ: Geliştirilmiş Kupalar Özeti */}
               <div className="w-full xl:w-[24rem] bg-[#12121A] border border-[#3A3012] rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-3.5 flex-shrink-0">
                 <div className="flex items-start justify-between gap-3">
                   <div>

@@ -27,7 +27,7 @@ export const RARITY_STYLES: Record<QuestRarity, { color: string; border: string;
 // TOPLAM 65 GÖREV: 24 Common, 19 Rare, 11 Epic, 7 Legendary, 4 Mythic
 export const QUEST_DEFS: QuestDef[] = [
   // --- YAYGIN (COMMON) - 20 Görev ---
-  { id: 'c_picky_taste', title: 'Hassas Kalibrasyon', description: 'Bir filme küsuratlı olarak tam "7.5" veya "8.5" puan ver.', rarity: 'common', icon: '⚖️', xpReward: 40 },
+  { id: 'c_picky_taste', title: 'Hassas Puan D?ellosu', description: 'Bir filme küsuratlı olarak tam "7.5" veya "8.5" puan ver.', rarity: 'common', icon: '⚖️', xpReward: 40 },
   { id: 'c_short_movie', title: 'Kompakt Kurgu', description: 'Süresi 90 dakikanın altında olan bir filmi izle.', rarity: 'common', icon: '🍿', xpReward: 50 },
   { id: 'c_action_fan', title: 'Yüksek Oktan', description: 'Türü "Aksiyon" olan bir film izle ve puanla.', rarity: 'common', icon: '🥊', xpReward: 40 },
   { id: 'c_comedy_fan', title: 'Mizah Dozu', description: 'Türü "Komedi" olan bir film izle.', rarity: 'common', icon: '😂', xpReward: 40 },
@@ -118,7 +118,7 @@ interface ArtLayers {
 }
 
 const QUEST_ILLUSTRATIONS: Record<string, ArtLayers> = {
-  // 1. Hassas Kalibrasyon: Altın kefeli adalet terazisi ve elmas merkez ibresi
+  // 1. Hassas Puan D?ellosu: Altın kefeli adalet terazisi ve elmas merkez ibresi
   c_picky_taste: {
     base: 'M3 15.5L6.5 8.5L10 15.5C8.5 17 4.5 17 3 15.5Z M14 15.5L17.5 8.5L21 15.5C19.5 17 15.5 17 14 15.5Z M8 20H16L14.5 18H9.5L8 20Z',
     line: 'M12 3V18 M4.5 7.5H19.5 M6.5 7.5L3 15.5H10L6.5 7.5Z M17.5 7.5L14 15.5H21L17.5 7.5Z M7 20.5H17',

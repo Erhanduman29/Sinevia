@@ -902,7 +902,7 @@ export function playLessonDoneSound() {
    QuestCelebrationOverlay Zaman Çizelgesi:
    - Phase 0 (0.00s - 3.00s): Terminal Doğrulama & Kontrat Eşleşmesi (Ritim + Riser)
    - Phase 1 (3.00s - 5.00s): Nadirlik Rozeti & Görev Başlığı Patlaması (Ana Drop)
-   - Phase 2 (5.00s+)       : Görev Arması (Crest) Mühürlenmesi & Ödül Butonu Açılışı
+   - Phase 2 (5.00s+)       : Görev Rozeti (Crest) Mühürlenmesi & Ödül Butonu Açılışı
    ============================================================================ */
 
 export type QuestSoundTier = 'Common' | 'Rare' | 'Epic' | 'Legendary' | 'Mythic';
@@ -1099,7 +1099,7 @@ function playEpicQuestSymphony(engine: AudioEngine, now: number) {
     playHarmonicBell(engine, n.freq, drop + n.delay, n.dur, n.vol, n.pan);
   });
 
-  // FAZ 2 (5.00s): Görev Arması (Crest) Mühür Darbesi & Bakır Yankısı
+  // FAZ 2 (5.00s): Görev Rozeti (Crest) Mühür Darbesi & Bakır Yankısı
   const seal = now + 5.0;
   playSubImpact(engine, seal, 145, 38, 1.3, 0.30);
   playCinematicBrass(engine, 164.81, seal, 0.04, 1.8, 0.06, -0.35);
@@ -1571,7 +1571,7 @@ function playMythicMarketContractSymphony(engine: AudioEngine, now: number) {
 }
 
 /**
- * Pazar Görevi Tamamlanma Müziği Ana Yönlendirici:
+ * Görev Teklifi Tamamlanma Müziği Ana Yönlendirici:
  * Pazar görsel overlay'i 3 saniyede kapanır; ses kuyruğu (özellikle Mythic)
  * 3.69 saniyeye kadar sürdüğü için kilit 3.8 saniye tutulur.
  */

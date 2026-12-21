@@ -657,7 +657,7 @@ function XpLedgerRowView({ event, group }: { event: XpEvent; group: XpSourceGrou
   const amount = safeAmount(event);
   const positive = amount >= 0;
   // Grup başlığı kaba kategoriyi verir; satır rozeti HAM kaynağı gösterir
-  // (Pazar vs Pazar Görevi) — etiketler tek yerden: XP_SOURCE_LABELS.
+  // (Pazar vs Görev Teklifi) — etiketler tek yerden: XP_SOURCE_LABELS.
   const sourceLabel = XP_SOURCE_LABELS[event.source] ?? group.label;
   return (
     <li className="px-3 sm:px-4 py-2 sm:py-2.5">

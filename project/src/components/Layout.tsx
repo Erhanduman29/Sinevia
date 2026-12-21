@@ -215,7 +215,7 @@ const SEARCH_ACTIONS: {
   },
   {
     key: 'action-trophies',
-    label: 'Kupa Kasası',
+    label: 'Kupalar',
     sub: 'Başarımlar sayfası · Kupalar sekmesi',
     icon: Medal,
     tab: 'achievements',

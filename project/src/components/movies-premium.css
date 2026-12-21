@@ -513,7 +513,7 @@ button.mpx-tag:hover {
   border-color: rgba(245, 158, 11, 0.4);
   background: rgba(245, 158, 11, 0.12);
 }
-/* Sinematik Otopsi (DNF) — tema motoru kırmızı zinciri, sabit renk yok */
+/* Yarım Bırakma (DNF) — tema motoru kırmızı zinciri, sabit renk yok */
 .mpx-tag.is-dnf {
   color: var(--red, var(--color-1, #e8384f));
   border-color: color-mix(in srgb, var(--red, var(--color-1, #e8384f)) 45%, transparent);

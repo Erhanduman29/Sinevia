@@ -430,7 +430,7 @@ export default function DnaSynthesizerModal({ onClose }: DnaSynthesizerModalProp
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="DNA Sentezle"
+        aria-label="Zevkine G?re ?ner"
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         className="relative w-full h-full sm:h-auto sm:max-h-[92dvh] max-w-4xl bg-ink-950/95 border-0 sm:border border-emerald-500/30 rounded-none sm:rounded-[2rem] overflow-hidden shadow-[0_25px_80px_rgba(0,0,0,0.9)] flex flex-col [padding-top:env(safe-area-inset-top)] [padding-bottom:env(safe-area-inset-bottom)] sm:!pt-0 sm:!pb-0"
@@ -471,7 +471,7 @@ export default function DnaSynthesizerModal({ onClose }: DnaSynthesizerModalProp
             )}
             <div className="min-w-0">
               <h2 className="text-base sm:text-xl font-black text-white tracking-tight truncate">
-                Film DNA Sentezleyici
+                Film Zevkine G?re ?neryici
               </h2>
               <p className="text-[10px] sm:text-xs text-emerald-400/90 font-medium truncate">
                 Sabit Oranlı Genetik Çaprazlama
@@ -683,7 +683,7 @@ export default function DnaSynthesizerModal({ onClose }: DnaSynthesizerModalProp
                   <h3 className="text-base sm:text-lg font-bold text-ink-200">Aday Film Bulunamadı</h3>
                   <p className="text-xs sm:text-sm text-ink-500 mt-2 max-w-md mx-auto px-4">
                     Sentezleme yapabilmek için kütüphanende normal olarak izlenmeyi bekleyen filmler olması gerekiyor.<br/><br/>
-                    *(Eskiden izlenenler sırasına attığın filmler yeni aday havuzuna dahil edilmez)*
+                    *(?nceden izlenenler sırasına attığın filmler yeni aday havuzuna dahil edilmez)*
                   </p>
                 </div>
               ) : (

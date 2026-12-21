@@ -1,0 +1,68 @@
+import React from 'react';
+
+export type PageHeaderTone = 'gold' | 'red' | 'azure' | 'emerald' | 'violet';
+
+const TONES: Record<PageHeaderTone, { bg: string; border: string; color: string; glow: string }> = {
+  gold: { bg: 'rgba(245,181,46,.14)', border: 'rgba(245,181,46,.32)', color: '#f7c95c', glow: 'rgba(245,181,46,.28)' },
+  red: { bg: 'rgba(232,56,79,.14)', border: 'rgba(232,56,79,.32)', color: '#ff8a95', glow: 'rgba(232,56,79,.28)' },
+  azure: { bg: 'rgba(56,152,236,.14)', border: 'rgba(56,152,236,.32)', color: '#7cc0ff', glow: 'rgba(56,152,236,.28)' },
+  emerald: { bg: 'rgba(16,185,129,.14)', border: 'rgba(16,185,129,.32)', color: '#5eead4', glow: 'rgba(16,185,129,.28)' },
+  violet: { bg: 'rgba(139,92,246,.14)', border: 'rgba(139,92,246,.32)', color: '#c4b5fd', glow: 'rgba(139,92,246,.28)' },
+};
+
+export interface PageHeaderProps {
+  icon: React.ReactNode;
+  title: string;
+  subtitle?: string;
+  actions?: React.ReactNode;
+  eyebrow?: string;
+  tone?: PageHeaderTone;
+  className?: string;
+}
+
+/**
+ * Tüm sayfalarda tek tip başlık sistemi (A5 + H3):
+ * ikon kutusu + h1 + tek satır alt açıklama + sağ aksiyonlar.
+ * Sayfaya özel kontroller `actions` yuvasına verilir; düzen bozulmaz.
+ */
+export default function PageHeader({
+  icon,
+  title,
+  subtitle,
+  actions,
+  eyebrow,
+  tone = 'gold',
+  className = '',
+}: PageHeaderProps) {
+  const t = TONES[tone];
+  return (
+    <header className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 ${className}`}>
+      <div className="flex items-center gap-3 min-w-0">
+        <div
+          aria-hidden="true"
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-[var(--sv-radius-md)] flex items-center justify-center shrink-0"
+          style={{
+            background: t.bg,
+            border: `1px solid ${t.border}`,
+            color: t.color,
+            boxShadow: `0 10px 26px -16px ${t.glow}, inset 0 1px 0 rgba(255,255,255,.08)`,
+          }}
+        >
+          {icon}
+        </div>
+        <div className="min-w-0">
+          {eyebrow && <div className="sv-eyebrow mb-0.5">{eyebrow}</div>}
+          <h1 className="text-xl sm:text-3xl font-black tracking-tight text-ink-100 leading-tight truncate">
+            {title}
+          </h1>
+          {subtitle && (
+            <p className="mt-0.5 text-[11px] sm:text-xs font-medium text-ink-400 leading-snug line-clamp-1 sm:line-clamp-none">
+              {subtitle}
+            </p>
+          )}
+        </div>
+      </div>
+      {actions && <div className="flex items-center gap-2 flex-wrap shrink-0">{actions}</div>}
+    </header>
+  );
+}

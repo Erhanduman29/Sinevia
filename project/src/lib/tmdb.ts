@@ -77,7 +77,7 @@ async function tmdbJson(path: string, params?: Record<string, string | number | 
 }
 
 /**
- * Dizinin TMDB'deki güncel sezon/bölüm yapısı — "Eksikleri Bul" taraması için.
+ * Dizinin TMDB'deki güncel sezon/bölüm yapısı — "Eksikleri Tamamla" taraması için.
  * air_date filtrelenmez: gelecek bölümler de listede görünsün isteniyor.
  */
 export async function fetchSeriesSeasonCounts(

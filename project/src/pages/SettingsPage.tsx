@@ -1420,18 +1420,18 @@ export default function SettingsPage() {
 
             <div className="p-4 flex items-center justify-between gap-4" style={premiumRowStyle}>
               <div>
-                <h3 className="text-sm font-bold text-white mb-1">Eskiden İzlenenler Akışta Görünsün</h3>
+                <h3 className="text-sm font-bold text-white mb-1">Önceden İzlenenler Akışta Görünsün</h3>
                 <p className="text-xs text-ink-400">Kapattığında bu ayardan önce akışa düşen eski izleme kayıtların arkadaşlarının akışında ve profillerinde gizlenir; tekrar açtığında geri görünür.</p>
               </div>
               <button
                 onClick={() => {
                   const next = sharePastWatchedInFeed === false;
                   toggleSharePastWatched(next);
-                  showToast(next ? 'Eskiden izlenenlerin yeniden akışta görünüyor.' : 'Eskiden izlenenlerin akıştan gizlendi.', 'info');
+                  showToast(next ? '?nceden izlenenlerin yeniden akışta görünüyor.' : '?nceden izlenenlerin akıştan gizlendi.', 'info');
                 }}
                 role="switch"
                 aria-checked={sharePastWatchedInFeed !== false}
-                aria-label="Eskiden izlenenlerin akışta görünmesi"
+                aria-label="?nceden izlenenlerin akışta görünmesi"
                 className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-all duration-300 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--red-hi,#ff6b7a)] focus-visible:ring-offset-2"
                 style={switchTrackStyle(sharePastWatchedInFeed !== false)}
               >
@@ -1512,7 +1512,7 @@ export default function SettingsPage() {
                 <Upload size={16} /> CSV Aktarımını Başlat
               </button>
               <div className="rounded-xl px-3.5 py-3 text-[11px] text-ink-400 leading-relaxed" style={{ background: 'rgba(56,189,248,.06)', border: '1px solid rgba(56,189,248,.16)' }}>
-                <b className="text-sky-200">İzlenen / izlenecek ayrımı:</b> Puanı olan izlenmiş kayıtlar <b>Eskiden İzlenenler</b>’e, puanı olmayanlar ve izleme listesi kayıtları ise <b>Filmler / Diziler</b> listesine izlenecek olarak eklenir. Kütüphanede zaten olanlar çoğaltılmaz; izlenenler listeden çıkarılıp geçmişe taşınır. Uygun geçmiş izleme ve ekleme başarımları kazanılır; günlük/haftalık görevler ve sözleşmeler etkilenmez. <b className="text-amber-200">Büyük Göç</b> başarımı da açılır.
+                <b className="text-sky-200">İzlenen / izlenecek ayrımı:</b> Puanı olan izlenmiş kayıtlar <b>Önceden İzlenenler</b>’e, puanı olmayanlar ve izleme listesi kayıtları ise <b>Filmler / Diziler</b> listesine izlenecek olarak eklenir. Kütüphanede zaten olanlar çoğaltılmaz; izlenenler listeden çıkarılıp geçmişe taşınır. Uygun geçmiş izleme ve ekleme başarımları kazanılır; günlük/haftalık görevler ve sözleşmeler etkilenmez. <b className="text-amber-200">Büyük Göç</b> başarımı da açılır.
               </div>
               <p className="text-[10px] text-ink-500">
                 Desteklenen dosyalar: Letterboxd <b>diary.csv / ratings.csv / watched.csv / watchlist.csv</b> · Trakt <b>history.csv / ratings.csv / watchlist.csv</b> · IMDb <b>ratings.csv / watchlist.csv</b>

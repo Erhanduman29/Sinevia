@@ -329,7 +329,7 @@ export function evaluateQuestCompletion(
       // Arka arkaya izlenen 3 filme de 3 ve altı puan
       return hasConsecutiveRun(watchedMovies, 3, m => m.rating != null && m.rating <= 3);
     case 'm_impatient': 
-      // Sayacı başlayan bir filmi ilk 15 dakikasında iptal etme (Sinematik Otopsi)
+      // Sayacı başlayan bir filmi ilk 15 dakikasında iptal etme (Yarım Bırakma)
       return movies.some(m =>
         Boolean(m.abandoned) &&
         Boolean(m.abandonedAt) &&

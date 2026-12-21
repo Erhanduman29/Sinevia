@@ -149,7 +149,7 @@ function readValidQuestState(): unknown | null {
   return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : null;
 }
 
-export const PAST_WATCH_COLLECTION_NAME = 'Eskiden İzlenenler';
+export const PAST_WATCH_COLLECTION_NAME = 'Önceden İzlenenler';
 const DEFAULT_GENRES = ['Aksiyon', 'Macera', 'Komedi', 'Dram', 'Korku', 'Bilim Kurgu', 'Fantastik', 'Romantik', 'Gerilim', 'Suç', 'Belgesel', 'Animasyon'];
 export const DEFAULT_REVIEW_TAGS = ['🔥 Başyapıt', '🎭 Oyunculuk Muazzam', '🤯 Ters Köşe Final', '🎵 Müzikler Efsane', '🎬 Görsellik Şahane', '🍿 Akıcı & Keyifli', '🧠 Beyin Yakan Kurgu', '💪 Tempo Yavaştı', '📉 Beklentimin Altında', '💩 Bok Gibi'];
 
@@ -1908,7 +1908,7 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
               ...m,
               rating: action.newRating,
               calibratedScore: action.newRating,
-              // Bu sayaç yalnızca "Kalibrasyon Ustası" başarımını besler.
+              // Bu sayaç yalnızca "Puan D?ellosu Ustası" başarımını besler.
               // Puan-bağımlı diğer başarımlar skipRatingUnlocks ile korunur;
               // görevler/pazar görevleri history yazılmadığı için tetiklenmez.
               calibrationChanges:
@@ -2428,7 +2428,7 @@ export interface AppContextValue {
   forceCloudUpload: () => void;
   /** Buluttaki kaydı bu cihaza BİREBİR indirir (yerel veri bulutla değiştirilir). */
   forceCloudDownload: () => Promise<void>;
-  /** Sinematik Otopsi: film/diziyi yarım bırak (otopi). */
+  /** Yarım Bırakma: film/diziyi yarım bırak (otopi). */
   abandonMedia: (mediaType: 'movie' | 'series', id: string, opts?: { abandonedAt?: string; progress?: AbandonedProgress; reasons?: string[]; note?: string }) => void;
   reviveMedia: (mediaType: 'movie' | 'series', id: string) => void;
   /** Kör kalibrasyon düellosunu çöz (kazanan/kaybeden film kimlikleri). */
@@ -3538,14 +3538,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   
   const updateShowcase = useCallback((showcase: ShowcaseItem[]) => { dispatch({ type: 'SET_SHOWCASE', showcase }); showToast('Profil vitrinin güncellendi!', 'success'); }, [showToast]);
 
-  // Sinematik Otopsi (DNF) — yarım bırakma ve geri diriltme.
+  // Yarım Bırakma (DNF) — yarım bırakma ve geri diriltme.
   const abandonMedia = useCallback((mediaType: 'movie' | 'series', id: string, opts?: { abandonedAt?: string; progress?: AbandonedProgress; reasons?: string[]; note?: string }) => {
     dispatch({ type: 'ABANDON_MEDIA', mediaType, id, abandonedAt: opts?.abandonedAt, progress: opts?.progress, reasons: opts?.reasons, note: opts?.note });
-    showToast('🪦 Otopsi kaydedildi — "Yarım Bırakılanlar" mezarlığına eklendi', 'success');
+    showToast('🪦 Yarım Bırakma kaydedildi — "Yarım Bırakılanlar" mezarlığına eklendi', 'success');
   }, [showToast]);
   const reviveMedia = useCallback((mediaType: 'movie' | 'series', id: string) => {
     dispatch({ type: 'REVIVE_MEDIA', mediaType, id });
-    showToast('⏱️ Operasyon devam ediyor — otopsi geri alındı', 'info');
+    showToast('⏱️ Operasyon devam ediyor — yarım bırakma geri alındı', 'info');
   }, [showToast]);
   // Kör kalibrasyon düellosu (sonuç modal içinde gösterilir — ekstra bildirim yok).
   const resolveDuel = useCallback((winnerId: string, loserId: string, mediaType?: 'movie' | 'series') => {

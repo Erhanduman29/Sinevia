@@ -28,7 +28,7 @@ export function filterAndSortMovies(
   if (watchedFilter === 'unwatched') filtered = filtered.filter((m) => !m.watched && !m.abandoned);
   else if (watchedFilter === 'watched') filtered = filtered.filter((m) => m.watched && !m.isPastWatch);
   else if (watchedFilter === 'past') filtered = filtered.filter((m) => m.watched && m.isPastWatch);
-  // Mezarlık: yalnızca yarım bırakılanlar (Sinematik Otopsi / DNF).
+  // Yarım Bıraktıklarım: yalnızca yarım bırakılanlar (Yarım Bırakma / DNF).
   else if (watchedFilter === 'graveyard') filtered = filtered.filter((m) => Boolean(m.abandoned));
 
   if (selectedGenres.size > 0) {
@@ -154,7 +154,7 @@ export function filterAndSortSeries(
       const isPast = Boolean(s.isPastWatch || s.inPastQueue);
       const isPastCompleted = Boolean(s.pastCompleted);
       const isCompleted = s.episodes.length > 0 && s.episodes.every((e) => e.watched);
-      // Önceden izlenip puanlananlar artık "Bitenler"de, "Önceden"de değil.
+      // Önceden izlenip puanlananlar artık "Tamamlananlar"de, "Önceden"de değil.
       if (watchedFilter === 'past') return isPast && !isPastCompleted;
       if (watchedFilter) return isPastCompleted || (!isPast && isCompleted);
       // İzlenecek: yarım bırakılanlar (abandoned) izlenecek listesine girmez.

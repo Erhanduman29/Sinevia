@@ -512,7 +512,7 @@ export default function MigrationWizardModal({ onClose }: MigrationWizardModalPr
               {errors.length > 0 && <ErrorList errors={errors} />}
 
               <div className="rounded-xl px-3.5 py-3 text-[11px] text-ink-400 leading-relaxed" style={{ background: 'rgba(245,158,11,.07)', border: '1px solid rgba(245,158,11,.18)' }}>
-                <b className="text-amber-300">Puanı olan izlenenler</b> Eskiden İzlenenler’e taşınır; <b className="text-amber-300">puanı olmayanlar ve izleme listesi</b> Filmler/Diziler kataloğuna izlenecek olarak eklenir. Kütüphanede zaten olan kayıtlar çoğaltılmaz. Uygun geçmiş/katalog başarımları hesaplanır; günlük/haftalık görevler ve sözleşmeler etkilenmez.
+                <b className="text-amber-300">Puanı olan izlenenler</b> Önceden İzlenenler’e taşınır; <b className="text-amber-300">puanı olmayanlar ve izleme listesi</b> Filmler/Diziler kataloğuna izlenecek olarak eklenir. Kütüphanede zaten olan kayıtlar çoğaltılmaz. Uygun geçmiş/katalog başarımları hesaplanır; günlük/haftalık görevler ve sözleşmeler etkilenmez.
               </div>
             </div>
           )}
@@ -757,7 +757,7 @@ function DraftRow({
   const movingToPast = Boolean(libraryMatch && !libraryMatch.watched && !libraryMatch.isPastWatch && draft.intent === 'watched');
   const libraryLabel = libraryMatch
     ? libraryMatch.isPastWatch
-      ? 'Kütüphanede · Eskiden İzlenenler'
+      ? 'Kütüphanede · Önceden İzlenenler'
       : libraryMatch.watched
         ? 'Kütüphanede · izlenmiş'
         : movingToPast

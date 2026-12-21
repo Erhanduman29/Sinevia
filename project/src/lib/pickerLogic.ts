@@ -18,7 +18,7 @@ export function filterPickerCandidates(
 
   if (mode === 'all' || mode === 'movie') {
     cleanUnwatchedMovies.forEach((m) => {
-      if (m.inPastQueue) return; // Eskiden izlenenler kuralı
+      if (m.inPastQueue) return; // ?nceden izlenenler kuralı
       if (selectedGenre && !m.genres.includes(selectedGenre)) return;
       if (durationFilter !== 'any') {
         const rt = m.runtime || 115;

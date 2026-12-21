@@ -15,7 +15,7 @@ export type LegacyImportSource = 'letterboxd' | 'trakt' | 'imdb' | 'mixed';
 export interface LegacyImportPayload {
   source: LegacyImportSource;
   importedAt: string;
-  /** İzlenmiş filmler (Eskiden İzlenenler). */
+  /** İzlenmiş filmler (Önceden İzlenenler). */
   movies: Movie[];
   /** İzlenmiş diziler. */
   series: Series[];

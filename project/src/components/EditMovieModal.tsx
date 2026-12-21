@@ -164,10 +164,10 @@ export default function EditMovieModal({ movie, onClose }: Props) {
                 <History size={16} className={inPastQueue ? 'text-violet-300 flex-shrink-0' : 'text-ink-400 flex-shrink-0'} />
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-ink-100">
-                    Eskiden İzlenenler Koleksiyonunda (Sırada)
+                    Önceden İzlenenler Koleksiyonunda (Sırada)
                   </div>
                   <div className="text-[10px] text-ink-400 truncate">
-                    Kendi serisinden kopmadan puanlanmak üzere Eskiden İzlenenler kutusunda görünür
+                    Kendi serisinden kopmadan puanlanmak üzere Önceden İzlenenler kutusunda görünür
                   </div>
                 </div>
               </div>
@@ -234,7 +234,7 @@ export default function EditMovieModal({ movie, onClose }: Props) {
                     : 'bg-ink-900 text-ink-400 border-ink-800 hover:text-ink-200'
                 }`}
               >
-                Bağımsız Film
+                Koleksiyonsuz Film
               </button>
 
               {data.collections.map((col) => {

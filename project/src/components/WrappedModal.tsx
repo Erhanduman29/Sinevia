@@ -620,7 +620,7 @@ export default function WrappedModal({ onClose }: WrappedModalProps) {
     { label: 'Şeref Kürsüsü', icon: <Crown size={13} />, color: 'amber' },
     { label: 'Maraton', icon: <CalendarDays size={13} />, color: 'orange' },
     { label: 'Jüri Koltuğu', icon: <SlidersHorizontal size={13} />, color: 'emerald' },
-    { label: 'Otopsi', icon: <Skull size={13} />, color: 'rose' },
+    { label: 'Yarım Bırakma', icon: <Skull size={13} />, color: 'rose' },
     { label: 'Düello', icon: <Swords size={13} />, color: 'indigo' },
     { label: 'Pazar', icon: <Coins size={13} />, color: 'teal' },
     { label: 'Müze', icon: <ShieldAlert size={13} />, color: 'amber' },
@@ -945,11 +945,11 @@ export default function WrappedModal({ onClose }: WrappedModalProps) {
             </div>
           )}
 
-          {/* SLIDE 5: Otopsi */}
+          {/* SLIDE 5: Yarım Bırakma */}
           {slide === 5 && (
             <div className="space-y-3 text-center animate-fade-in">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[10px] font-bold uppercase tracking-widest">
-                <Skull size={13} /> Sinematik Otopsi
+                <Skull size={13} /> Yarım Bırakma
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-white leading-tight">
                 Tahammül Edemeyip <span className="text-rose-500">Yarım Bıraktıkların</span>
@@ -980,7 +980,7 @@ export default function WrappedModal({ onClose }: WrappedModalProps) {
                 <Swords size={13} /> Terazi Ustası
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-white leading-tight">
-                Kör Kalibrasyon <span className="text-indigo-400">Düelloları</span>
+                Kör Puan D?ellosu <span className="text-indigo-400">Düelloları</span>
               </h2>
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-black/20 border border-indigo-500/20 rounded-xl p-4 flex flex-col items-center">
@@ -1134,7 +1134,7 @@ export default function WrappedModal({ onClose }: WrappedModalProps) {
                     </div>
                   </div>
                   <div className="bg-white/5 rounded-xl p-2.5 border border-white/5">
-                    <div className="text-[8px] text-ink-400 font-bold uppercase tracking-widest">Otopsi & Sapma</div>
+                    <div className="text-[8px] text-ink-400 font-bold uppercase tracking-widest">Yarım Bırakma & Sapma</div>
                     <div className="text-[11px] font-black text-rose-400">
                       {dnfCount} DNF • Max {maxShift.toFixed(1)} P.
                     </div>

@@ -223,7 +223,7 @@ function CollectionPosterStrip({
               <div className="absolute inset-0 bg-black/65 flex items-center justify-center backdrop-blur-[1px]">
                 <div className="flex flex-col items-center gap-0.5">
                   <Skull size={13} strokeWidth={2.5} className="text-amber-400 drop-shadow-lg" />
-                  <span className="text-[6.5px] font-black uppercase tracking-wider text-amber-300">Mezarlık</span>
+                  <span className="text-[6.5px] font-black uppercase tracking-wider text-amber-300">Yarım Bıraktıklarım</span>
                 </div>
               </div>
             )}
@@ -460,7 +460,7 @@ export default function MoviesPage() {
   const resetAllFilters = () => { setSearch(''); setSelectedGenres(new Set()); setSortMode('added'); };
 
   const baseBottomListMovies = useMemo(() => {
-    // Mezarlık: izleme durumundan bağımsız, yalnızca abandoned filmler.
+    // Yarım Bıraktıklarım: izleme durumundan bağımsız, yalnızca abandoned filmler.
     if (watchedFilter === 'graveyard') return libMovies.filter((m) => Boolean(m.abandoned));
     if (watchedFilter === 'past') return libMovies.filter((m) => m.watched && m.isPastWatch);
     return libMovies.filter((m) => !m.collectionId && !m.inPastQueue && !m.isPastWatch);
@@ -486,7 +486,7 @@ export default function MoviesPage() {
   }, [allPastColUnratedMovies, selectedGenres, search]);
 
   const filteredCollections = useMemo(() => {
-    // Mezarlık filtresinde koleksiyon bölümü gizlenir (tüm abandoned filmler tek listede).
+    // Yarım Bıraktıklarım filtresinde koleksiyon bölümü gizlenir (tüm abandoned filmler tek listede).
     if (watchedFilter === 'graveyard') return [];
     return libCollections.filter((coll) => {
       if (normalize(coll.name) === normalize(PAST_WATCH_COLLECTION_NAME)) return false;
@@ -536,7 +536,7 @@ export default function MoviesPage() {
 
   const requestMoveEntireCollectionToPast = (sourceColId: string, sourceColName: string, fromModal = false) => {
     const moviesToMove = (collectionMap.get(sourceColId) || []).filter((m) => !m.watched && !m.inPastQueue);
-    if (moviesToMove.length === 0) { showToast(`"${sourceColName}" içindeki izlenmemiş filmler zaten Eskiden İzlenenler sırasında.`, 'info'); return; }
+    if (moviesToMove.length === 0) { showToast(`"${sourceColName}" içindeki izlenmemiş filmler zaten Önceden İzlenenler sırasında.`, 'info'); return; }
     setConfirmMoveColTarget({ id: sourceColId, name: sourceColName, count: moviesToMove.length, fromModal });
   };
 
@@ -545,7 +545,7 @@ export default function MoviesPage() {
     const { id: sourceColId, name: sourceColName, fromModal } = confirmMoveColTarget;
     const moviesToMove = (collectionMap.get(sourceColId) || []).filter((m) => !m.watched);
     if (fromModal) { setBulkSelectedMovieIds((prev) => { const next = new Set(prev); moviesToMove.forEach((m) => next.add(m.id)); return next; }); showToast(`"${sourceColName}" içindeki ${moviesToMove.length} film seçime eklendi`, 'info'); }
-    else { moviesToMove.forEach((m) => setMoviePastQueue(m.id, true)); setIsPastCollectionOpen(true); showToast(`"${sourceColName}" koleksiyonundaki ${moviesToMove.length} film Eskiden İzlenenler sırasına eklendi!`, 'success'); }
+    else { moviesToMove.forEach((m) => setMoviePastQueue(m.id, true)); setIsPastCollectionOpen(true); showToast(`"${sourceColName}" koleksiyonundaki ${moviesToMove.length} film Önceden İzlenenler sırasına eklendi!`, 'success'); }
     setConfirmMoveColTarget(null);
   };
 
@@ -577,7 +577,7 @@ export default function MoviesPage() {
         if (m.watched) return; const shouldBeInQueue = bulkSelectedMovieIds.has(m.id); const isCurrentlyInQueue = Boolean(m.inPastQueue);
         if (shouldBeInQueue && !isCurrentlyInQueue) { setMoviePastQueue(m.id, true); addedCount++; } else if (!shouldBeInQueue && isCurrentlyInQueue) { setMoviePastQueue(m.id, false); removedCount++; }
       });
-      if (addedCount > 0 || removedCount > 0) { showToast(`Eskiden İzlenenler: ${addedCount} film eklendi${removedCount > 0 ? `, ${removedCount} film çıkarıldı` : ''}`, 'success'); if (addedCount > 0) setIsPastCollectionOpen(true); }
+      if (addedCount > 0 || removedCount > 0) { showToast(`Önceden İzlenenler: ${addedCount} film eklendi${removedCount > 0 ? `, ${removedCount} film çıkarıldı` : ''}`, 'success'); if (addedCount > 0) setIsPastCollectionOpen(true); }
       setAddMoviesToCollectionId(null); return;
     }
 
@@ -725,7 +725,7 @@ export default function MoviesPage() {
                     className="mpx-btn mpx-btn-s mpx-btn-xs w-full justify-start"
                   >
                     <RefreshCw size={15} className={`flex-shrink-0 ${isSyncing ? 'animate-spin' : ''}`} />
-                    <span className="truncate">{isSyncing ? 'Taranıyor' : 'Eksik Bul'}</span>
+                    <span className="truncate">{isSyncing ? 'Taranıyor' : 'Eksikleri Tamamla'}</span>
                   </button>
                   <button
                     onClick={() => { setMobileMenuOpen(false); setShowPick(true); }}
@@ -764,7 +764,7 @@ export default function MoviesPage() {
             className="mpx-btn mpx-btn-s mpx-btn-xs flex-1 sm:flex-none"
           >
             <RefreshCw size={15} className={`flex-shrink-0 ${isSyncing ? 'animate-spin' : ''}`} />
-            <span className="truncate">{isSyncing ? 'Taranıyor' : 'Eksik Bul'}</span>
+            <span className="truncate">{isSyncing ? 'Taranıyor' : 'Eksikleri Tamamla'}</span>
           </button>
           <button
             onClick={() => setShowPick(true)}
@@ -866,7 +866,7 @@ export default function MoviesPage() {
                     : watchedFilter === 'past'
                       ? 'Önceden'
                       : watchedFilter === 'graveyard'
-                        ? 'Mezarlık'
+                        ? 'Yarım Bıraktıklarım'
                         : 'Durum'}
                 </span>
               </button>
@@ -899,9 +899,9 @@ export default function MoviesPage() {
                       setStatusMenuOpen(false);
                     }}
                     className={`mpx-btn mpx-btn-s mpx-btn-xs w-full justify-start ${watchedFilter === 'graveyard' ? 'on' : ''}`}
-                    title="Yarım bırakılan filmler (Sinematik Otopsi)"
+                    title="Yarım bırakılan filmler (Yarım Bırakma)"
                   >
-                    🪦 Mezarlık ({totalAbandoned})
+                    🪦 Yarım Bıraktıklarım ({totalAbandoned})
                   </button>
                 </div>
               )}
@@ -1064,7 +1064,7 @@ export default function MoviesPage() {
               )}
               <History size={16} className="text-violet-400 flex-shrink-0" />
               <span className="font-bold text-xs sm:text-sm text-ink-100 truncate">
-                Eskiden İzlenenler
+                Önceden İzlenenler
               </span>
               <span className="mpx-idx flex-shrink-0" style={{ background: 'linear-gradient(135deg,#a78bfa,#6d28d9)' }}>
                 {pastCollectionUnratedMovies.length}
@@ -1256,9 +1256,9 @@ export default function MoviesPage() {
                             type="button"
                             onClick={() => requestMoveEntireCollectionToPast(coll.id, coll.name, false)}
                             className="mpx-btn mpx-btn-s mpx-btn-xs text-violet-300"
-                            title="Bu koleksiyondaki izlenmemiş filmleri kendi koleksiyonundan silmeden Eskiden İzlenenler sırasına ekle"
+                            title="Bu koleksiyondaki izlenmemiş filmleri kendi koleksiyonundan silmeden Önceden İzlenenler sırasına ekle"
                           >
-                            <History size={12} /> <span className="hidden md:inline">Eskiden İzlenenlere Aktar</span>
+                            <History size={12} /> <span className="hidden md:inline">Önceden İzlenenlere Aktar</span>
                           </button>
                         )}
                         <button
@@ -1330,10 +1330,10 @@ export default function MoviesPage() {
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <h2 className="mpx-sec-title">
             {watchedFilter === 'graveyard'
-              ? '🪦 Mezarlık'
+              ? '🪦 Yarım Bıraktıklarım'
               : watchedFilter === 'past'
               ? 'Daha Önce İzlenen Filmler'
-              : 'Bağımsız Filmler'}
+              : 'Koleksiyonsuz Filmler'}
           </h2>
           {watchedFilter === 'unwatched' && sortedBottomMovies.length > 0 && (
             <button
@@ -1341,7 +1341,7 @@ export default function MoviesPage() {
               onClick={() => openBulkCollectionModal(PAST_QUEUE_MODAL_ID)}
               className="mpx-btn mpx-btn-s mpx-btn-xs text-violet-300"
             >
-              <CheckSquare size={12} /> <span>Toplu Seç & Eskiden İzlenenlere Ekle</span>
+              <CheckSquare size={12} /> <span>Toplu Seç & Önceden İzlenenlere Ekle</span>
             </button>
           )}
         </div>
@@ -1350,7 +1350,7 @@ export default function MoviesPage() {
             <Projector size={40} className="opacity-40" />
             <p className="text-sm">
               {watchedFilter === 'graveyard'
-                ? 'Mezarlıkta yarım bırakılan film yok.'
+                ? 'Yarım Bıraktıklarımta yarım bırakılan film yok.'
                 : watchedFilter === 'past'
                 ? 'Daha önce izlenen bağımsız film yok.'
                 : watchedFilter === 'watched'
@@ -1495,7 +1495,7 @@ export default function MoviesPage() {
       {addMoviesToCollectionId && (() => {
         const isTargetPast = addMoviesToCollectionId === PAST_QUEUE_MODAL_ID;
         const targetColName = isTargetPast
-          ? 'Eskiden İzlenenler'
+          ? 'Önceden İzlenenler'
           : libCollections.find((c) => c.id === addMoviesToCollectionId)?.name || 'Koleksiyon';
         const allVisibleSelected =
           modalSelectableMovies.length > 0 &&
@@ -1521,7 +1521,7 @@ export default function MoviesPage() {
                     </h3>
                     <p className="text-[11px] text-ink-400 mt-0.5">
                       {isTargetPast
-                        ? 'Seçtiğin filmler kendi koleksiyonlarından silinmeden Eskiden İzlenenler sırasına eklenir'
+                        ? 'Seçtiğin filmler kendi koleksiyonlarından silinmeden Önceden İzlenenler sırasına eklenir'
                         : 'Üstten koleksiyon veya alttan istediğin filmleri topluca seç'}
                     </p>
                   </div>
@@ -1680,7 +1680,7 @@ export default function MoviesPage() {
                   <div className="min-w-0 pr-2">
                     <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-tight text-white flex items-center gap-2">
                       <ArrowRightLeft size={16} className="text-amber-400 flex-shrink-0" />
-                      <span className="truncate">Eskiden İzlenenler'den Toplu Taşı / Çıkar</span>
+                      <span className="truncate">Önceden İzlenenler'den Toplu Taşı / Çıkar</span>
                     </h3>
                     <p className="text-[11px] text-ink-400 mt-0.5">
                       Seçtiğin filmleri sıradan çıkarabilir veya başka bir koleksiyona aktarabilirsin
@@ -1904,7 +1904,7 @@ export default function MoviesPage() {
       {confirmMoveColTarget && (
         <ConfirmDialog
           title="Koleksiyondan Toplu Aktarım"
-          message={`"${confirmMoveColTarget.name}" koleksiyonundaki ${confirmMoveColTarget.count} adet izlenmemiş film (kendi koleksiyonundan silinmeden) "Eskiden İzlenenler" sırasına eklenecek. Onaylıyor musun?`}
+          message={`"${confirmMoveColTarget.name}" koleksiyonundaki ${confirmMoveColTarget.count} adet izlenmemiş film (kendi koleksiyonundan silinmeden) "Önceden İzlenenler" sırasına eklenecek. Onaylıyor musun?`}
           onConfirm={executeConfirmedCollectionMove}
           onCancel={() => setConfirmMoveColTarget(null)}
         />
@@ -1933,7 +1933,7 @@ export default function MoviesPage() {
       {reviveTarget && (
         <ConfirmDialog
           title="Operasyonu Geri Al"
-          message={`"${reviveTarget.title}" için otopsi kaydı silinecek; izleme durumuna dokunulmaz. Devam edilsin mi?`}
+          message={`"${reviveTarget.title}" için yarım bırakma kaydı silinecek; izleme durumuna dokunulmaz. Devam edilsin mi?`}
           confirmLabel="Evet, Geri Al"
           cancelLabel="Vazgeç"
           onConfirm={() => { reviveMedia('movie', reviveTarget.id); setReviveTarget(null); }}
@@ -2085,12 +2085,12 @@ function MovieRow({
             )}
             {!movie.watched && movie.inPastQueue && (
               <span className="mpx-tag is-past">
-                <History size={9} /> Eskiden Sırada
+                <History size={9} /> Önceden Sırada
               </span>
             )}
             {movie.abandoned && (
-              <span className="mpx-tag is-dnf" title="Sinematik Otopsi: yarım bırakıldı">
-                🪦 Otopsi
+              <span className="mpx-tag is-dnf" title="Yarım Bırakma: yarım bırakıldı">
+                🪦 Yarım Bırakma
               </span>
             )}
             {collectionName && (
@@ -2321,7 +2321,7 @@ function MovieRow({
           {movie.abandoned ? (
             <button
               onClick={() => onRevive(movie)}
-              title="Operasyonu Geri Al — otopsi kaydı silinir, izleme durumuna dokunulmaz"
+              title="Operasyonu Geri Al — yarım bırakma kaydı silinir, izleme durumuna dokunulmaz"
               className="mpx-btn mpx-btn-s mpx-btn-xs w-full md:w-auto"
             >
               <RotateCcw size={11} /> Operasyonu Geri Al
@@ -2395,7 +2395,7 @@ function MovieRow({
           {!movie.abandoned && !movie.watched && (
             <button
               onClick={() => onAbandon(movie)}
-              title="Yarım Bırak (Sinematik Otopsi)"
+              title="Yarım Bırak (Yarım Bırakma)"
               className="mpx-btn mpx-btn-s mpx-btn-xs text-red-400/90 hover:text-red-300"
             >
               <Skull size={11} /> Yarım Bırak

@@ -292,11 +292,10 @@ export default function HistoryPage() {
               <Clock size={20} className="text-white" />
             </div>
             <div>
-              <div className={`${monoLabel} text-[color:var(--red-hi,var(--color-1))] mb-0.5`}>Kayıt Defteri</div>
-              <h1 className="text-2xl sm:text-3xl font-black text-ink-100 uppercase tracking-tight leading-none">
-                Sinema Günlüğü & Geçmiş
+              <h1 className="text-2xl sm:text-3xl font-black text-ink-100 tracking-tight leading-none">
+                Geçmiş
               </h1>
-              <p className="hidden sm:block text-[11px] font-medium text-ink-400 mt-1">
+              <p className="text-[11px] font-medium text-ink-400 mt-1">
                 İzlediğin tüm yapımların kronolojik zaman tüneli ve inceleme arşivin
               </p>
             </div>
@@ -619,7 +618,7 @@ export default function HistoryPage() {
               : undefined;
             const posterUrl = isMovie ? movieData?.posterUrl : seriesData?.posterUrl;
             const epsCount = !isMovie && seriesId ? (seriesGroups.get(seriesId) || []).length : 0;
-            // Sinematik Otopsi: item.abandoned yoksa itemId/seriesId lookup ile türetilir.
+            // Yarım Bırakma: item.abandoned yoksa itemId/seriesId lookup ile türetilir.
             const isDnf = Boolean(item.abandoned ?? (isMovie ? movieData?.abandoned : seriesData?.abandoned));
             const prevWatch = isMovie ? resolvePreviousWatch(item, history, movieData, archivedStats) : null;
 
@@ -778,7 +777,7 @@ export default function HistoryPage() {
                   } else {
                     const sid = seriesId!;
                     const seriesData = series.find((s) => s.id === sid);
-                    // Sinematik Otopsi: item.abandoned yoksa seriesId lookup ile türetilir.
+                    // Yarım Bırakma: item.abandoned yoksa seriesId lookup ile türetilir.
                     const isDnf = Boolean(item.abandoned ?? seriesData?.abandoned);
                     const eps = (seriesGroups.get(sid) || []).sort((a, b) => {
                       if (sortMode === 'oldest')
@@ -1204,7 +1203,7 @@ function SortChip({
 function DnfBadge() {
   return (
     <span
-      title="Sinematik Otopsi: yarım bırakıldı"
+      title="Yarım Bırakma: yarım bırakıldı"
       className={`${monoLabel} inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[color:var(--blob-1,var(--color-1))] text-[color:var(--red-hi,var(--color-1))] border border-[color:var(--red, var(--color-1, #e8384f))]/40 opacity-90`}
     >
       <Skull size={10} className="flex-shrink-0" />
@@ -1299,7 +1298,7 @@ function MovieHistoryCard({
   const isSeries = Boolean(seriesData) || item.kind === 'series' || item.type === 'series';
   const posterUrl = movieData?.posterUrl || seriesData?.posterUrl;
   const isPast = Boolean(item.isPastWatch || item.rewatchedFromPast || movieData?.isPastWatch || seriesData?.isPastWatch);
-  // Sinematik Otopsi: item.abandoned yoksa itemId → film lookup ile türetilir.
+  // Yarım Bırakma: item.abandoned yoksa itemId → film lookup ile türetilir.
   const isDnf = Boolean(item.abandoned ?? movieData?.abandoned ?? seriesData?.abandoned);
   const duelRating = !isSeries && movieData?.calibratedScore != null
     ? roundHalfRating(movieData.calibratedScore)

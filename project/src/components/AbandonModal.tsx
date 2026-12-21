@@ -136,7 +136,7 @@ export default function AbandonModal({
               style={{ color: RED }}
               className="inline-flex items-center gap-1.5 text-[9px] sm:text-[10px] font-black uppercase tracking-widest mb-1"
             >
-              <Stethoscope size={12} /> Sinematik Otopsi (DNF)
+              <Stethoscope size={12} /> Yarım Bırakma (DNF)
             </div>
             <h2
               style={{ color: TEXT }}
@@ -285,7 +285,7 @@ export default function AbandonModal({
               style={{ color: TEXT }}
               className="text-[11px] sm:text-xs font-black uppercase tracking-wider flex items-center gap-1.5"
             >
-              <FileText size={13} style={{ color: RED }} /> Otopsi Notu
+              <FileText size={13} style={{ color: RED }} /> Yarım Bırakma Notu
             </label>
             <textarea
               id="abandon-note"

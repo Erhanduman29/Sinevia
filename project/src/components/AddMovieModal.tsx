@@ -307,7 +307,7 @@ export default function AddMovieModal({ onClose }: Props) {
                 }`}
               >
                 <History size={18} className={assignToPastCollection ? 'text-violet-300' : ''} />
-                <span className="text-sm font-medium">Eskiden İzlenenler Koleksiyonuna Ekle</span>
+                <span className="text-sm font-medium">Önceden İzlenenler Koleksiyonuna Ekle</span>
                 {assignToPastCollection && <Check size={15} className="text-violet-300" />}
               </button>
 

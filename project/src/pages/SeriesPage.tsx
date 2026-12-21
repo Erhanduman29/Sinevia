@@ -508,7 +508,7 @@ const SERIES_PREMIUM_CSS = `
   box-shadow: 0 0 14px -6px rgba(78, 203, 142, .7);
 }
 
-/* Önceden izlenip puanlanan dizi — "Bitenler"de yeni bitenlerden ayrılır. */
+/* Önceden izlenip puanlanan dizi — "Tamamlananlar"de yeni bitenlerden ayrılır. */
 .svp-past-tag {
   display: inline-flex; align-items: center; gap: .25rem;
   font-family: var(--svp-mono);
@@ -553,7 +553,7 @@ const SERIES_PREMIUM_CSS = `
   border-color: rgba(248, 113, 113, .45);
   box-shadow: 0 8px 20px -10px rgba(248, 113, 113, .6);
 }
-/* Sinematik Otopsi (DNF) aksiyonları — tema kırmızı zinciri, sabit renk yok */
+/* Yarım Bırakma (DNF) aksiyonları — tema kırmızı zinciri, sabit renk yok */
 .svp-act-dnf:hover,
 .svp-act-revive:hover {
   color: var(--red, var(--color-1, #e8384f));
@@ -1191,7 +1191,7 @@ export default function SeriesPage() {
                     className="svp-btn-s w-full justify-start px-3 py-2 text-xs"
                   >
                     <RefreshCw size={15} className={`flex-shrink-0 ${isSyncing ? 'animate-spin' : ''}`} />
-                    <span className="truncate min-w-0">{isSyncing ? 'Taranıyor...' : 'Eksikleri Bul'}</span>
+                    <span className="truncate min-w-0">{isSyncing ? 'Taranıyor...' : 'Eksikleri Tamamla'}</span>
                   </button>
                   <button
                     onClick={() => { setShowPick(true); setMobileMenuOpen(false); }}
@@ -1224,7 +1224,7 @@ export default function SeriesPage() {
             className="svp-btn-s flex-1 sm:flex-none min-w-0 px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-8 sm:min-h-0 rounded-xl sm:rounded-[13px] text-xs sm:text-[13px]"
           >
             <RefreshCw size={15} className={`flex-shrink-0 ${isSyncing ? 'animate-spin' : ''}`} />
-            <span className="truncate min-w-0">{isSyncing ? 'Taranıyor...' : 'Eksikleri Bul'}</span>
+            <span className="truncate min-w-0">{isSyncing ? 'Taranıyor...' : 'Eksikleri Tamamla'}</span>
           </button>
 
           <button
@@ -1276,7 +1276,7 @@ export default function SeriesPage() {
                   title="Diğer durumlar"
                 >
                   <MoreHorizontal size={13} />
-                  {graveyardView ? 'Mezarlık' : watchedFilter === true ? 'Bitenler' : 'Durum'}
+                  {graveyardView ? 'Yarım Bıraktıklarım' : watchedFilter === true ? 'Tamamlananlar' : 'Durum'}
                 </button>
                 {statusMenuOpen && (
                   <div className="absolute right-0 top-full z-40 mt-2 flex w-44 flex-col gap-1 rounded-2xl border border-white/10 bg-ink-950/95 p-1.5 shadow-2xl backdrop-blur-md">
@@ -1285,15 +1285,15 @@ export default function SeriesPage() {
                       onClick={() => { setGraveyardView(false); setWatchedFilter(true); setStatusMenuOpen(false); }}
                       className="svp-btn-s w-full justify-start px-3 py-2 text-xs"
                     >
-                      Bitenler <span className="svp-tab-n">({totalCompleted})</span>
+                      Tamamlananlar <span className="svp-tab-n">({totalCompleted})</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => { setGraveyardView(true); setStatusMenuOpen(false); }}
                       className="svp-btn-s w-full justify-start px-3 py-2 text-xs"
-                      title="Yarım bırakılan diziler (Sinematik Otopsi)"
+                      title="Yarım bırakılan diziler (Yarım Bırakma)"
                     >
-                      🪦 Mezarlık <span className="svp-tab-n">({totalAbandoned})</span>
+                      🪦 Yarım Bıraktıklarım <span className="svp-tab-n">({totalAbandoned})</span>
                     </button>
                   </div>
                 )}
@@ -1446,7 +1446,7 @@ export default function SeriesPage() {
       ) : sortedSeries.length === 0 ? (
         <div className="svp-empty text-center py-8 px-4 sm:py-12 sm:px-6">
           <Tv size={40} className="mx-auto mb-3 opacity-40" />
-          <p className="svp-mono">{graveyardView ? 'Mezarlıkta yarım bırakılan dizi yok.' : watchedFilter === true ? 'Tamamen bitirdiğin bir dizi yok.' : watchedFilter === false ? 'Bölümleri kalan (izlenecek) dizi yok.' : 'Aramaya uygun dizi bulunamadı.'}</p>
+          <p className="svp-mono">{graveyardView ? 'Yarım Bıraktıklarımta yarım bırakılan dizi yok.' : watchedFilter === true ? 'Tamamen bitirdiğin bir dizi yok.' : watchedFilter === false ? 'Bölümleri kalan (izlenecek) dizi yok.' : 'Aramaya uygun dizi bulunamadı.'}</p>
         </div>
       ) : (
         <>
@@ -1580,8 +1580,8 @@ export default function SeriesPage() {
                           </span>
                         )}
                         {s.abandoned && (
-                          <span className="svp-dnf-tag shrink-0" title="Sinematik Otopsi: yarım bırakıldı">
-                            🪦 Otopsi
+                          <span className="svp-dnf-tag shrink-0" title="Yarım Bırakma: yarım bırakıldı">
+                            🪦 Yarım Bırakma
                           </span>
                         )}
                         {s.pastCompleted && (
@@ -1823,7 +1823,7 @@ export default function SeriesPage() {
                           e.stopPropagation();
                           reviveMedia('series', s.id);
                         }}
-                        title="Operasyonu Geri Al — otopsi kaydı silinir, bölümlere dokunulmaz"
+                        title="Operasyonu Geri Al — yarım bırakma kaydı silinir, bölümlere dokunulmaz"
                         className="svp-act svp-act-revive p-1 min-h-6 min-w-6 sm:p-2 sm:min-h-0 sm:min-w-0"
                       >
                         <RotateCcw size={14} />
@@ -1838,7 +1838,7 @@ export default function SeriesPage() {
                             episode: nextEp?.episode ?? 1,
                           });
                         }}
-                        title="Yarım Bırak (Sinematik Otopsi)"
+                        title="Yarım Bırak (Yarım Bırakma)"
                         className="svp-act svp-act-dnf p-1 min-h-6 min-w-6 sm:p-2 sm:min-h-0 sm:min-w-0"
                       >
                         <Skull size={14} />

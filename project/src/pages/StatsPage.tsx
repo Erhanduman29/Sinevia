@@ -1135,7 +1135,7 @@ export default function StatsPage() {
             <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl ${RED_TILE}`}>
               <BarChart3 size={20} className="text-white" />
             </div>
-            <span>İstatistik Stüdyosu</span>
+            <span>İstatistik</span>
           </h1>
 
           <div data-tutorial="stats-header" className="flex items-center gap-2 flex-wrap">
@@ -1589,7 +1589,7 @@ export default function StatsPage() {
             <p className="text-xs text-ink-400 mt-0.5 mb-3.5">İzlediğin yapımların ülke sinemalarına göre dağılımı</p>
             {stats.topLanguages.length === 0 ? (
               <div className="text-center py-8 bg-ink-950/40 rounded-xl border border-ink-800/60">
-                <p className="text-xs text-ink-400 px-4">Dil/Ülke verisi bulunamadı. <strong>"Eksik Bul"</strong> butonuna tıklayarak TMDB verilerini senkronize edebilirsin.</p>
+                <p className="text-xs text-ink-400 px-4">Dil/Ülke verisi bulunamadı. <strong>"Eksikleri Tamamla"</strong> butonuna tıklayarak TMDB verilerini senkronize edebilirsin.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1942,7 +1942,7 @@ export default function StatsPage() {
       <div className={PREMIUM_PANEL}>
         <div className="mb-3.5">
           <h2 className="text-base sm:text-lg font-extrabold uppercase tracking-tight text-ink-100 flex items-center gap-2">
-            <Skull size={18} className="text-red-400" /> Sinematik Otopsi &amp; Tahammül Analizi
+            <Skull size={18} className="text-red-400" /> Yarım Bırakma &amp; Tahammül Analizi
           </h2>
           <p className="text-xs text-ink-400 mt-0.5">
             Yarım bırakılan yapımlar, kurtarılan zaman ve ölüm nedenleri
@@ -1952,9 +1952,9 @@ export default function StatsPage() {
         {autopsy === null ? (
           <div className="text-center py-10 px-4">
             <Skull size={36} className="mx-auto text-ink-700 mb-3" />
-            <p className="text-sm font-black uppercase tracking-widest text-ink-400">Henüz otopsi yok</p>
+            <p className="text-sm font-black uppercase tracking-widest text-ink-400">Henüz yarım bırakma yok</p>
             <p className="text-xs text-ink-500 mt-1.5">
-              Bir filmi ya da diziyi yarım bıraktığında burada otopsi raporu oluşur.
+              Bir filmi ya da diziyi yarım bıraktığında burada yarım bırakma raporu oluşur.
             </p>
           </div>
         ) : (
@@ -2072,7 +2072,7 @@ export default function StatsPage() {
         <div className="flex items-start justify-between flex-wrap gap-3 mb-4">
           <div className="min-w-0">
             <h2 className="text-base sm:text-lg font-extrabold uppercase tracking-tight text-ink-100 flex items-center gap-2">
-              <Scale size={18} className="text-gold-400" /> Kalibrasyon &amp; Elo
+              <Scale size={18} className="text-gold-400" /> Puan D?ellosu &amp; Elo
             </h2>
             <p className="text-xs text-ink-400 mt-0.5 leading-relaxed">
               Puan ile düello tabanlı kalibre puan arasındaki fark — dürüst sıralama ve enflasyon analizi
@@ -2232,7 +2232,7 @@ export default function StatsPage() {
                       {inflation.pendingCount} filmde düello kaynaklı puan farkı 0.5 veya daha fazla.
                       Puanı kalibre değere çekmek için <span className="font-black">Puanı Değiştir</span> düğmesine dokun.
                       Bu değişiklikler puan başarımlarını, görevleri ve pazar görevlerini tetiklemez;
-                      yalnızca <span className="font-black">Kalibrasyon Ustası</span> başarımını besler.
+                      yalnızca <span className="font-black">Puan D?ellosu Ustası</span> başarımını besler.
                     </span>
                   </div>
                 )}

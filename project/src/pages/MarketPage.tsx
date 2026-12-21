@@ -75,10 +75,10 @@ interface PurchaseTarget {
 
 const TABS: { id: Tab; label: string; icon: typeof ShoppingBag }[] = [
   { id: 'pazar', label: 'Pazar', icon: Store },
-  { id: 'gorevler', label: 'Görev', icon: ScrollText },
-  { id: 'item', label: 'İtem', icon: Wand2 },
-  { id: 'kozmetik', label: 'Kozmetik', icon: Crown },
-  { id: 'koleksiyon', label: 'Koleksiyon', icon: Trophy },
+  { id: 'gorevler', label: 'Görevler', icon: ScrollText },
+  { id: 'item', label: 'İşlevsel', icon: Wand2 },
+  { id: 'kozmetik', label: 'Görünüm', icon: Crown },
+  { id: 'koleksiyon', label: 'Koleksiyon Kartları', icon: Trophy },
   { id: 'envanter', label: 'Envanter', icon: Package },
   { id: 'cuzdan', label: 'Cüzdan', icon: History },
 ];
@@ -728,7 +728,7 @@ export default function MarketPage() {
             <Store size={20} strokeWidth={2.4} />
           </span>
           <span>
-            Pazar <span className="text-[#FCD34D]">&amp;</span> Envanter
+            Pazar
           </span>
         </h1>
 
@@ -1224,7 +1224,7 @@ export default function MarketPage() {
         </section>
       )}
 
-      {/* Tamamlanan Pazar Görevleri Özeti */}
+      {/* Tamamlanan Görev Teklifleri Özeti */}
       {tab === 'gorevler' && contractHistory.length > 0 && (
         <section className="mt-6 rounded-3xl border border-emerald-500/25 bg-emerald-500/5 p-5">
           <h3 className="flex items-center gap-2 text-sm font-black text-white">
@@ -1504,7 +1504,7 @@ export default function MarketPage() {
           <div className="mb-4 flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[10px] font-black uppercase tracking-widest text-ink-500">
-                {detailEntry.kind === 'contract' ? 'Pazar Görevi' : 'Envanter Eşyası'}
+                {detailEntry.kind === 'contract' ? 'Görev Teklifi' : 'Envanter Eşyası'}
               </p>
               <h3 className="mt-1 text-lg font-black text-white">
                 {detailEntry.kind === 'contract' ? detailEntry.contract.title : detailEntry.item.name}

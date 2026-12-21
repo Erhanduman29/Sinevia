@@ -758,7 +758,7 @@ export default function BulkAddModal({
             <div className="max-w-3xl mx-auto w-full space-y-6 md:space-y-8">
               <div className="text-center space-y-2">
                 <h3 className="text-2xl md:text-3xl font-black text-white">Toplu Atama</h3>
-                <p className="text-xs md:text-sm text-ink-400">Seçtiğin {cart.length} yapımı istersen bir koleksiyona veya Eskiden İzlenenler sırasına atayabilirsin.</p>
+                <p className="text-xs md:text-sm text-ink-400">Seçtiğin {cart.length} yapımı istersen bir koleksiyona veya Önceden İzlenenler sırasına atayabilirsin.</p>
               </div>
 
               <div className="flex flex-wrap justify-center gap-2 md:gap-3 p-3 md:p-4 bg-ink-900/50 rounded-2xl border border-ink-800/50">
@@ -793,7 +793,7 @@ export default function BulkAddModal({
                       }`}
                     >
                       <History size={15} className={assignToPastCollection ? 'text-violet-300' : 'text-ink-400'} />
-                      <span>Eskiden İzlenenler Koleksiyonuna Ekle</span>
+                      <span>Önceden İzlenenler Koleksiyonuna Ekle</span>
                       {assignToPastCollection && <Check size={14} className="text-violet-300" />}
                     </button>
                   )}

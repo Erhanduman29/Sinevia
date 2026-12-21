@@ -1247,7 +1247,7 @@ export default function AgentProfileModal({
                         )}
                         {myMovie && !myMovie.watched && myMovie.inPastQueue && (
                           <span className="inline-flex items-center gap-1 text-[9px] font-bold bg-violet-500/15 text-violet-300 border border-violet-500/30 px-1.5 py-0.5 rounded whitespace-nowrap">
-                            <History size={9} /> Eskiden Sırada
+                            <History size={9} /> Önceden Sırada
                           </span>
                         )}
                         {collectionName && (
