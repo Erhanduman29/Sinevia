@@ -1037,10 +1037,10 @@ export default function AchievementsPage() {
         active={activeTab}
         onChange={(id) => setActiveTab(id as ViewTab)}
         items={[
-          { id: 'trophies', label: 'Kupalar', icon: <Icons.Medal size={15} /> },
-          { id: 'quests', label: 'Görev Panosu', icon: <Icons.Target size={15} /> },
-          { id: 'titles', label: 'Unvanlar', icon: <Icons.Crown size={15} /> },
-          { id: 'xp', label: 'XP Geçmişi', icon: <Icons.ScrollText size={15} /> },
+          { id: 'trophies', label: 'Kupalar', icon: <Icons.Medal size={15} />, tone: 'gold' },
+          { id: 'quests', label: 'Görev Panosu', icon: <Icons.Target size={15} />, tone: 'violet' },
+          { id: 'titles', label: 'Unvanlar', icon: <Icons.Crown size={15} />, tone: 'emerald' },
+          { id: 'xp', label: 'XP Geçmişi', icon: <Icons.ScrollText size={15} />, tone: 'emerald' },
         ]}
       />
 

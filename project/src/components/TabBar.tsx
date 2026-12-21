@@ -8,6 +8,8 @@ export interface TabBarItem {
   icon?: React.ReactNode;
   badge?: React.ReactNode;
   tutorial?: string;
+  /** Sekmeye özel aktif rengi (örn. kupalar=gold, görev panosu=violet). */
+  tone?: TabBarAccent;
 }
 
 export interface TabBarProps {
@@ -19,7 +21,6 @@ export interface TabBarProps {
   className?: string;
   dataTutorial?: string;
 }
-
 /**
  * Tüm sayfalarda tek tip alt sekme çubuğu.
  * Kabuk, yükseklik, yazı ve boşluklar aynıdır; yalnızca aktif renk
@@ -44,6 +45,7 @@ export default function TabBar({
     >
       {items.map((item) => {
         const selected = active === item.id;
+        const itemTone = item.tone ?? accent;
         return (
           <button
             key={item.id}
@@ -51,6 +53,7 @@ export default function TabBar({
             role="tab"
             aria-selected={selected}
             data-tutorial={item.tutorial}
+            data-tone={itemTone}
             onClick={() => onChange(item.id)}
             className="sv-tab"
           >
