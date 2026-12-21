@@ -836,7 +836,7 @@ function AddPlanModal({ presetDate, onClose }: { presetDate?: string; onClose: (
               </div>
 
               <div className="bg-ink-950/60 border border-ink-800 rounded-xl p-2.5 sm:p-3 shadow-inner">
-                <div className="wp-mono text-[8px] sm:text-[9px] font-black uppercase tracking-[0.18em] text-ink-400 mb-2 flex items-center gap-1.5">
+                <div className="wp-mono text-[9px] sm:text-[9px] font-black uppercase tracking-[0.18em] text-ink-400 mb-2 flex items-center gap-1.5">
                   <CalendarDays size={10} sm-size={12} className="text-gold-400" /> 
                   {date === toDateStr(startOfToday()) ? 'Bugünün Dolu Saatleri' : 'Seçili Günün Dolu Saatleri'}
                 </div>
@@ -859,7 +859,7 @@ function AddPlanModal({ presetDate, onClose }: { presetDate?: string; onClose: (
                              {isOverlapping ? <AlertCircle size={10} sm-size={12} className="text-red-400 flex-shrink-0 animate-pulse"/> : <Film size={10} sm-size={12} className="text-ink-500 flex-shrink-0"/>}
                              <span className={`text-[10px] sm:text-[11px] font-bold truncate ${isOverlapping ? 'text-red-300' : 'text-ink-200'}`}>{p.title}</span>
                            </div>
-                           <span className={`text-[8px] sm:text-[9px] font-black flex-shrink-0 px-1.5 py-0.5 rounded border ${isOverlapping ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-gold-500/10 text-gold-400 border-gold-500/30'}`}>
+                           <span className={`text-[9px] sm:text-[9px] font-black flex-shrink-0 px-1.5 py-0.5 rounded border ${isOverlapping ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-gold-500/10 text-gold-400 border-gold-500/30'}`}>
                              {p.time} - {pEnd}
                            </span>
                         </div>
@@ -982,7 +982,7 @@ function EditPlanModal({ item, presetDate, onClose }: { item: WeeklyPlanItem; pr
           </div>
 
           <div className="bg-ink-950/60 border border-ink-800 rounded-xl p-2.5 sm:p-3 shadow-inner">
-            <div className="wp-mono text-[8px] sm:text-[9px] font-black uppercase tracking-[0.18em] text-ink-400 mb-2 flex items-center gap-1.5">
+            <div className="wp-mono text-[9px] sm:text-[9px] font-black uppercase tracking-[0.18em] text-ink-400 mb-2 flex items-center gap-1.5">
               <CalendarDays size={10} className="text-gold-400" /> 
               Seçili Günün Dolu Saatleri
             </div>
@@ -1005,7 +1005,7 @@ function EditPlanModal({ item, presetDate, onClose }: { item: WeeklyPlanItem; pr
                          {isOverlapping ? <AlertCircle size={10} className="text-red-400 flex-shrink-0 animate-pulse"/> : <Film size={10} className="text-ink-500 flex-shrink-0"/>}
                          <span className={`text-[10px] sm:text-[11px] font-bold truncate ${isOverlapping ? 'text-red-300' : 'text-ink-200'}`}>{p.title}</span>
                        </div>
-                       <span className={`text-[8px] sm:text-[9px] font-black flex-shrink-0 px-1.5 py-0.5 rounded border ${isOverlapping ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-gold-500/10 text-gold-400 border-gold-500/30'}`}>
+                       <span className={`text-[9px] sm:text-[9px] font-black flex-shrink-0 px-1.5 py-0.5 rounded border ${isOverlapping ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-gold-500/10 text-gold-400 border-gold-500/30'}`}>
                          {p.time} - {pEnd}
                        </span>
                     </div>

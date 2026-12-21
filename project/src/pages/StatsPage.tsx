@@ -273,7 +273,7 @@ function WatchBars({
                 </span>
                 {it.sub && (
                   <span
-                    className={`text-[8px] font-bold mt-0.5 w-full text-center truncate ${
+                    className={`text-[9px] font-bold mt-0.5 w-full text-center truncate ${
                       it.isCurrent ? 'text-gold-400/80' : 'text-ink-600'
                     }`}
                   >
@@ -1811,7 +1811,7 @@ export default function StatsPage() {
                         {r.ratings.map((rating, idx) => (
                           <div
                             key={idx}
-                            className={`w-4 h-4 rounded-sm flex items-center justify-center text-[8px] font-black shadow-sm transition-all ${ratingBgClass(rating)}`}
+                            className={`w-4 h-4 rounded-sm flex items-center justify-center text-[9px] font-black shadow-sm transition-all ${ratingBgClass(rating)}`}
                             title={`${idx + 1}. izleme: ${rating.toFixed(1)}`}
                           >
                             {rating.toFixed(1)}

@@ -223,7 +223,7 @@ function CollectionPosterStrip({
               <div className="absolute inset-0 bg-black/65 flex items-center justify-center backdrop-blur-[1px]">
                 <div className="flex flex-col items-center gap-0.5">
                   <Skull size={13} strokeWidth={2.5} className="text-amber-400 drop-shadow-lg" />
-                  <span className="text-[6.5px] font-black uppercase tracking-wider text-amber-300">Yarım Bıraktıklarım</span>
+                  <span className="text-[9px] font-black uppercase tracking-wider text-amber-300">Yarım Bıraktıklarım</span>
                 </div>
               </div>
             )}
@@ -1097,7 +1097,7 @@ export default function MoviesPage() {
                             <i className="mpx-corner" />
                             <div className="absolute inset-x-0 bottom-0 z-[1] bg-gradient-to-t from-ink-950 via-ink-950/80 to-transparent p-2 pt-6">
                               <h3 className="text-[9px] font-bold text-white line-clamp-2 leading-tight">{m.title}</h3>
-                              <div className="text-[8px] text-ink-400 mt-0.5 truncate">{m.year || 'Yıl yok'} {origColName ? `· ${origColName}` : ''}</div>
+                              <div className="text-[9px] text-ink-400 mt-0.5 truncate">{m.year || 'Yıl yok'} {origColName ? `· ${origColName}` : ''}</div>
                             </div>
                             {/* Masaüstünde hover ile tek aksiyon: Puanla */}
                             <div className="hidden sm:flex absolute inset-0 z-[2] bg-ink-950/80 flex-col justify-center items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity p-2">
@@ -1575,7 +1575,7 @@ export default function MoviesPage() {
 
                           <div className="absolute inset-x-0 bottom-0 z-[1] bg-gradient-to-t from-ink-950 via-ink-950/80 to-transparent p-2 pt-6">
                             <h3 className="text-[9px] font-bold text-white line-clamp-2 leading-tight">{m.title}</h3>
-                            <div className="text-[8px] text-ink-400 mt-0.5 truncate">
+                            <div className="text-[9px] text-ink-400 mt-0.5 truncate">
                               {m.year || 'Yıl yok'} {otherColName ? `· ${otherColName}` : ''}
                             </div>
                           </div>
@@ -1707,7 +1707,7 @@ export default function MoviesPage() {
 
                           <div className="absolute inset-x-0 bottom-0 z-[1] bg-gradient-to-t from-ink-950 via-ink-950/80 to-transparent p-2 pt-6">
                             <h3 className="text-[9px] font-bold text-white line-clamp-2 leading-tight">{m.title}</h3>
-                            <div className="text-[8px] text-ink-400 mt-0.5 truncate">
+                            <div className="text-[9px] text-ink-400 mt-0.5 truncate">
                               {m.year || 'Yıl yok'} {origColName ? `· ${origColName}` : '· Bağımsız'}
                             </div>
                           </div>

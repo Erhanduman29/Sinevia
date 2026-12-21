@@ -676,7 +676,7 @@ function XpLedgerRowView({ event, group }: { event: XpEvent; group: XpSourceGrou
               {event.label || event.sourceId || 'Adsız kayıt'}
             </span>
             <span
-              className="hidden xs:inline-flex shrink-0 items-center px-1.5 py-0.5 rounded text-[8.5px] font-black uppercase tracking-wider border"
+              className="hidden xs:inline-flex shrink-0 items-center px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider border"
               style={{ background: `${group.accent}16`, borderColor: `${group.accent}45`, color: group.accent }}
               title={`Kaynak: ${sourceLabel}`}
             >

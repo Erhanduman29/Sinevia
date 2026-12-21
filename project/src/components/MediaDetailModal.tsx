@@ -301,7 +301,7 @@ export default function MediaDetailModal({ target, onClose, senderRating }: Medi
 
         <button
           onClick={onClose}
-          className="fixed top-3 right-3 sm:top-4 sm:right-4 z-40 w-10 h-10 rounded-full bg-ink-950/90 hover:bg-ink-800 text-ink-200 hover:text-white border border-ink-700/80 flex items-center justify-center transition-all hover:scale-110 shadow-lg"
+          className="sv-tap fixed top-3 right-3 sm:top-4 sm:right-4 z-40 w-10 h-10 rounded-full bg-ink-950/90 hover:bg-ink-800 text-ink-200 hover:text-white border border-ink-700/80 flex items-center justify-center transition-all hover:scale-110 shadow-lg"
           title="Kapat"
         >
           <X size={18} />

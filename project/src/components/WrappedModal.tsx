@@ -822,7 +822,7 @@ export default function WrappedModal({ onClose }: WrappedModalProps) {
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="text-[8px] font-bold uppercase tracking-wider text-gold-400/80">#{idx + 1} En Yüksek Puanlı {item.kind}</div>
+                        <div className="text-[9px] font-bold uppercase tracking-wider text-gold-400/80">#{idx + 1} En Yüksek Puanlı {item.kind}</div>
                         <div className="text-sm font-black text-white truncate">{item.title}</div>
                       </div>
                       <div className={`px-2.5 py-1 rounded-lg font-black text-xs flex items-center gap-1 flex-shrink-0 ${ratingBg(item.rating)}`}>
@@ -835,7 +835,7 @@ export default function WrappedModal({ onClose }: WrappedModalProps) {
               {worstPick && (
                 <div className="bg-red-950/20 border border-red-500/20 rounded-xl p-3 flex items-center justify-between">
                   <div className="min-w-0 pr-3">
-                    <div className="text-[8px] font-bold uppercase tracking-wider text-red-400/80">En Büyük Hayal Kırıklığın 💀</div>
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-red-400/80">En Büyük Hayal Kırıklığın 💀</div>
                     <div className="text-sm font-bold text-white/90 truncate">{worstPick.title}</div>
                   </div>
                   <span className={`px-2.5 py-1 rounded-lg font-black text-xs border border-red-500/20 flex-shrink-0 ${ratingColor(worstPick.rating)}`}>
@@ -1000,12 +1000,12 @@ export default function WrappedModal({ onClose }: WrappedModalProps) {
                   <div className="text-sm font-black text-white truncate mb-3">{mostShifted.title}</div>
                   <div className="flex items-center justify-between">
                     <div className="bg-white/5 rounded-lg px-3 py-2 text-center border border-white/5 w-[42%]">
-                      <div className="text-[8px] font-semibold text-ink-500 uppercase tracking-widest mb-0.5">Eski Puan</div>
+                      <div className="text-[9px] font-semibold text-ink-500 uppercase tracking-widest mb-0.5">Eski Puan</div>
                       <div className="text-base font-black text-ink-300">{mostShifted.original.toFixed(1)}</div>
                     </div>
                     <ChevronRight size={16} className="text-indigo-500/50" />
                     <div className="bg-indigo-500/10 rounded-lg px-3 py-2 text-center border border-indigo-500/20 w-[42%]">
-                      <div className="text-[8px] font-semibold text-indigo-300/80 uppercase tracking-widest mb-0.5">Düello Sonucu</div>
+                      <div className="text-[9px] font-semibold text-indigo-300/80 uppercase tracking-widest mb-0.5">Düello Sonucu</div>
                       <div className="text-base font-black text-indigo-400">{mostShifted.calibrated.toFixed(1)}</div>
                     </div>
                   </div>
@@ -1077,7 +1077,7 @@ export default function WrappedModal({ onClose }: WrappedModalProps) {
                         <AchievementIcon achievementId={b.achievementId} tier={b.tier} size={20} className="flex-shrink-0" />
                         <div className="min-w-0">
                           <div className="text-[10px] font-bold text-white/90 truncate">{b.name}</div>
-                          <div className={`text-[8px] font-black uppercase ${b.isHidden ? 'text-purple-400' : 'text-gold-400'}`}>
+                          <div className={`text-[9px] font-black uppercase ${b.isHidden ? 'text-purple-400' : 'text-gold-400'}`}>
                             {b.tier} {b.isHidden && '(Gizli)'}
                           </div>
                         </div>
@@ -1097,7 +1097,7 @@ export default function WrappedModal({ onClose }: WrappedModalProps) {
               <div className="w-full bg-black/40 border border-gold-500/30 rounded-2xl p-4 space-y-3 relative overflow-hidden">
                 <div className="flex items-center justify-between border-b border-white/10 pb-2">
                   <div className="flex flex-col">
-                    <span className="text-[8px] font-bold uppercase text-azure-400/80 tracking-widest flex items-center gap-1">
+                    <span className="text-[9px] font-bold uppercase text-azure-400/80 tracking-widest flex items-center gap-1">
                       <ShieldAlert size={9} /> Sinevia Ajanı
                     </span>
                     <span className="text-sm font-black text-white">{data.nickname}</span>
@@ -1108,39 +1108,39 @@ export default function WrappedModal({ onClose }: WrappedModalProps) {
                 </div>
                 <div className="flex items-center justify-between border-b border-white/10 pb-2">
                   <div>
-                    <div className="text-[8px] font-bold uppercase tracking-widest text-gold-400/80">🎬 SINEVIA WRAPPED</div>
+                    <div className="text-[9px] font-bold uppercase tracking-widest text-gold-400/80">🎬 SINEVIA WRAPPED</div>
                     <div className="text-base font-black text-white">{persona.icon} {persona.title}</div>
                   </div>
                   <div className="text-right">
                     <div className="text-[10px] font-black bg-gold-500 text-ink-950 px-2 py-0.5 rounded-lg inline-block">
                       LVL {data.level}
                     </div>
-                    <div className="text-[8px] font-semibold text-ink-400 mt-1">
+                    <div className="text-[9px] font-semibold text-ink-400 mt-1">
                       {(data.totalXp || 0).toLocaleString()} XP
                     </div>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-left">
                   <div className="bg-white/5 rounded-xl p-2.5 border border-white/5">
-                    <div className="text-[8px] text-ink-400 font-bold uppercase tracking-widest">Toplam Süre</div>
+                    <div className="text-[9px] text-ink-400 font-bold uppercase tracking-widest">Toplam Süre</div>
                     <div className="text-sm font-black text-gold-400">
                       {totalHours} Saat <span className="text-[9px] text-ink-500">({totalDays}G)</span>
                     </div>
                   </div>
                   <div className="bg-white/5 rounded-xl p-2.5 border border-white/5">
-                    <div className="text-[8px] text-ink-400 font-bold uppercase tracking-widest">İzlenen Yapım</div>
+                    <div className="text-[9px] text-ink-400 font-bold uppercase tracking-widest">İzlenen Yapım</div>
                     <div className="text-sm font-black text-azure-400">
                       {stats.movieCount} Film • {episodeCount} Böl.
                     </div>
                   </div>
                   <div className="bg-white/5 rounded-xl p-2.5 border border-white/5">
-                    <div className="text-[8px] text-ink-400 font-bold uppercase tracking-widest">Yarım Bırakma & Sapma</div>
+                    <div className="text-[9px] text-ink-400 font-bold uppercase tracking-widest">Yarım Bırakma & Sapma</div>
                     <div className="text-[11px] font-black text-rose-400">
                       {dnfCount} DNF • Max {maxShift.toFixed(1)} P.
                     </div>
                   </div>
                   <div className="bg-white/5 rounded-xl p-2.5 border border-white/5">
-                    <div className="text-[8px] text-ink-400 font-bold uppercase tracking-widest">Jüri Ortalaman</div>
+                    <div className="text-[9px] text-ink-400 font-bold uppercase tracking-widest">Jüri Ortalaman</div>
                     <div className="text-xs font-black text-emerald-400">
                       ★ {avgRating.toFixed(1)} / 10
                     </div>
@@ -1148,7 +1148,7 @@ export default function WrappedModal({ onClose }: WrappedModalProps) {
                 </div>
                 {topPicks.length > 0 && (
                   <div className="space-y-1.5 pt-1">
-                    <div className="text-[8px] font-bold uppercase tracking-widest text-gold-400/80">👑 Zirvedeki Yapımların</div>
+                    <div className="text-[9px] font-bold uppercase tracking-widest text-gold-400/80">👑 Zirvedeki Yapımların</div>
                     {topPicks.slice(0, 3).map((item, i) => (
                       <div key={i} className="flex items-center justify-between text-xs bg-white/5 border border-white/5 px-2.5 py-1.5 rounded-lg">
                         <span className="font-bold text-white/90 truncate pr-2">#{i + 1} {item.title}</span>

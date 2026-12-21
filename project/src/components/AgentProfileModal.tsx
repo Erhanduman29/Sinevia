@@ -515,7 +515,7 @@ export default function AgentProfileModal({
                     className={`w-12 h-12 rounded-xl bg-gradient-to-br ${compatibility.color} flex flex-col items-center justify-center text-white shadow-md shrink-0`}
                   >
                     <span className="text-sm font-black leading-none">%{compatibility.score}</span>
-                    <span className="text-[8px] font-bold uppercase tracking-tighter opacity-90 mt-0.5">Uyum</span>
+                    <span className="text-[9px] font-bold uppercase tracking-tighter opacity-90 mt-0.5">Uyum</span>
                   </div>
                   <div className="pr-1">
                     <div className={`text-xs font-black ${compatibility.textColor}`}>{compatibility.label}</div>

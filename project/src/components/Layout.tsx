@@ -1023,7 +1023,7 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             data-tutorial="nav-tabs"
-            className="w-9 h-9 flex items-center justify-center rounded-xl text-white bg-ink-900 border border-ink-800 hover:bg-ink-800 transition-colors shrink-0"
+            className="sv-tap w-9 h-9 flex items-center justify-center rounded-xl text-white bg-ink-900 border border-ink-800 hover:bg-ink-800 transition-colors shrink-0"
             title="Menü"
           >
             {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}

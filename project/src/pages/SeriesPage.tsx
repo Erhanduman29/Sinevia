@@ -347,7 +347,7 @@ const SERIES_PREMIUM_CSS = `
 }
 .svp-prog-cap {
   font-family: var(--svp-mono);
-  font-size: 8.5px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+  font-size: 9px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
   color: var(--svp-muted);
 }
 .svp-prog .svp-pct { font-size: 12.5px; line-height: 1; }
@@ -439,7 +439,7 @@ const SERIES_PREMIUM_CSS = `
   content: attr(data-ep);
   position: absolute; left: 6px; bottom: 6px; z-index: 2;
   font-family: var(--svp-mono);
-  font-size: 8px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
   color: #fff; padding: 3px 7px; border-radius: 7px;
   background: linear-gradient(135deg, var(--svp-a2), var(--svp-a3));
   box-shadow: 0 4px 12px -4px var(--svp-t85);
@@ -697,7 +697,7 @@ const SERIES_PREMIUM_CSS = `
   .svp-link {
     min-height: 26px;
     padding: .12rem .42rem;
-    font-size: 8.5px;
+    font-size: 9px;
     gap: .22rem;
     border-radius: 7px;
   }
@@ -707,19 +707,19 @@ const SERIES_PREMIUM_CSS = `
     padding: .2rem .5rem;
   }
   .svp-link img { width: 10px; height: 10px; }
-  .svp-count-pill { font-size: 8.5px; padding: .1rem .35rem; }
+  .svp-count-pill { font-size: 9px; padding: .1rem .35rem; }
   .svp-act { border-radius: 9px; }
   /* Mobilde ilerleme çubuğu yerine yüzde etiketi gösterilir (kart yüksekliği) */
   .svp-side .svp-prog { display: none; }
   .svp-pct { font-size: 9.5px; }
   .svp-prog .svp-pct { font-size: 10px; }
-  .svp-done-tag, .svp-dnf-tag { font-size: 8px; padding: .1rem .35rem; }
+  .svp-done-tag, .svp-dnf-tag { font-size: 9px; padding: .1rem .35rem; }
   /* MOBİL: afişin üstündeki sezon/bölüm rozeti gizlenir (afiş daha büyük görünür) */
   .svp-poster::after { display: none; }
   /* MOBİL: "Alternatif izle" çipleri daha kompakt */
   .svp-btn-p--xs.svp-alt,
   .svp-link.svp-alt {
-    font-size: 8px;
+    font-size: 9px;
     padding: .1rem .32rem;
     gap: .2rem;
     border-radius: 7px;

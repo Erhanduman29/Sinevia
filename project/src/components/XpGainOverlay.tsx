@@ -208,7 +208,7 @@ export default function XpGainOverlay() {
 
               {/* Seviye Atlandıysa Sağ Üst Terfi Kıvılcımı */}
               {leveledUpMidAnimation && (
-                <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-md bg-gradient-to-r from-[#fbbf24] to-[#fde047] text-[#09090f] text-[8.5px] font-black uppercase tracking-wider shadow-lg flex items-center gap-0.5 animate-bounce">
+                <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-md bg-gradient-to-r from-[#fbbf24] to-[#fde047] text-[#09090f] text-[9px] font-black uppercase tracking-wider shadow-lg flex items-center gap-0.5 animate-bounce">
                   <ArrowUpRight size={10} strokeWidth={3} /> TERFİ
                 </span>
               )}

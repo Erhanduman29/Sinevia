@@ -408,7 +408,7 @@ export default function RatingModal({
 
         <button
           onClick={onClose}
-          className="fixed top-3 right-3 sm:top-4 sm:right-4 z-30 w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-ink-900/95 sm:bg-ink-900 text-ink-300 hover:text-white border border-ink-700 flex items-center justify-center shadow-lg transition-all"
+          className="sv-tap fixed top-3 right-3 sm:top-4 sm:right-4 z-30 w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-ink-900/95 sm:bg-ink-900 text-ink-300 hover:text-white border border-ink-700 flex items-center justify-center shadow-lg transition-all"
           title="Kapat (Yazdıkların taslak olarak korunur)"
         >
           <X size={17} />

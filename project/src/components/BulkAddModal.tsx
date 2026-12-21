@@ -648,7 +648,7 @@ export default function BulkAddModal({
                                 }`}
                               >
                                 <div className="text-[10px] md:text-xs font-bold text-white truncate">{title}</div>
-                                <div className="text-[8px] md:text-[10px] text-gold-400 font-medium">{date?.substring(0, 4)}</div>
+                                <div className="text-[9px] md:text-[10px] text-gold-400 font-medium">{date?.substring(0, 4)}</div>
                               </div>
                             </div>
                           );

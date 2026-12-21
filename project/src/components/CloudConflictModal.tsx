@@ -410,7 +410,7 @@ export default function CloudConflictModal({ conflict, busy = false, onChoose }:
                 {busy ? <Loader2 size={13} className="animate-spin" /> : <CloudDownload size={13} />} Bulutu Kullan
                 {copy.cloudRecommended && (
                   <span
-                    className="ml-1 inline-flex items-center gap-0.5 rounded px-1 py-px text-[8.5px] font-black tracking-wider"
+                    className="ml-1 inline-flex items-center gap-0.5 rounded px-1 py-px text-[9px] font-black tracking-wider"
                     style={{ background: 'rgba(255, 184, 107, .22)', border: '1px solid rgba(255, 184, 107, .45)', color: '#FFE3BD' }}
                   >
                     <Sparkles size={8} /> ÖNERİLEN

@@ -787,7 +787,7 @@ body[data-theme="sepia"] .snv-title-pill svg{
 .hn-sposter{width:86px;flex-shrink:0;aspect-ratio:2/3;border-radius:12px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:linear-gradient(160deg,#221D2A,#0D0D11);display:flex;align-items:flex-end;box-shadow:0 10px 26px -12px rgba(0,0,0,.9);cursor:pointer;font-family:inherit;padding:0}
 .hn-sposter img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hn-sl{position:absolute;inset:0;display:grid;place-items:center;font-size:56px;font-weight:900;color:rgba(255,255,255,.07);pointer-events:none}
-.hn-ep{position:relative;z-index:1;margin:8px;color:#fff;font-size:8.5px;font-weight:800;letter-spacing:.1em;padding:4px 8px;text-transform:uppercase;background:linear-gradient(135deg,var(--red-hi,var(--color-2,#ff6b7a)),var(--red-deep,var(--color-3,#8e1220)));border-radius:7px;box-shadow:0 4px 12px -4px var(--red,var(--color-1,#e8384f))}
+.hn-ep{position:relative;z-index:1;margin:8px;color:#fff;font-size:9px;font-weight:800;letter-spacing:.1em;padding:4px 8px;text-transform:uppercase;background:linear-gradient(135deg,var(--red-hi,var(--color-2,#ff6b7a)),var(--red-deep,var(--color-3,#8e1220)));border-radius:7px;box-shadow:0 4px 12px -4px var(--red,var(--color-1,#e8384f))}
 .hn-sinfo{flex:1;min-width:0;display:flex;flex-direction:column}
 .hn-sinfo h4{font-family:inherit;font-size:15.5px;font-weight:900;text-transform:uppercase;letter-spacing:-.015em;margin:0;color:var(--text-main,#f4f4f2)}
 .hn-next-ep{display:inline-block;width:fit-content;margin-top:8px;font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:rgba(255,255,255,.05);border:1px solid var(--line-2,var(--border-dim,rgba(244,244,242,.13)));color:var(--muted,#9a9a96);padding:5px 10px;border-radius:99px}
@@ -879,7 +879,7 @@ body[data-theme="sepia"] .snv-title-pill svg{
 .hp-rec:hover .hp-rec-art img{transform:scale(1.05)}
 .hp-rec-ph{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(165deg,var(--blob-1,rgba(232,56,79,.26)),transparent 72%)}
 .hp-rec-ph b{font-size:52px;font-weight:900;letter-spacing:-.04em;color:var(--red-hi,var(--color-2,#ff6b7a));text-shadow:0 6px 24px var(--red,rgba(232,56,79,.5))}
-.hp-rec-kind{position:absolute;top:10px;left:10px;z-index:2;font-size:8px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;padding:4px 9px;border-radius:99px;color:var(--on-color-1,#0a0a0e);background:linear-gradient(135deg,var(--red-hi,var(--color-2,#ff6b7a)),var(--red-deep,var(--color-3,#8e1220)));box-shadow:0 4px 14px -6px var(--red,var(--color-1,#e8384f))}
+.hp-rec-kind{position:absolute;top:10px;left:10px;z-index:2;font-size:9px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;padding:4px 9px;border-radius:99px;color:var(--on-color-1,#0a0a0e);background:linear-gradient(135deg,var(--red-hi,var(--color-2,#ff6b7a)),var(--red-deep,var(--color-3,#8e1220)));box-shadow:0 4px 14px -6px var(--red,var(--color-1,#e8384f))}
 .hp-rec-rate{position:absolute;top:10px;right:10px;z-index:2;font-size:11px;font-weight:900;padding:4px 9px;border-radius:99px;font-variant-numeric:tabular-nums;box-shadow:0 6px 16px -6px rgba(0,0,0,.7)}
 .hp-rec-tx{display:block;padding:13px 15px 15px;min-width:0}
 .hp-rec-tx b{display:block;font-family:inherit;font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;color:var(--text-main,#f4f4f2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -925,13 +925,13 @@ body[data-theme="sepia"] .snv-title-pill svg{
   .hn-sec-t{gap:7px;flex-wrap:wrap}
   .hn-sec-t h2{font-size:12.5px;letter-spacing:0}
   .hn-sec-t .ln{min-width:14px}
-  .hn-idx{padding:2.5px 6px;font-size:8px;border-radius:5px;letter-spacing:.14em}
-  .hn-more{padding:2px 0;font-size:8.5px;letter-spacing:.1em}
+  .hn-idx{padding:2.5px 6px;font-size:9px;border-radius:5px;letter-spacing:.14em}
+  .hn-more{padding:2px 0;font-size:9px;letter-spacing:.1em}
 
   /* Genel Mobil Butonlar */
   .hn-btn{padding:7px 10px;font-size:9px;letter-spacing:.05em;gap:4px;min-height:34px;border-radius:9px;justify-content:center}
   .hn-planned{padding:7px 10px;font-size:9px;letter-spacing:.05em;min-height:34px;border-radius:9px}
-  .hn-action{min-height:32px;padding:6px 7px;font-size:8.5px;gap:4px}
+  .hn-action{min-height:32px;padding:6px 7px;font-size:9px;gap:4px}
 
   /* 01 · SİNEVİA KARTI — MOBİLDE TÜM VERİLER TAM VE OKUNAKLI */
   .snv-id-card{border-radius:18px}
@@ -968,10 +968,10 @@ body[data-theme="sepia"] .snv-title-pill svg{
     border-radius:12px;
   }
   .snv-readout-box.is-coin{grid-column:auto}
-  .snv-readout-top{font-size:8px;letter-spacing:.08em}
+  .snv-readout-top{font-size:9px;letter-spacing:.08em}
   .snv-readout-num b{font-size:20px}
   .snv-readout-num em{font-size:9px}
-  .snv-readout-foot{font-size:8.5px}
+  .snv-readout-foot{font-size:9px}
 
   /* Mobil Orta Vitrin: Unvan Yolu & Aktif Rozet Alt Alta Kompakt */
   .snv-showcase-deck{
@@ -988,14 +988,14 @@ body[data-theme="sepia"] .snv-title-pill svg{
   .snv-deck-head{gap:6px;min-width:0}
   .snv-deck-title{font-size:9px;letter-spacing:.1em;min-width:0}
   .snv-deck-title svg{flex-shrink:0}
-  .snv-deck-pill{font-size:8.5px;padding:2.5px 7px;max-width:100%;white-space:normal;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+  .snv-deck-pill{font-size:9px;padding:2.5px 7px;max-width:100%;white-space:normal;line-height:1.25;text-align:center;overflow-wrap:anywhere}
 
   .snv-rank-road{gap:6px}
   .snv-rank-Endpoint{gap:6px}
   .snv-rank-pedestal{width:40px;height:40px;border-radius:11px;grid-template-columns:minmax(0,1fr);overflow:hidden}
   .snv-rank-pedestal > span{width:28px!important;height:28px!important}
   .snv-rank-pedestal svg{width:28px;height:28px;display:block}
-  .snv-rank-info small{font-size:7.5px;letter-spacing:.06em}
+  .snv-rank-info small{font-size:9px;letter-spacing:.06em}
   .snv-rank-info b{font-size:11.5px;line-height:1.15;overflow-wrap:anywhere}
   .snv-rank-info span{font-size:9px;overflow-wrap:anywhere}
   .snv-rank-arrow{width:22px;height:22px}
@@ -1020,7 +1020,7 @@ body[data-theme="sepia"] .snv-title-pill svg{
   .hn-timer-sub{font-size:10.5px;margin-top:3px}
   .hn-timer-tx{flex:1 1 100%;min-width:0}
   .hn-timer-btns{margin-left:0;width:100%;gap:6px}
-  .hn-timer-btns .hn-btn{flex:1;min-height:31px;padding:6px 8px;font-size:8.5px}
+  .hn-timer-btns .hn-btn{flex:1;min-height:31px;padding:6px 8px;font-size:9px}
   .hn-timer-x{width:31px;height:31px;border-radius:8px;flex-shrink:0}
 
   /* 02 · GÜNÜN SİNEMA KARTI */
@@ -1046,12 +1046,12 @@ body[data-theme="sepia"] .snv-title-pill svg{
   .hn-big-letter{font-size:40px}
   .hn-sp-body{display:contents}
   .hn-sp-head{grid-column:2;gap:4.5px;min-width:0}
-  .hn-sp-kick{font-size:7.5px;letter-spacing:.12em}
+  .hn-sp-kick{font-size:9px;letter-spacing:.12em}
   .hn-sp-body h2{font-size:15px;line-height:1.12;letter-spacing:-.02em}
   .hn-meta-chips{gap:3.5px}
-  .hn-meta-chips span{font-size:7.5px;padding:2.5px 6px;letter-spacing:.03em}
+  .hn-meta-chips span{font-size:9px;padding:2.5px 6px;letter-spacing:.03em}
   .hn-genre-row{gap:3.5px}
-  .hn-genre{font-size:7px;padding:2.5px 6px;letter-spacing:.06em}
+  .hn-genre{font-size:9px;padding:2.5px 6px;letter-spacing:.06em}
   .hn-gdesc{
     grid-column:1 / -1;
     font-size:11px;
@@ -1073,7 +1073,7 @@ body[data-theme="sepia"] .snv-title-pill svg{
   .hn-btnrow .hn-planned{
     flex:1 1 0%;
     padding:6px 8px;
-    font-size:8.5px;
+    font-size:9px;
     min-height:30px;
     border-radius:8px;
     letter-spacing:.04em;
@@ -1104,7 +1104,7 @@ body[data-theme="sepia"] .snv-title-pill svg{
     justify-content:flex-start;
     width:100%;
     flex:none;
-    font-size:8.5px;
+    font-size:9px;
     min-height:32px;
     padding:6px 9px;
     border-radius:8px;
@@ -1112,18 +1112,18 @@ body[data-theme="sepia"] .snv-title-pill svg{
   }
   .hn-sp-more-menu .hn-sp-more-item{display:inline-flex;align-items:center;gap:7px;color:var(--muted,#9a9a96);background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.12)}
   .hn-links{display:none !important}
-  .hn-link-chip{font-size:7.5px;padding:3.5px 7px;letter-spacing:.04em;gap:4px}
+  .hn-link-chip{font-size:9px;padding:3.5px 7px;letter-spacing:.04em;gap:4px}
   .hn-link-logo{width:10px;height:10px}
 
   /* 03 · Diziler */
   .hn-scard{padding:10px;gap:10px;border-radius:14px}
   .hn-sposter{width:62px;border-radius:9px}
-  .hn-ep{font-size:7.5px;padding:2.5px 6px;margin:5px;border-radius:5px}
+  .hn-ep{font-size:9px;padding:2.5px 6px;margin:5px;border-radius:5px}
   .hn-sinfo h4{font-size:12px}
-  .hn-next-ep{font-size:8px;padding:3px 7px;margin-top:4px}
-  .hn-prog-lab{font-size:8px;margin-top:8px}
+  .hn-next-ep{font-size:9px;padding:3px 7px;margin-top:4px}
+  .hn-prog-lab{font-size:9px;margin-top:8px}
   .hn-prog{height:6px;margin-top:4px}
-  .hn-rate-btn{margin-top:8px;padding:6.5px;font-size:8.5px;border-radius:8px;letter-spacing:.08em}
+  .hn-rate-btn{margin-top:8px;padding:6.5px;font-size:9px;border-radius:8px;letter-spacing:.08em}
 
   /* 04 · Rozetler + Ağ */
   .hn-duo{border-radius:14px}
@@ -1135,30 +1135,30 @@ body[data-theme="sepia"] .snv-title-pill svg{
   .hn-ai{width:32px;height:32px;border-radius:9px}
   .hn-an b{font-size:11px}
   .hn-an span{font-size:9.5px}
-  .hn-axp{font-size:8.5px;padding:3px 7px}
-  .hn-pl{font-size:8px;margin-top:8px}
+  .hn-axp{font-size:9px;padding:3px 7px}
+  .hn-pl{font-size:9px;margin-top:8px}
   .hn-pt{height:6px;margin-top:4px}
   .hn-net-note{font-size:10.5px;line-height:1.5;padding:8px 10px;margin-bottom:10px;border-radius:10px}
   .hn-agents{gap:7px}
   .hn-agent{padding:8px 9px;gap:9px;border-radius:11px}
   .hn-agent-poster{width:36px;border-radius:6px}
-  .hn-agent-avatar-mini{width:15px;height:15px;font-size:8px}
+  .hn-agent-avatar-mini{width:15px;height:15px;font-size:9px}
   .hn-agent-who b{font-size:9.5px}
-  .hn-agent-who span{font-size:8.5px}
+  .hn-agent-who span{font-size:9px}
   .hn-agent-title{font-size:11px}
-  .hn-agent-time{font-size:8px}
-  .hn-st{font-size:8px;padding:3.5px 7px}
-  .hn-net-more{padding:8.5px;font-size:8.5px;border-radius:9px;letter-spacing:.08em}
+  .hn-agent-time{font-size:9px}
+  .hn-st{font-size:9px;padding:3.5px 7px}
+  .hn-net-more{padding:8.5px;font-size:9px;border-radius:9px;letter-spacing:.08em}
 
   /* 05 · Son İzlenenler */
   .hp-recent{grid-template-columns:repeat(2,1fr);gap:8px}
   .hp-rec{border-radius:13px}
   .hp-rec-tx{padding:8px 9px 9px}
   .hp-rec-tx b{font-size:10.5px}
-  .hp-rec-tx span{font-size:8px;margin-top:2px}
+  .hp-rec-tx span{font-size:9px;margin-top:2px}
   .hp-rec-ph b{font-size:32px}
-  .hp-rec-kind{top:6px;left:6px;font-size:6.5px;padding:2.5px 6px}
-  .hp-rec-rate{top:6px;right:6px;font-size:8.5px;padding:2.5px 6px}
+  .hp-rec-kind{top:6px;left:6px;font-size:9px;padding:2.5px 6px}
+  .hp-rec-rate{top:6px;right:6px;font-size:9px;padding:2.5px 6px}
 
   /* Bento */
   .hn-bento-card{padding:13px 12px;border-radius:14px}
@@ -1166,7 +1166,7 @@ body[data-theme="sepia"] .snv-title-pill svg{
   .hn-bento-ic{width:32px;height:32px;border-radius:9px;margin-bottom:8px}
   .hn-bento-card h4{font-size:12px;margin-bottom:4px}
   .hn-bento-card p{font-size:10.5px;line-height:1.5}
-  .hn-bento-badge{font-size:7.5px;padding:4px 9px;letter-spacing:.1em}
+  .hn-bento-badge{font-size:9px;padding:4px 9px;letter-spacing:.1em}
 }
 @media (prefers-reduced-motion:reduce){
   .hn-agents-loading{animation:none}
@@ -2076,7 +2076,7 @@ export default function HomePage() {
           <div className="relative grid gap-2 sm:gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
             <div className="min-w-0">
               <div className="mb-1.5 sm:mb-2 flex flex-wrap items-center gap-1 sm:gap-1.5">
-                <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[8.5px] font-black uppercase tracking-[0.16em] ${
+                <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.16em] ${
                   activeContract
                     ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
                     : 'border-gold-400/30 bg-gold-500/10 text-gold-300'
@@ -2121,7 +2121,7 @@ export default function HomePage() {
                     )}
 
                     <div className="mt-2 sm:mt-3.5">
-                      <div className="mb-1 sm:mb-1.5 flex items-center justify-between text-[8px] sm:text-[9px] font-black uppercase tracking-[0.16em] text-ink-400">
+                      <div className="mb-1 sm:mb-1.5 flex items-center justify-between text-[9px] sm:text-[9px] font-black uppercase tracking-[0.16em] text-ink-400">
                         <span>İlerleme</span>
                         <span className="text-gold-300">%{percent}</span>
                       </div>
@@ -2153,9 +2153,9 @@ export default function HomePage() {
                       Günlük ve haftalık görevler haftada bir yenilenir. Aynı anda yalnızca 1 görev aktif olabilir.
                     </p>
                     <div className="mt-1.5 sm:mt-2 flex flex-wrap gap-1 sm:gap-1.5">
-                      <span className="rounded-md border border-azure-400/20 bg-azure-500/10 px-1.5 sm:px-2 py-0.5 text-[8px] sm:text-[9px] font-black text-azure-300">Günlük görevler</span>
-                      <span className="rounded-md border border-gold-400/25 bg-gold-500/10 px-1.5 sm:px-2 py-0.5 text-[8px] sm:text-[9px] font-black text-gold-200">Haftalık sözleşmeler</span>
-                      <span className="rounded-md border border-white/10 bg-white/5 px-1.5 sm:px-2 py-0.5 text-[8px] sm:text-[9px] font-black text-ink-200">1 aktif görev</span>
+                      <span className="rounded-md border border-azure-400/20 bg-azure-500/10 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[9px] font-black text-azure-300">Günlük görevler</span>
+                      <span className="rounded-md border border-gold-400/25 bg-gold-500/10 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[9px] font-black text-gold-200">Haftalık sözleşmeler</span>
+                      <span className="rounded-md border border-white/10 bg-white/5 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[9px] font-black text-ink-200">1 aktif görev</span>
                     </div>
                   </div>
                 </div>

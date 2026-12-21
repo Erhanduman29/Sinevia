@@ -595,16 +595,16 @@ export default function MarketPage() {
                           <p className="line-clamp-2 min-h-[22px] text-center text-[9px] font-black leading-tight text-white sm:min-h-[28px] sm:text-[11px]">
                             {contract.title}
                           </p>
-                          <p className="text-center text-[8px] font-bold uppercase tracking-wide text-ink-400 sm:text-[9px]">
+                          <p className="text-center text-[9px] font-bold uppercase tracking-wide text-ink-400 sm:text-[9px]">
                             {style.label} · {entry.quantity}x
                           </p>
-                          <p className="mt-1 line-clamp-2 text-center text-[8px] leading-tight text-ink-300 sm:text-[9px]">
+                          <p className="mt-1 line-clamp-2 text-center text-[9px] leading-tight text-ink-300 sm:text-[9px]">
                             {contract.description}
                           </p>
                           <button
                             onClick={(e) => { e.stopPropagation(); activateContract(contract.id); }}
                             disabled={Boolean(activeContract)}
-                            className="mt-1 w-full rounded-md bg-gradient-to-r from-gold-400 to-amber-500 px-1 py-1 text-[8px] font-black text-ink-950 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 sm:rounded-lg sm:py-1.5 sm:text-[10px]"
+                            className="mt-1 w-full rounded-md bg-gradient-to-r from-gold-400 to-amber-500 px-1 py-1 text-[9px] font-black text-ink-950 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 sm:rounded-lg sm:py-1.5 sm:text-[10px]"
                           >
                             {activeContract ? 'Dolu' : 'Başlat'}
                           </button>
@@ -659,16 +659,16 @@ export default function MarketPage() {
                         <p className="line-clamp-2 min-h-[22px] text-center text-[9px] font-black leading-tight text-white sm:min-h-[28px] sm:text-[11px]">
                           {item.name}
                         </p>
-                        <p className="text-center text-[8px] font-bold uppercase tracking-wide text-ink-400 sm:text-[9px]">
+                        <p className="text-center text-[9px] font-bold uppercase tracking-wide text-ink-400 sm:text-[9px]">
                           {style.label} · {entry.quantity}x
                         </p>
-                        <p className="mt-1 line-clamp-2 text-center text-[8px] leading-tight text-ink-300 sm:text-[9px]">
+                        <p className="mt-1 line-clamp-2 text-center text-[9px] leading-tight text-ink-300 sm:text-[9px]">
                           {item.description}
                         </p>
                         {canEquip ? (
                           <button
                             onClick={(e) => { e.stopPropagation(); handleEquip(item); }}
-                            className={`mt-1 w-full rounded-md px-1 py-1 text-[8px] font-black transition sm:rounded-lg sm:py-1.5 sm:text-[10px] ${
+                            className={`mt-1 w-full rounded-md px-1 py-1 text-[9px] font-black transition sm:rounded-lg sm:py-1.5 sm:text-[10px] ${
                               isEquipped
                                 ? 'border border-emerald-400/50 bg-emerald-500/15 text-emerald-200'
                                 : 'border border-white/15 bg-white/5 text-white hover:bg-white/10'
@@ -679,16 +679,16 @@ export default function MarketPage() {
                         ) : item.kind === 'utility' && item.effect ? (
                           <button
                             onClick={(e) => { e.stopPropagation(); handleUse(item); }}
-                            className="mt-1 w-full rounded-md bg-gradient-to-r from-azure-500 to-cyan-500 px-1 py-1 text-[8px] font-black text-white shadow transition hover:brightness-110 sm:rounded-lg sm:py-1.5 sm:text-[10px]"
+                            className="mt-1 w-full rounded-md bg-gradient-to-r from-azure-500 to-cyan-500 px-1 py-1 text-[9px] font-black text-white shadow transition hover:brightness-110 sm:rounded-lg sm:py-1.5 sm:text-[10px]"
                           >
                             Kullan
                           </button>
                         ) : item.kind === 'perk' ? (
-                          <span className="mt-1 w-full rounded-md border border-emerald-400/30 bg-emerald-500/10 px-1 py-1 text-center text-[8px] font-black text-emerald-300 sm:rounded-lg sm:py-1.5 sm:text-[10px]">
+                          <span className="mt-1 w-full rounded-md border border-emerald-400/30 bg-emerald-500/10 px-1 py-1 text-center text-[9px] font-black text-emerald-300 sm:rounded-lg sm:py-1.5 sm:text-[10px]">
                             Kalıcı
                           </span>
                         ) : (
-                          <span className="mt-1 w-full rounded-md border border-white/10 bg-white/5 px-1 py-1 text-center text-[8px] font-black text-ink-400 sm:rounded-lg sm:py-1.5 sm:text-[10px]">
+                          <span className="mt-1 w-full rounded-md border border-white/10 bg-white/5 px-1 py-1 text-center text-[9px] font-black text-ink-400 sm:rounded-lg sm:py-1.5 sm:text-[10px]">
                             Koleksiyon
                           </span>
                         )}
@@ -1690,7 +1690,7 @@ function ContractCard({
       />
 
       {canStartFree && (
-        <span className="absolute left-2 top-2 z-20 rounded-full border border-emerald-400/50 bg-emerald-500/20 px-2 py-0.5 text-[8px] font-black uppercase tracking-widest text-emerald-200 sm:left-3 sm:top-3 sm:text-[9px]">
+        <span className="absolute left-2 top-2 z-20 rounded-full border border-emerald-400/50 bg-emerald-500/20 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-emerald-200 sm:left-3 sm:top-3 sm:text-[9px]">
           Ücretsiz
         </span>
       )}
@@ -1721,7 +1721,7 @@ function ContractCard({
         {contract.description}
       </p>
 
-      <p className="mt-0.5 text-center text-[8px] font-bold text-emerald-300/80 sm:text-[10px]">
+      <p className="mt-0.5 text-center text-[9px] font-bold text-emerald-300/80 sm:text-[10px]">
         +{formatCoins(contract.xpReward)} XP · +{formatCoins(contract.coinReward)} SC iade
       </p>
 
@@ -1828,7 +1828,7 @@ function ItemCard({
 
       {item.weeklyLimit && (
         <span
-          className={`absolute right-1 top-1 z-20 rounded-full border px-1.5 py-0.5 text-[7px] font-black uppercase tracking-wide sm:right-2 sm:top-2 sm:text-[9px] ${
+          className={`absolute right-1 top-1 z-20 rounded-full border px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide sm:right-2 sm:top-2 sm:text-[9px] ${
             limitReached
               ? 'border-rose-400/50 bg-rose-500/20 text-rose-200'
               : 'border-azure-400/40 bg-azure-500/15 text-azure-200'

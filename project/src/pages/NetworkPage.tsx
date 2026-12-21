@@ -1334,19 +1334,19 @@ function NetworkPageContent() {
                         <div className="grid grid-cols-4 gap-1.5 w-full mt-4 pt-3 ntw-bt text-center">
                           <div className="ntw-row rounded-xl py-1.5 px-1 sm:px-2">
                             <div className="text-[11px] sm:text-xs font-black text-emerald-400">{user.movies_watched || 0}</div>
-                            <div className="ntw-mono text-[8px] sm:text-[9px] text-ink-500 font-bold uppercase">Güncel</div>
+                            <div className="ntw-mono text-[9px] sm:text-[9px] text-ink-500 font-bold uppercase">Güncel</div>
                           </div>
                           <div className="ntw-row rounded-xl py-1.5 px-1 sm:px-2">
                             <div className="text-[11px] sm:text-xs font-black text-violet-400">{user.past_movies_watched || 0}</div>
-                            <div className="ntw-mono text-[8px] sm:text-[9px] text-ink-500 font-bold uppercase">Önceden</div>
+                            <div className="ntw-mono text-[9px] sm:text-[9px] text-ink-500 font-bold uppercase">Önceden</div>
                           </div>
                           <div className="ntw-row rounded-xl py-1.5 px-1 sm:px-2">
                             <div className="text-[11px] sm:text-xs font-black text-azure-400">{user.episodes_watched || 0}</div>
-                            <div className="ntw-mono text-[8px] sm:text-[9px] text-ink-500 font-bold uppercase">Bölüm</div>
+                            <div className="ntw-mono text-[9px] sm:text-[9px] text-ink-500 font-bold uppercase">Bölüm</div>
                           </div>
                           <div className="ntw-row rounded-xl py-1.5 px-1 sm:px-2">
                             <div className="text-[11px] sm:text-xs font-black text-gold-400">{user.achievements_unlocked || 0}</div>
-                            <div className="ntw-mono text-[8px] sm:text-[9px] text-ink-500 font-bold uppercase">Başarım</div>
+                            <div className="ntw-mono text-[9px] sm:text-[9px] text-ink-500 font-bold uppercase">Başarım</div>
                           </div>
                         </div>
 

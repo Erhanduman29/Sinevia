@@ -265,7 +265,7 @@ function VsEmblem({ label }: { label: string }) {
       <div style={{ background: LINE }} className="hidden sm:block w-px flex-1 min-h-6" />
       <span
         style={{ color: MUTED }}
-        className="text-[8.5px] sm:text-[9px] font-black uppercase tracking-widest text-center leading-tight max-w-[74px] sm:max-w-[86px]"
+        className="text-[9px] sm:text-[9px] font-black uppercase tracking-widest text-center leading-tight max-w-[74px] sm:max-w-[86px]"
       >
         {label}
       </span>
@@ -559,7 +559,7 @@ export default function CalibrationDuelModal({ onClose }: CalibrationDuelModalPr
               onClick={onClose}
               title="Kapat"
               style={{ background: GLASS, borderColor: LINE, color: MUTED }}
-              className="w-9 h-9 sm:w-9 sm:h-9 rounded-full border flex items-center justify-center transition-all hover:opacity-75"
+              className="sv-tap w-9 h-9 sm:w-9 sm:h-9 rounded-full border flex items-center justify-center transition-all hover:opacity-75"
             >
               <X size={17} />
             </button>

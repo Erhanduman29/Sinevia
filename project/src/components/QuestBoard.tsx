@@ -256,7 +256,7 @@ export default function QuestBoard() {
                 <div className="flex-1 min-w-0 w-full">
                   <div className="flex items-center justify-center sm:justify-start gap-2 mb-1 sm:mb-1.5">
                     <span
-                      className={`text-[8.5px] sm:text-xs font-black uppercase tracking-widest px-1.5 sm:px-2.5 py-0.5 rounded-full bg-ink-950/90 border ${RARITY_STYLES[offeredDef.rarity].border} ${RARITY_STYLES[offeredDef.rarity].color}`}
+                      className={`text-[9px] sm:text-xs font-black uppercase tracking-widest px-1.5 sm:px-2.5 py-0.5 rounded-full bg-ink-950/90 border ${RARITY_STYLES[offeredDef.rarity].border} ${RARITY_STYLES[offeredDef.rarity].color}`}
                     >
                       {RARITY_LABELS[offeredDef.rarity]} Kontrat
                     </span>
@@ -291,14 +291,14 @@ export default function QuestBoard() {
                   <Trash2 size={14} /> {isLastChance ? 'Riskli Reddet' : 'Reddet'}
                   {questState.isPenaltyEnabled ? (
                     <span
-                      className={`ml-1 px-1.5 sm:px-2 py-0.5 rounded text-[8.5px] sm:text-[10px] border ${
+                      className={`ml-1 px-1.5 sm:px-2 py-0.5 rounded text-[9px] sm:text-[10px] border ${
                         isLastChance ? 'bg-red-500/20 border-red-400' : 'bg-ink-900 border-ink-700'
                       }`}
                     >
                       Hak: {remainingRejects}
                     </span>
                   ) : (
-                    <span className="ml-1 bg-ink-900 px-1.5 sm:px-2 py-0.5 rounded text-[8.5px] sm:text-[10px] border border-ink-800 text-emerald-500">
+                    <span className="ml-1 bg-ink-900 px-1.5 sm:px-2 py-0.5 rounded text-[9px] sm:text-[10px] border border-ink-800 text-emerald-500">
                       Sınırsız Pas
                     </span>
                   )}
@@ -318,7 +318,7 @@ export default function QuestBoard() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 sm:h-2.5 sm:w-2.5 bg-emerald-500" />
                 </span>
-                <span className="text-[8.5px] sm:text-[10px] font-black uppercase tracking-widest text-emerald-400">
+                <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-emerald-400">
                   Takip Ediliyor
                 </span>
               </div>
@@ -341,7 +341,7 @@ export default function QuestBoard() {
                 <div className="flex-1 min-w-0 w-full">
                   <div className="flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 mb-1">
                     <span
-                      className={`text-[8.5px] sm:text-[10px] font-black uppercase tracking-widest px-1.5 sm:px-2.5 py-0.5 rounded-md bg-ink-950/80 border ${RARITY_STYLES[activeDef.rarity].border} ${RARITY_STYLES[activeDef.rarity].color}`}
+                      className={`text-[9px] sm:text-[10px] font-black uppercase tracking-widest px-1.5 sm:px-2.5 py-0.5 rounded-md bg-ink-950/80 border ${RARITY_STYLES[activeDef.rarity].border} ${RARITY_STYLES[activeDef.rarity].color}`}
                     >
                       {RARITY_LABELS[activeDef.rarity]}
                     </span>
@@ -355,7 +355,7 @@ export default function QuestBoard() {
                   <p className="text-[10px] sm:text-sm font-medium text-ink-200 mb-2 sm:mb-4 leading-relaxed line-clamp-2 sm:line-clamp-none">
                     {activeDef.description}
                   </p>
-                  <div className="inline-flex items-center gap-1.5 bg-ink-950/90 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-ink-800 text-[8.5px] sm:text-xs font-bold text-ink-300 max-w-full">
+                  <div className="inline-flex items-center gap-1.5 bg-ink-950/90 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-ink-800 text-[9px] sm:text-xs font-bold text-ink-300 max-w-full">
                     <Sparkles size={11} className="shrink-0 text-gold-400" />
                     <span className="sm:hidden">Koşul sağlanınca otomatik işlenir</span>
                     <span className="hidden sm:inline">Koşul sağlandığında arma ve XP otomatik olarak hesabına işlenir.</span>
@@ -556,7 +556,7 @@ export default function QuestBoard() {
 
                   {/* Sağ Üst Durum Rozeti */}
                   {isEquipped ? (
-                    <div className="absolute top-1 right-1 sm:top-2.5 sm:right-2.5 px-1.5 sm:px-2 py-0.5 bg-emerald-500 text-ink-950 rounded-full text-[7.5px] sm:text-[9px] font-black uppercase tracking-wider flex items-center gap-0.5 sm:gap-1 shadow-md z-10">
+                    <div className="absolute top-1 right-1 sm:top-2.5 sm:right-2.5 px-1.5 sm:px-2 py-0.5 bg-emerald-500 text-ink-950 rounded-full text-[9px] sm:text-[9px] font-black uppercase tracking-wider flex items-center gap-0.5 sm:gap-1 shadow-md z-10">
                       <Check size={8} className="w-2 h-2 sm:w-2.5 sm:h-2.5" strokeWidth={4} /> Aktif
                     </div>
                   ) : !isCompleted ? (
@@ -580,17 +580,17 @@ export default function QuestBoard() {
                       <h4 className="text-[9.5px] sm:text-[13px] font-black text-white leading-tight mb-0.5 sm:mb-1 line-clamp-1">
                         {def.title}
                       </h4>
-                      <p className="text-[8.5px] sm:text-[10px] text-ink-400 leading-snug mb-1.5 sm:mb-2.5 line-clamp-2 min-h-[18px] sm:min-h-[28px]">
+                      <p className="text-[9px] sm:text-[10px] text-ink-400 leading-snug mb-1.5 sm:mb-2.5 line-clamp-2 min-h-[18px] sm:min-h-[28px]">
                         {def.description}
                       </p>
 
                       <div className="w-full flex items-center justify-between gap-0.5 sm:gap-1 pt-1 sm:pt-2 border-t border-ink-800/70">
                         <span
-                          className={`text-[7.5px] sm:text-[9px] font-black uppercase tracking-wider px-1 sm:px-2 py-0.5 rounded-md bg-ink-950 border ${style.border} ${style.color} truncate`}
+                          className={`text-[9px] sm:text-[9px] font-black uppercase tracking-wider px-1 sm:px-2 py-0.5 rounded-md bg-ink-950 border ${style.border} ${style.color} truncate`}
                         >
                           {RARITY_LABELS[def.rarity]}
                         </span>
-                        <span className="text-[8px] sm:text-[10px] font-black text-emerald-400 tabular-nums truncate">
+                        <span className="text-[9px] sm:text-[10px] font-black text-emerald-400 tabular-nums truncate">
                           +{def.xpReward} XP · {questReward(def)}
                         </span>
                       </div>

@@ -394,7 +394,7 @@ const ACHV_SOLID_CSS = `
     gap:4px;
     padding:1.5px 5px;
     border-radius:5px;
-    font-size:7.5px;
+    font-size:9px;
     letter-spacing:.08em;
   }
   .achv-tier-dot{ width:4px; height:4px; }
@@ -402,7 +402,7 @@ const ACHV_SOLID_CSS = `
     gap:2px;
     padding:1.5px 5px;
     border-radius:5px;
-    font-size:8px;
+    font-size:9px;
   }
   /* Mobilde XP rozeti başlık yanında görünür (masaüstünde alt barın sağ altında) */
   .achv-xp-pill-sm{
@@ -410,7 +410,7 @@ const ACHV_SOLID_CSS = `
     gap:2px;
     padding:1.5px 5px;
     border-radius:5px;
-    font-size:8px;
+    font-size:9px;
   }
   .achv-coin-chip{
     display:none;
@@ -428,7 +428,7 @@ const ACHV_SOLID_CSS = `
     letter-spacing:.06em;
   }
   .achv-tier-chip-dot{ width:5px; height:5px; }
-  .achv-tier-chip-count{ font-size:8px; padding:0 3px; border-radius:4px; }
+  .achv-tier-chip-count{ font-size:9px; padding:0 3px; border-radius:4px; }
 
   /* Mobil: kupa kartına tıklama ipucu */
   .achv-card{ cursor:pointer; }
@@ -1107,7 +1107,7 @@ export default function AchievementsPage() {
 
               <div className="min-w-0 flex-1">
                 <span
-                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[8.5px] font-black uppercase tracking-widest border ${userPersona.badgeBg} ${userPersona.color} ${userPersona.border}`}
+                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-widest border ${userPersona.badgeBg} ${userPersona.color} ${userPersona.border}`}
                 >
                   <Icons.Sparkles size={9} /> {userPersona.title}
                 </span>
@@ -1117,7 +1117,7 @@ export default function AchievementsPage() {
               </div>
 
               <div className="text-right shrink-0">
-                <div className="text-[8.5px] font-black uppercase tracking-widest text-ink-400">Toplam XP</div>
+                <div className="text-[9px] font-black uppercase tracking-widest text-ink-400">Toplam XP</div>
                 <div className="text-lg font-black text-white font-mono leading-none mt-0.5">
                   {animatedTotalXp.toLocaleString('tr-TR')}
                 </div>
@@ -1657,7 +1657,7 @@ export default function AchievementsPage() {
                         </p>
 
                         {/* MOBİL: tek satır ilerleme özeti */}
-                        <div className="sm:hidden mt-0.5 flex items-center gap-1 text-[8.5px] font-mono font-bold text-zinc-400">
+                        <div className="sm:hidden mt-0.5 flex items-center gap-1 text-[9px] font-mono font-bold text-zinc-400">
                           {isLocked ? (
                             <>
                               <span className="truncate">
