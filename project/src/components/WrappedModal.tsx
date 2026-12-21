@@ -31,6 +31,7 @@ import { useApp } from '../context/AppContext';
 import { useLibrary, useGamification, useSettings } from '../context/slices';
 import { ACHIEVEMENT_DEFS, AchievementIcon } from '../lib/achievements';
 import { useComputedStats } from '../lib/selectorHooks';
+import { selectArchivedScope } from '../lib/historyArchive';
 import { formatDateShort, localDayKey, ratingBgClass } from '../lib/utils';
 import type { WatchHistoryItem } from '../types';
 import { handleImgFallback } from '../lib/selectors';
@@ -51,7 +52,7 @@ export default function WrappedModal({ onClose }: WrappedModalProps) {
   const coinLedger = data.coinLedger || [];
 
   // StatsPage ile aynı kaynaktan veri çek: useComputedStats ile tutarlı istatistikler
-  const stats = useComputedStats(movies, series, criteria, history, collections, 'all');
+  const stats = useComputedStats(movies, series, criteria, history, collections, 'all', data.archivedStats);
 
   const currentYear = new Date().getFullYear();
   const now = Date.now();
@@ -86,8 +87,43 @@ export default function WrappedModal({ onClose }: WrappedModalProps) {
     });
   }, [history, period, now, currentYear]);
 
-  const movieHist = filteredHistory.filter((h) => h.kind === 'movie' || h.type === 'movie');
-  const seriesHist = filteredHistory.filter((h) => h.kind === 'series' || h.type === 'series');
+  const archivedScope = period === 'all' || period === 'past'
+    ? selectArchivedScope(data.archivedStats, period === 'past' ? 'past' : 'all')
+    : null;
+
+  // Arşivlenen yılların öne çıkan kayıtları; eski yıllarda Wrapped boş kalmasın.
+  const archivedTopHistory = useMemo<WatchHistoryItem[]>(() => {
+    if ((period !== 'all' && period !== 'past') || !data.archivedStats) return [];
+    const items: WatchHistoryItem[] = [];
+    Object.values(data.archivedStats.years).forEach((yearStats) => {
+      yearStats.topRated.forEach((item) => {
+        if (period === 'past' && !item.isPastWatch) return;
+        items.push({
+          id: item.id,
+          itemId: item.itemId,
+          seriesId: item.seriesId,
+          kind: item.kind,
+          type: item.type,
+          title: item.title,
+          rating: item.rating,
+          note: '',
+          watchedAt: item.watchedAt,
+          genres: item.genres || [],
+          year: item.year,
+          isPastWatch: item.isPastWatch,
+        });
+      });
+    });
+    return items;
+  }, [data.archivedStats, period]);
+
+  const effectiveHistory = useMemo(
+    () => (archivedTopHistory.length > 0 ? [...filteredHistory, ...archivedTopHistory] : filteredHistory),
+    [filteredHistory, archivedTopHistory]
+  );
+
+  const movieHist = effectiveHistory.filter((h) => h.kind === 'movie' || h.type === 'movie');
+  const seriesHist = effectiveHistory.filter((h) => h.kind === 'series' || h.type === 'series');
 
   // ── SÜRE HESAPLAMASI ──
   let movieMins = 0;
@@ -97,12 +133,15 @@ export default function WrappedModal({ onClose }: WrappedModalProps) {
     movieMins += m.runtime || 115;
   });
   const seriesMins = seriesHist.length * 42;
-  const totalMins = movieMins + seriesMins;
+  const archivedMins = archivedScope
+    ? archivedScope.movieEntries * 115 + archivedScope.seriesEntries * 42
+    : 0;
+  const totalMins = movieMins + seriesMins + archivedMins;
   const totalHours = Math.round(totalMins / 60);
   const totalDays = (totalMins / 1440).toFixed(1);
 
   // İzlenen bölüm sayısı (dizi history kayıtlarından)
-  const episodeCount = seriesHist.length;
+  const episodeCount = seriesHist.length + (archivedScope?.seriesEntries ?? 0);
 
   // ── OTOPSİ (Yarım Bırakılanlar) ──
   let dnfCount = 0;
@@ -186,7 +225,7 @@ export default function WrappedModal({ onClose }: WrappedModalProps) {
   }
 
   // ── PUAN DAĞILIMI ──
-  const rated = filteredHistory.filter((h) => h.rating !== null);
+  const rated = effectiveHistory.filter((h) => h.rating !== null);
   const avgRating =
     rated.length > 0 ? rated.reduce((s, h) => s + (h.rating || 0), 0) / rated.length : 0;
 
@@ -230,7 +269,7 @@ export default function WrappedModal({ onClose }: WrappedModalProps) {
 
   // ── TÜRLER / YÖNETMEN / OYUNCU / DAMGA ──
   const genreMap = new Map<string, number>();
-  filteredHistory.forEach((h) => (h.genres || []).forEach((g) => genreMap.set(g, (genreMap.get(g) || 0) + 1)));
+  effectiveHistory.forEach((h) => (h.genres || []).forEach((g) => genreMap.set(g, (genreMap.get(g) || 0) + 1)));
   const topGenres = Array.from(genreMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4);
   const maxGenre = Math.max(...topGenres.map((g) => g[1]), 1);
 
@@ -263,7 +302,7 @@ export default function WrappedModal({ onClose }: WrappedModalProps) {
   const topKeywords = Array.from(kwMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5).map((x) => x[0]);
 
   const tagMap = new Map<string, number>();
-  filteredHistory.forEach((h) => (h.reviewTags || []).forEach((t) => tagMap.set(t, (tagMap.get(t) || 0) + 1)));
+  effectiveHistory.forEach((h) => (h.reviewTags || []).forEach((t) => tagMap.set(t, (tagMap.get(t) || 0) + 1)));
   const topTag = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1])[0] || null;
 
   // ── ROZETLER ──

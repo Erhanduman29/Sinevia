@@ -16,11 +16,12 @@
 -- app_saves (V3 bulut kaydı) ve sync_get_state / sync_commit RPC'leri burada.
 --
 -- UYGULAMA: Supabase SQL Editor'de bu dosyanın TAMAMINI çalıştırın.
--- Öncesi (salt okunur): supabase/preflight.sql
--- Sonrası (salt okunur): supabase/verify.sql
+-- Öncesi (salt okunur): supabase/diagnostics/preflight.sql
+-- Sonrası (salt okunur): supabase/diagnostics/verify.sql
 -- ============================================================================
 
 begin;
+-- >>> schema/01_core.sql
 -- ============================================================================
 -- SINEVIA V3 — KANONİK ŞEMA / 01 CORE (TABLOLAR + KISITLAR + INDEX'LER)
 -- ============================================================================
@@ -434,16 +435,6 @@ create table if not exists public.network_devices (
 create index if not exists idx_network_devices_agent_id
   on public.network_devices (agent_id);
 
--- Cihaz listesi/revoke uçlarında kullanılabilen public kimlik.
--- (device_secret hiçbir koşulda public edilmez; yalnız device_id paylaşılır.)
-alter table public.network_devices add column if not exists device_id text;
--- Yeni cihazlar otomatik kimlik alır; eski satırlar için tek seferlik doldurma.
-update public.network_devices
-  set device_id = gen_random_uuid()::text
-  where device_id is null;
-create unique index if not exists uniq_network_devices_device_id
-  on public.network_devices (device_id);
-
 comment on table public.network_accounts is
   'Kullanıcı adı + şifre ile ağ girişi. username_lower ile büyük/küçük harf duyarsız benzersizlik.';
 comment on table public.network_sessions is
@@ -452,11 +443,6 @@ comment on table public.login_attempts is
   'Giriş denemeleri kaydı (rate limiting için).';
 comment on table public.network_devices is
   'Hesaba bağlı cihazlar. Her cihazın kendi gizli anahtarı; aynı hesap sınırsız cihazda açılabilir.';
-
--- Oturumun cihaz anahtarıyla eşleşmesi (cihaz listesi + uzaktan çıkış için).
-alter table public.network_sessions add column if not exists device_secret text;
-create index if not exists idx_network_sessions_device_secret
-  on public.network_sessions (device_secret);
 
 
 -- ----------------------------------------------------------------------------
@@ -537,9 +523,9 @@ create index if not exists idx_chat_groups_creator on public.chat_groups (create
 
 create index if not exists idx_recommendations_receiver on public.recommendations (receiver_id, created_at desc);
 create index if not exists idx_recommendations_sender on public.recommendations (sender_id, created_at desc);
+-- <<< schema/01_core.sql
 
-
-
+-- >>> schema/02_functions.sql
 -- ============================================================================
 -- SINEVIA V3 — KANONİK ŞEMA / 02 FONKSİYONLAR
 -- ============================================================================
@@ -1350,11 +1336,9 @@ grant execute on function public.network_claim_device(text, text, text) to anon,
 
 
 -- Sessiz cihaz kaydı (uygulama açılışında; şifre sormaz, oturum ister).
--- p_label: "Chrome · Windows 11" gibi okunur etiket (cihaz listesinde görünür).
 create or replace function public.network_touch_device(
   p_session_token text,
-  p_secret text,
-  p_label text default null
+  p_secret text
 )
 returns boolean
 language plpgsql
@@ -1364,7 +1348,6 @@ as $$
 declare
   v_agent text;
   v_exists boolean;
-  v_device_id text;
 begin
   if p_secret is null or length(btrim(p_secret)) < 8 then
     return false;
@@ -1379,32 +1362,18 @@ begin
     return false;
   end if;
 
-  -- Oturumu cihaz anahtarına bağla: hangi oturumun gözü hangi cihazdan
-  -- girilmişse, cihaz listesinde ve uzaktan çıkışta buna bakılır.
-  update public.network_sessions
-  set device_secret = p_secret
-  where session_token = p_session_token;
-
   select exists (
     select 1 from public.network_devices d
     where d.device_secret = p_secret
       and d.agent_id = v_agent
   ) into v_exists;
 
-  select coalesce(
-    (select d.device_id from public.network_devices d
-     where d.device_secret = p_secret and d.agent_id = v_agent
-     order by d.created_at limit 1),
-    gen_random_uuid()::text
-  ) into v_device_id;
-
-  insert into public.network_devices (device_secret, agent_id, device_id, label)
-  values (p_secret, v_agent, v_device_id, coalesce(btrim(p_label), 'Bilinmeyen cihaz'))
+  insert into public.network_devices (device_secret, agent_id)
+  values (p_secret, v_agent)
   on conflict (device_secret, agent_id) do nothing;
 
   update public.network_devices
-  set last_seen_at = now(),
-      label = coalesce(nullif(btrim(p_label), ''), label)
+  set last_seen_at = now()
   where device_secret = p_secret
     and agent_id = v_agent
     and last_seen_at < now() - interval '1 hour';
@@ -1413,99 +1382,8 @@ begin
 end;
 $$;
 
-revoke all on function public.network_touch_device(text, text, text) from public;
-grant execute on function public.network_touch_device(text, text, text) to anon, authenticated;
-
-
--- Hesaba bağlı cihazların listesi (Ayarlar > Bu Hesabın Cihazları kartı).
--- is_current: satır, çağrıyı yapan oturumun cihazına mı ait?
-create or replace function public.network_list_devices(p_session_token text)
-returns jsonb
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  v_agent text;
-  v_session_secret text;
-begin
-  select s.agent_id, s.device_secret into v_agent, v_session_secret
-  from public.network_sessions s
-  where s.session_token = p_session_token
-    and s.expires_at > now();
-
-  if v_agent is null then
-    raise exception 'Oturum süresi dolmuş veya geçersiz.';
-  end if;
-
-  return coalesce(
-    jsonb_agg(
-      jsonb_build_object(
-        'device_id', d.device_id,
-        'label', coalesce(d.label, 'Bilinmeyen cihaz'),
-        'created_at', d.created_at,
-        'last_seen_at', d.last_seen_at,
-        'is_current', (d.device_secret = v_session_secret)
-      ) order by d.last_seen_at desc
-    ),
-    '[]'::jsonb
-  )
-  from public.network_devices d
-  where d.agent_id = v_agent;
-end;
-$$;
-
-revoke all on function public.network_list_devices(text) from public;
-grant execute on function public.network_list_devices(text) to anon, authenticated;
-
-
--- Bir cihazı uzaktan kaldır: cihaz kaydını ve O tarayıcıdaki TÜM oturumları
--- siler. Böylece o tarayıcı bir sonraki istekte "oturum geçersiz" görür.
-create or replace function public.network_revoke_device(
-  p_session_token text,
-  p_device_id text
-)
-returns boolean
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  v_agent text;
-  v_device_secret text;
-begin
-  select agent_id into v_agent
-  from public.network_sessions
-  where session_token = p_session_token
-    and expires_at > now();
-
-  if v_agent is null then
-    raise exception 'Oturum süresi dolmuş veya geçersiz.';
-  end if;
-
-  select device_secret into v_device_secret
-  from public.network_devices
-  where device_id = p_device_id
-    and agent_id = v_agent;
-
-  if v_device_secret is null then
-    return false;
-  end if;
-
-  delete from public.network_devices
-  where device_id = p_device_id
-    and agent_id = v_agent;
-
-  -- O cihazın yaptığı tüm oturumları kapat (uzaktan tarayıcı çıkışı).
-  delete from public.network_sessions
-  where device_secret = v_device_secret;
-
-  return true;
-end;
-$$;
-
-revoke all on function public.network_revoke_device(text, text) from public;
-grant execute on function public.network_revoke_device(text, text) to anon, authenticated;
+revoke all on function public.network_touch_device(text, text) from public;
+grant execute on function public.network_touch_device(text, text) to anon, authenticated;
 
 
 -- ----------------------------------------------------------------------------
@@ -1984,7 +1862,6 @@ grant execute on function public.sync_get_state(text) to anon, authenticated;
 comment on function public.sync_get_state(text) is
   'V3 bulut kaydını döner: revision, save_hash, payload, updated_at. Kayıt yoksa NULL.';
 
-
 -- Kimlik kartı: tam yük (payload) indirmeden "değişmiş mi?" kontrolü.
 -- Yalnızca revision, save_hash, updated_at, device_id döner; payload hariç.
 create or replace function public.sync_get_meta(p_agent_id text)
@@ -2053,7 +1930,6 @@ create or replace function public.sync_commit(
 )
 returns jsonb
 language plpgsql
-security definer
 security definer
 set search_path = public
 as $$
@@ -2281,41 +2157,52 @@ comment on function public.sync_commit(text, bigint, text, text, jsonb, bytea, j
 -- yaratıyor. 5 parametre gönderen eski istemci yine çalışır; eksik parametreler
 -- varsayılan (null) olur.
 drop function if exists public.sync_commit(text, bigint, text, text, jsonb);
+-- ----------------------------------------------------------------------------
+-- notify_poll � tek �a�r�da 3 bildirim sorgusu (NetworkPage polling optimizasyonu)
+-- ----------------------------------------------------------------------------
+create or replace function public.notify_poll(p_agent_id text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_result jsonb;
+begin
+  select jsonb_build_object(
+    'friendships', coalesce((
+      select jsonb_agg(to_jsonb(f) order by f.created_at desc)
+      from public.friendships f
+      where f.requester_id = p_agent_id or f.receiver_id = p_agent_id
+    ), '[]'::jsonb),
+    'recommendations', coalesce((
+      select jsonb_agg(to_jsonb(r)) from (
+        select * from public.recommendations r
+        where r.receiver_id = p_agent_id or r.sender_id = p_agent_id
+        order by r.created_at desc limit 100
+      ) r
+    ), '[]'::jsonb),
+    'unread_messages', coalesce((
+      select jsonb_object_agg(sender_id, cnt)
+      from (
+        select sender_id, count(*)::int as cnt
+        from public.messages
+        where receiver_id = p_agent_id
+          and is_read = false
+          and group_id is null
+        group by sender_id
+      ) m
+    ), '{}'::jsonb)
+  ) into v_result;
+  return v_result;
+end;
+$$;
 
+revoke all on function public.notify_poll(text) from public;
+grant execute on function public.notify_poll(text) to anon, authenticated;
+-- <<< schema/02_functions.sql
 
--- Eski Storage arşivini temizleme (yalnızca app_saves'e taşındıktan sonra).
--- İstemci bu RPC'yi arşiv başarıyla commit edildiğinde çağırır; başka bir
--- kullanıcının henüz taşınmamış arşivi asla silinmez.
--- Eski arşivi Storage API'siyle silme izni.
---
--- ÖNEMLİ: `storage.objects` üzerinde doğrudan SQL DELETE KULLANILMAZ. Supabase,
--- SQL ile silinen nesnelerin fiziksel dosyasını S3'te bırakır (orphan) ve yeni
--- sürümlerde doğrudan SQL DELETE'i trigger ile reddeder. Silme işlemi istemcide
--- `supabase.storage.from('sinevia_saves').remove(...)` ile yapılır; bu politika
--- yalnız kendi `<agentId>.json` arşivini silmesine izin verir.
---
--- Not: Storage API özel başlıkları her sürümde RLS'e taşımayabilir. Bu yüzden
--- otomatik silme başarısız olursa sync bozulmaz; kalan arşivler Dashboard'dan
--- veya `cleanup_legacy_archives.sql` içindeki yönergelerle tek seferde temizlenir.
-drop policy if exists "sinevia_legacy_archive_delete_own" on storage.objects;
-create policy "sinevia_legacy_archive_delete_own"
-on storage.objects
-for delete
-to anon, authenticated
-using (
-  bucket_id = 'sinevia_saves'
-  and name = public.current_agent_id() || '.json'
-  and exists (
-    select 1
-    from public.app_saves s
-    where s.agent_id = public.current_agent_id()
-  )
-);
-
--- Daha önce oluşturulmuş SQL-tabanlı silme fonksiyonu varsa kaldır.
-drop function if exists public.sync_discard_legacy_archive(text, text);
-
-
+-- >>> schema/03_security.sql
 -- ============================================================================
 -- SINEVIA V3 — KANONİK ŞEMA / 03 GÜVENLİK (YETKİLER + RLS + POLICY + TRIGGER)
 -- ============================================================================
@@ -2451,6 +2338,7 @@ alter table public.chat_groups enable row level security;
 alter table public.chat_group_members enable row level security;
 
 -- FRIENDSHIPS
+-- (Yanlış teşhis sonrası eklenen aşırı izinli public politikası kaldırılır.)
 drop policy if exists friendships_select_public on public.friendships;
 drop policy if exists friendships_select_own on public.friendships;
 create policy friendships_select_own
@@ -2826,51 +2714,7 @@ end $$;
 -- ----------------------------------------------------------------------------
 -- Yeni tablo/fonksiyonlar eklendiğinde istemci "Could not find the function ...
 -- in the schema cache" hatası alabilir. Bu bildirim önbelleği hemen yeniler.
--- ----------------------------------------------------------------------------
--- notify_poll — tek çağrıda 3 bildirim sorgusu (NetworkPage polling optimizasyonu)
--- ----------------------------------------------------------------------------
-create or replace function public.notify_poll(p_agent_id text)
-returns jsonb
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  v_result jsonb;
-begin
-  select jsonb_build_object(
-    'friendships', coalesce((
-      select jsonb_agg(to_jsonb(f) order by f.created_at desc)
-      from public.friendships f
-      where f.requester_id = p_agent_id or f.receiver_id = p_agent_id
-    ), '[]'::jsonb),
-    'recommendations', coalesce((
-      select jsonb_agg(to_jsonb(r)) from (
-        select * from public.recommendations r
-        where r.receiver_id = p_agent_id or r.sender_id = p_agent_id
-        order by r.created_at desc limit 100
-      ) r
-    ), '[]'::jsonb),
-    'unread_messages', coalesce((
-      select jsonb_object_agg(sender_id, cnt)
-      from (
-        select sender_id, count(*)::int as cnt
-        from public.messages
-        where receiver_id = p_agent_id
-          and is_read = false
-          and group_id is null
-        group by sender_id
-      ) m
-    ), '{}'::jsonb)
-  ) into v_result;
-  return v_result;
-end;
-$$;
-
-revoke all on function public.notify_poll(text) from public;
-grant execute on function public.notify_poll(text) to anon, authenticated;
-
 notify pgrst, 'reload schema';
-
+-- <<< schema/03_security.sql
 
 commit;

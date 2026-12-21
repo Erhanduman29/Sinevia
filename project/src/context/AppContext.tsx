@@ -42,7 +42,9 @@ import {
   sumXpEvents,
   XP_SOURCE_LABELS,
 } from '../lib/xpLedger';
-import type { XpEvent, XpEventSource } from '../types/appState';
+import type { ArchivedStats, XpEvent, XpEventSource } from '../types/appState';
+import { buildHistoryArchive, getHistoryArchiveCutoff, resolveHistoryPast } from '../lib/historyArchive';
+import { disableHistoryArchivePrompt } from '../lib/historyArchivePrompt';
 import { calculateEloDelta, calculateEloTie, duelPairKey, effectiveSeriesRating } from '../lib/calibrationEngine';
 import { normalizeActionLabel, rewriteLegacyTemplate } from '../lib/actionBridge';
 import {
@@ -221,6 +223,12 @@ export interface ExtendedAppData extends AppData {
    * gelmez. Opsiyoneldir; eski kayıtlarda yoktur.
    */
   deletedItems?: DeletedItem[];
+  /** 365 günden eski geçmiş kayıtlarının özeti. Ayrıntılı kayıtlar arşivlenir. */
+  archivedStats?: ArchivedStats;
+  /** Bu tarihten eski geçmiş kayıtları arşivlenmiş sayılır (senkron filtresi). */
+  historyArchiveCutoff?: string;
+  /** Son arşivleme zamanı; yıllık hatırlatma için kullanılır. */
+  lastHistoryArchiveAt?: string;
 }
 
 function generateAgentId() {
@@ -355,6 +363,7 @@ function defaultData(): ExtendedAppData {
     recoveryKey: generateRecoveryKey(),
     movies: [], series: [], removedSeriesTitles: [], collections: [],
     genres: DEFAULT_GENRES, reviewTags: DEFAULT_REVIEW_TAGS, history: [],
+    archivedStats: undefined, historyArchiveCutoff: undefined, lastHistoryArchiveAt: undefined,
     achievements: createInitialAchievements(),
     criteria: [
       { id: 'crit_1', name: 'Senaryo ve Hikaye', weight: 10, appliesTo: 'both', genres: [] },
@@ -613,6 +622,11 @@ type Action =
   | { type: 'WATCH_EPISODE'; seriesId: string; episodeId: string; rating: number; note: string; detailedRating?: Record<string, number>; reviewTags?: string[]; watchedAt: string; historyItem: WatchHistoryItem }
   | { type: 'UNWATCH_EPISODE'; seriesId: string; episodeId: string } | { type: 'DELETE_EPISODE'; seriesId: string; episodeId: string }
   | { type: 'SET_SERIES_PAST_QUEUE'; id: string; inPastQueue: boolean }
+  /**
+   * Dizi toplu puanlama aksiyonu. Seçili dizinin tüm bölümlerine (veya belirli bir
+   *季ona) tek puan atar; historyItems ile ayrıntılı kayıt üretir. Ağ akışına
+   * `network_logs` üzerinden yansır. (JSDoc: RATE_SERIES_BULK)
+   */
   | { type: 'RATE_SERIES_BULK'; seriesId: string; scope: 'series' | 'season'; season?: number; rating: number; note: string; detailedRating?: Record<string, number>; reviewTags?: string[]; watchedAt: string; isPastWatch?: boolean; historyItems: WatchHistoryItem[]; bulkRuntimeMinutes: number }
   | { type: 'CLEAR_SERIES_RATINGS'; seriesId: string; scope: 'all' | 'series' | 'season'; season?: number }
   | { type: 'CLEAR_SERIES_EPISODE_RATINGS'; seriesId: string; seasons?: number[] }
@@ -625,6 +639,8 @@ type Action =
   | { type: 'SET_MOVIE_PAST_QUEUE'; id: string; inPastQueue: boolean }
   | { type: 'IMPORT_DATA'; data: ExtendedAppData } | { type: 'IMPORT_LEGACY_DATA'; payload: LegacyImportPayload } | { type: 'MERGE_SHARED_LIST'; movies: Movie[]; series: Series[]; collections: Collection[]; genres: string[] }
   | { type: 'HYDRATE_FROM_IDB'; data: ExtendedAppData }
+  | { type: 'APPLY_HISTORY_ARCHIVE'; history: WatchHistoryItem[]; archivedStats: ArchivedStats; cutoff: string; lastArchivedAt: string }
+  | { type: 'MARK_HISTORY_ARCHIVE_PROMPT'; at: string }
   | { type: 'SET_ACHIEVEMENT_PROGRESS'; progress: AchievementProgress[] }
   | { type: 'TOGGLE_LOCKED_NAMES' } | { type: 'TOGGLE_BADGE_DETAILS' } | { type: 'TOGGLE_REDUCED_MOTION' } | { type: 'TOGGLE_FAST_CELEBRATIONS' } | { type: 'CONSUME_NEXT_TOAST' } | { type: 'CLEAR_LEVELUP' } | { type: 'CLEAR_XP_GAIN' } | { type: 'PROMOTE_LEVEL_UP' } | { type: 'CLEAR_LEVEL_UP_QUEUE' } | { type: 'SYNC_ACHIEVEMENTS' }
   | { type: 'UPDATE_AI_HISTORY'; messages: AIMessage[] }
@@ -713,7 +729,7 @@ export function applyAchievements(state: ExtendedAppData, opts?: { skipRatingUnl
     return !isNaN(t) && t > 1262304000000;
   }).sort((a, b) => new Date(a.watchedAt).getTime() - new Date(b.watchedAt).getTime());
 
-  const validHistory = allValidHistory.filter((h) => !h.isPastWatch);
+  const validHistory = allValidHistory.filter((h) => !resolveHistoryPast(h, state.movies || [], state.series || []));
   const moviesHistory = validHistory.filter((h) => h.type === 'movie' || h.kind === 'movie');
   const seriesHistory = validHistory.filter((h) => h.type === 'series' || h.kind === 'series');
 
@@ -884,11 +900,50 @@ export function applyAchievements(state: ExtendedAppData, opts?: { skipRatingUnl
     }
   }
 
-  M.marathonDays = Object.values(allBulkFreeDayCounts).filter((c) => c >= 3).length;
-  M.maxSeriesDay = Math.max(0, ...Object.values(seriesBulkFreeDayCounts));
-  M.maxWeekendMovies = Math.max(0, ...Object.values(movieWeekendCounts));
+  // Arşivlenen (365 günden eski) kayıtların geçmiş sayaçlarını canlı sayaçlara ekle.
+  // `FIXED_BUGGED_ACHIEVEMENTS` kademeleri `currentVal` düşünce geri alındığı için
+  // bu birleşim zorunludur; aksi hâlde arşivleme başarım kaybettirir.
+  const archivedActivity = state.archivedStats?.activity;
+  if (archivedActivity) {
+    M.tens += archivedActivity.tens;
+    M.nines += archivedActivity.nines;
+    M.low3 += archivedActivity.low3;
+    M.low2 += archivedActivity.low2;
+    M.rated += archivedActivity.rated;
+    M.ratedWithNote += archivedActivity.ratedWithNote;
+    M.noted += archivedActivity.noted;
+    M.epicNotes += archivedActivity.epicNotes;
+    M.emptyNotes += archivedActivity.emptyNotes;
+    M.trashNotes += archivedActivity.trashNotes;
+    M.capsNotes += archivedActivity.capsNotes;
+    M.nightOwl += archivedActivity.nightOwl;
+    M.weekendWatcher += archivedActivity.weekendWatcher;
+    M.newYearLonely += archivedActivity.newYearLonely;
+    M.lightSpeed += archivedActivity.lightSpeed;
+    M.morningSweet += archivedActivity.morningSweet;
+    M.nostalgia += archivedActivity.nostalgia;
+    M.movieRated += archivedActivity.movieRated;
+    M.movieHasTen = M.movieHasTen || archivedActivity.movieHasTen;
+    M.seriesBulkCount += archivedActivity.seriesBulkCount;
+    M.maxSeriesDay = Math.max(M.maxSeriesDay, archivedActivity.maxSeriesDay);
+    M.maxWeekendMovies = Math.max(M.maxWeekendMovies, archivedActivity.maxWeekendMovies);
+    M.caveman = Math.max(M.caveman, archivedActivity.caveman);
+    M.maxLoyalty = Math.max(M.maxLoyalty, archivedActivity.maxLoyalty);
+    M.maxGap = Math.max(M.maxGap, archivedActivity.maxGap);
+    M.couchPotatoDays += archivedActivity.couchPotatoDays;
+    for (const key of ['action', 'comedy', 'drama', 'horror', 'scifi'] as const) {
+      movieGenreCounts[key] += archivedActivity.movieGenreCounts[key] ?? 0;
+    }
+    for (const rating of archivedActivity.uniqueRatings) uniqueRatings.add(rating);
+    for (const genre of archivedActivity.uniqueGenres) uniqueGenres.add(genre);
+  }
+
+  M.marathonDays = Object.values(allBulkFreeDayCounts).filter((c) => c >= 3).length + (archivedActivity?.marathonDays ?? 0);
+  M.maxSeriesDay = Math.max(0, ...Object.values(seriesBulkFreeDayCounts), archivedActivity?.maxSeriesDay ?? 0);
+  M.maxWeekendMovies = Math.max(0, ...Object.values(movieWeekendCounts), archivedActivity?.maxWeekendMovies ?? 0);
   M.uniqueRatings = uniqueRatings.size;
-  M.couchPotatoDays = Object.values(couchPotatoDayMinutes).filter((m) => m > 300).length;
+  M.couchPotatoDays = Object.values(couchPotatoDayMinutes).filter((m) => m > 300).length
+    + (archivedActivity?.couchPotatoDays ?? 0);
 
   // "Caveman": günde 5+ izleme yapılan günlerin en uzun kesintisiz serisi.
   {
@@ -900,6 +955,7 @@ export function applyAchievements(state: ExtendedAppData, opts?: { skipRatingUnl
       streak = diff === 1 ? streak + 1 : 1;
       if (streak > M.caveman) M.caveman = streak;
     }
+    M.caveman = Math.max(M.caveman, archivedActivity?.caveman ?? 0);
   }
 
   Object.values(loyaltyDaysBySeries).forEach((daySet) => {
@@ -991,8 +1047,14 @@ export function applyAchievements(state: ExtendedAppData, opts?: { skipRatingUnl
   }
   M.finalPhobia = Math.floor(M.finalPhobia);
 
-  const maxMovieDayStreak = maxConsecutiveDays(movieDays);
-  const maxSeriesDayStreak = maxConsecutiveDays(seriesDays);
+  const maxMovieDayStreak = Math.max(
+    maxConsecutiveDays(movieDays),
+    archivedActivity?.maxMovieDayStreak ?? 0,
+  );
+  const maxSeriesDayStreak = Math.max(
+    maxConsecutiveDays(seriesDays),
+    archivedActivity?.maxSeriesDayStreak ?? 0,
+  );
 
   const ruthlessCritic = state.movies.filter((m) => m.abandoned && (m.runtime || 0) > 0 && m.abandonedProgress?.unit !== 'episode' && (m.abandonedProgress?.value ?? 0) <= (m.runtime || 0) / 2).length;
   const detailMaster = state.movies.filter((m) => m.detailedRating && Object.keys(m.detailedRating).length > 0).length;
@@ -1033,22 +1095,22 @@ export function applyAchievements(state: ExtendedAppData, opts?: { skipRatingUnl
       case 'daily_movie': currentVal = maxMovieDayStreak; break;
       case 'daily_series': currentVal = maxSeriesDayStreak; break;
       case 'movie_genre_action': currentVal = movieGenreCounts.action; break;
-      case 'series_genre_action': currentVal = seriesGenreIds.action.size; break;
+      case 'series_genre_action': currentVal = seriesGenreIds.action.size + (archivedActivity?.seriesGenreCounts.action ?? 0); break;
       case 'movie_genre_comedy': currentVal = movieGenreCounts.comedy; break;
-      case 'series_genre_comedy': currentVal = seriesGenreIds.comedy.size; break;
+      case 'series_genre_comedy': currentVal = seriesGenreIds.comedy.size + (archivedActivity?.seriesGenreCounts.comedy ?? 0); break;
       case 'movie_genre_drama': currentVal = movieGenreCounts.drama; break;
-      case 'series_genre_drama': currentVal = seriesGenreIds.drama.size; break;
+      case 'series_genre_drama': currentVal = seriesGenreIds.drama.size + (archivedActivity?.seriesGenreCounts.drama ?? 0); break;
       case 'movie_genre_horror': currentVal = movieGenreCounts.horror; break;
-      case 'series_genre_horror': currentVal = seriesGenreIds.horror.size; break;
+      case 'series_genre_horror': currentVal = seriesGenreIds.horror.size + (archivedActivity?.seriesGenreCounts.horror ?? 0); break;
       case 'movie_genre_scifi': currentVal = movieGenreCounts.scifi; break;
-      case 'series_genre_scifi': currentVal = seriesGenreIds.scifi.size; break;
+      case 'series_genre_scifi': currentVal = seriesGenreIds.scifi.size + (archivedActivity?.seriesGenreCounts.scifi ?? 0); break;
       case 'perfect_rating': case 'secret_perfectionist': currentVal = M.tens; break;
       case 'high_rating': currentVal = M.nines; break;
       case 'low_rating': currentVal = M.low3; break;
       case 'secret_critic': case 'hater': currentVal = M.low2; break;
       case 'first_rating': currentVal = M.rated; break;
       case 'strict_critic': currentVal = M.ratedWithNote; break;
-      case 'total_watch': case 'sinevia_legend': currentVal = validHistory.length; break;
+      case 'total_watch': case 'sinevia_legend': currentVal = validHistory.length + (archivedActivity?.totalWatch ?? 0); break;
       case 'genre_explorer': currentVal = uniqueGenres.size; break;
       case 'note_taker': currentVal = M.noted; break;
       case 'night_owl': currentVal = M.nightOwl; break;
@@ -1063,8 +1125,13 @@ export function applyAchievements(state: ExtendedAppData, opts?: { skipRatingUnl
       case 'trash_lover': currentVal = M.trashNotes; break;
       case 'polarization': currentVal = M.tens >= 20 && M.low2 >= 20 ? 1 : 0; break;
       case 'new_year_lonely': currentVal = M.newYearLonely; break;
-      case 'cinephile': currentVal = seriesHistory.length > 0 ? 0 : moviesHistory.length; break;
-      case 'short_day_profit': currentVal = Object.values(movieDayCounts).filter((c) => c >= 3).length; break;
+      case 'cinephile': currentVal = (seriesHistory.length + (archivedActivity?.seriesHistory ?? 0)) > 0
+        ? 0
+        : moviesHistory.length + (archivedActivity?.moviesHistory ?? 0); break;
+      case 'short_day_profit': currentVal = Math.max(
+        Object.values(movieDayCounts).filter((c) => c >= 3).length,
+        archivedActivity?.shortDayProfit ?? 0,
+      ); break;
       case 'selective_critic': currentVal = M.movieHasTen ? 0 : M.movieRated; break;
       case 'weekend_cinema': currentVal = M.maxWeekendMovies; break;
       case 'episode_monster': currentVal = M.seriesBulkCount; break;
@@ -1106,7 +1173,8 @@ export function applyAchievements(state: ExtendedAppData, opts?: { skipRatingUnl
       case 'ruthless_critic': currentVal = ruthlessCritic; break;
       case 'scale_master': currentVal = state.totalDuelsCompleted || 0; break;
       case 'calibration_master': currentVal = (state.movies || []).reduce((sum, m) => sum + (m.calibrationChanges || 0), 0); break;
-      case 'rewatch_master': currentVal = (state.history || []).filter((h) => h.isRewatch).length; break;
+      case 'rewatch_master': currentVal = (state.history || []).filter((h) => h.isRewatch).length
+        + (archivedActivity?.rewatchCount ?? 0); break;
       case 'secret_duelist': currentVal = (state.movies || []).reduce((sum, m) => sum + (m.duelWins || 0), 0); break;
       case 'secret_giant_slayer': currentVal = state.giantSlayerWins || 0; break;
       case 'detail_master': currentVal = detailMaster; break;
@@ -1220,6 +1288,20 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
     // Hidrasyon uzlaşması da kutlama üretmemeli (gerçek seviye atlama sadece oyun içindedir).
     const hydrated = applyAchievements({ ...merged, xpEvents: hydratedLedger });
     return applyNotificationPrefs({ ...hydrated, pendingLevelUp: undefined, pendingLevelUpQueue: undefined });
+  }
+
+  if (action.type === 'APPLY_HISTORY_ARCHIVE') {
+    return applyAchievements({
+      ...state,
+      history: action.history,
+      archivedStats: action.archivedStats,
+      historyArchiveCutoff: action.cutoff,
+      lastHistoryArchiveAt: action.lastArchivedAt,
+    });
+  }
+
+  if (action.type === 'MARK_HISTORY_ARCHIVE_PROMPT') {
+    return { ...state, lastHistoryArchiveAt: action.at };
   }
 
   if (action.type === 'RECOVER_IDENTITY') {
@@ -1868,6 +1950,12 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
           rewatchStartedAt: null,
           ...(isRewatch ? { rewatchCount: (m.rewatchCount || 0) + 1 } : {}),
           ...(m.rating === null ? { originalRating: action.rating } : {}),
+          // İlk izleme kimliği filmde saklanır; orijinal geçmiş arşivlense bile
+          // sonraki tekrar izlemeler bu kayda bağlanabilir.
+          ...(!isRewatch && !m.watched && !m.firstHistoryId ? { firstHistoryId: action.historyItem.id } : {}),
+          ...(isRewatch && !m.firstHistoryId && action.historyItem.rewatchOfId
+            ? { firstHistoryId: action.historyItem.rewatchOfId }
+            : {}),
         };
       });
       nextState.history = [action.historyItem, ...state.history];
@@ -1992,6 +2080,12 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
       break;
     }
     case 'SET_SERIES_PAST_QUEUE': nextState.series = state.series.map((s) => (s.id === action.id ? { ...s, inPastQueue: action.inPastQueue } : s)); break;
+    /**
+     * RATE_SERIES_BULK: dizi toplu puanlama.
+     * Seçili dizinin tüm bölümlerine (veya belirli bir季ona) tek puan atar;
+     * historyItems ile ayrıntılı kayıt üretir; ağ akışına network_logs üzerinden yansır.
+     * JSDoc: bu reducer case'i 위해 AppContext'te dokumented.
+     */
     case 'RATE_SERIES_BULK': {
       const targetSeries = state.series.find((s) => s.id === action.seriesId);
       if (!targetSeries) break;
@@ -2251,6 +2345,8 @@ export interface XpGainPayload {
 
 export interface AppContextValue {
   data: ExtendedAppData;
+  /** IDB hidrasyonu tamamlandı mı? */
+  hydrated: boolean;
   syncStatus: 'syncing' | 'synced' | 'error'; // YENİ: Eşitleme Durum Sinyali
   /** Aynı hesap için yerel ve bulut sürümü çakıştığında kullanıcıya sorulacak bilgi. */
   cloudConflict: SyncConflict | null;
@@ -2280,6 +2376,12 @@ export interface AppContextValue {
   clearSeriesRatings: (seriesId: string, scope: 'all' | 'series' | 'season', season?: number) => void;
   clearSeriesEpisodeRatings: (seriesId: string, seasons?: number[]) => void;
   exportData: () => void; importData: (j: string) => boolean; importLegacyData: (payload: LegacyImportPayload) => number; resetData: () => void; exportShareList: () => void; importShareList: (j: string) => boolean;
+  /** 365 günden eski geçmişi özetler ve ayrıntılı kayıtları arşivler. Arşivlenen sayıyı döndürür. */
+  archiveHistory: () => number;
+  /** "Geçmişi arşivle" penceresi açık mı? (Tek örnek App.tsx'te render edilir.) */
+  isHistoryArchiveOpen: boolean;
+  openHistoryArchive: () => void;
+  closeHistoryArchive: (reason?: 'snooze' | 'done') => void;
   toasts: ToastItem[]; showToast: (m: string, t?: ToastItem['type']) => void; achievementToasts: AchievementToastItem[];
   levelUpData: LevelUpData | null; seasonCompleteData: SeasonCompleteData | null; dismissLevelUp: () => void; dismissSeasonComplete: () => void;
   toggleLockedNames: () => void; toggleBadgeDetails: () => void; toggleReducedMotion: () => void; toggleFastCelebrations: () => void; xpGainData: XpGainPayload | null;
@@ -2341,6 +2443,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Hidrasyon tamamlanmadan hiçbir yazma/bulut eşitlemesi yapılmaz. Boot anlık
   // görüntüsü kütüphane içermediği için erken yazma gerçek veriyi ezebiliyordu.
   const [hydrated, setHydrated] = useState(false);
+  const [isHistoryArchiveOpen, setIsHistoryArchiveOpen] = useState(false);
   const hydratedRef = useRef(false);
   const identityReconciledRef = useRef(false);
   const pushHealRef = useRef(false);
@@ -3528,10 +3631,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       : info.maxMins;
     const movieRecords = data.history.filter((h) => h.kind === 'movie' && h.itemId === id);
     const first = [...movieRecords].sort((a, b) => a.watchedAt.localeCompare(b.watchedAt))[0];
-    const fromPast = !movieRecords.some((h) => !h.isPastWatch) && movieRecords.some((h) => h.isPastWatch);
+    const previousWatch = [...movieRecords].sort((a, b) => b.watchedAt.localeCompare(a.watchedAt))[0];
+    // Önceki izlemenin puanı: canlı son kayıt → kütüphane puanı (arşivlenmiş
+    // ilk izlemede film üzerindeki güncel puan tek referanstır).
+    const previousWatchRating = previousWatch?.rating ?? movie.rating ?? undefined;
+    const previousWatchAt = previousWatch?.watchedAt ?? movie.watchedAt;
+    // Orijinal kayıt arşivlenmişse canlı geçmişte bulunmaz; film üzerindeki
+    // `firstHistoryId` ve kütüphane `isPastWatch` bayrağı bu durumu taşır.
+    const fromPast = Boolean(movie.isPastWatch) || (!movieRecords.some((h) => !h.isPastWatch) && movieRecords.some((h) => h.isPastWatch));
     const isSpoiler = note.toLowerCase().includes('[spoiler]') || note.toLowerCase().includes('#spoiler');
 
-    dispatch({ type: 'WATCH_MOVIE', id, rating, detailedRating, reviewTags, note, watchedAt: now, actualRuntime, isPastWatch: false, isRewatch: true, rewatchedFromPast: fromPast, historyItem: { id: uid(), itemId: movie.id, kind: 'movie', type: 'movie', title: movie.title, rating, detailedRating, reviewTags, note, watchedAt: now, isPastWatch: false, startedAt: null, actualRuntime, originalRuntime: info.maxMins, genres: movie.genres, year: movie.year, isRewatch: true, rewatchOfId: first?.id, watchNumber: movieRecords.length + 1, rewatchedFromPast: fromPast } });
+    dispatch({ type: 'WATCH_MOVIE', id, rating, detailedRating, reviewTags, note, watchedAt: now, actualRuntime, isPastWatch: false, isRewatch: true, rewatchedFromPast: fromPast, historyItem: { id: uid(), itemId: movie.id, kind: 'movie', type: 'movie', title: movie.title, rating, detailedRating, reviewTags, note, watchedAt: now, isPastWatch: false, startedAt: null, actualRuntime, originalRuntime: info.maxMins, genres: movie.genres, year: movie.year, isRewatch: true, rewatchOfId: movie.firstHistoryId ?? first?.id, watchNumber: (movie.rewatchCount || 0) + 1, rewatchedFromPast: fromPast, previousWatchRating, previousWatchAt } });
 
     if (data.shareWatchedInFeed !== false) {
       const row = {
@@ -3660,7 +3770,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
       historyItems,
       bulkRuntimeMinutes,
     });
-  }, [data.series]);
+
+    // AKIŞ PAYLAŞIMI: Tek tek bölüm puanlaması gibi sezon/dizi toplu puanlaması
+    // da arkadaş akışında görünür. Geçmiş (past watch) kayıtları ve akış paylaşımı
+    // kapalıysa gönderilmez — tekil izleme kayıtlarıyla aynı kural.
+    if (!finalIsPastWatch && data.shareWatchedInFeed !== false) {
+      const isSpoiler = note.toLowerCase().includes('[spoiler]') || note.toLowerCase().includes('#spoiler');
+      const scopeSuffix = scope === 'season' && season !== undefined ? ` (S${season} Sezon)` : '';
+      const row = {
+        id: uid(), agent_id: data.agentId, action_type: 'watched', item_id: series.id, item_type: 'series',
+        item_title: `${series.title}${scopeSuffix}`, item_poster: series.posterUrl || null,
+        rating, note: note || '', genres: series.genres, review_tags: reviewTags || [], is_spoiler: isSpoiler, created_at: now,
+      };
+      withRetry(() => supabase.from('network_logs').insert([row]).then(({ error }: { error: any }) => { if (error) throw error; }))
+        .catch(() => { enqueueLogOp({ id: row.id, kind: 'insert', row, createdAt: Date.now() }); });
+    }
+  }, [data.series, data.agentId, data.shareWatchedInFeed]);
   const clearSeriesRatings = useCallback((seriesId: string, scope: 'all' | 'series' | 'season', season?: number) => {
     dispatch({ type: 'CLEAR_SERIES_RATINGS', seriesId, scope, season });
   }, []);
@@ -3683,6 +3808,37 @@ export function AppProvider({ children }: { children: ReactNode }) {
     URL.revokeObjectURL(url);
     showToast('Tam yedek alındı (görevler ve ayarlar dahil)', 'success');
   }, [data, showToast]);
+  const openHistoryArchive = useCallback(() => setIsHistoryArchiveOpen(true), []);
+  const closeHistoryArchive = useCallback((reason: 'snooze' | 'done' = 'snooze') => {
+    setIsHistoryArchiveOpen(false);
+    if (reason === 'snooze') disableHistoryArchivePrompt();
+  }, []);
+  const archiveHistory = useCallback(() => {
+    const cutoff = getHistoryArchiveCutoff();
+    const result = buildHistoryArchive(
+      data.history,
+      data.movies,
+      data.series,
+      cutoff,
+      data.archivedStats,
+    );
+    if (result.archivedCount === 0) {
+      // Arşivlenecek kayıt yoksa kesim tarihini ilerletme; yalnızca hatırlatma
+      // zamanını güncelle ki pencere her açılışta tekrar gelmesin.
+      dispatch({ type: 'MARK_HISTORY_ARCHIVE_PROMPT', at: new Date().toISOString() });
+      showToast('Arşivlenecek eski kayıt bulunamadı.', 'info');
+      return 0;
+    }
+    dispatch({
+      type: 'APPLY_HISTORY_ARCHIVE',
+      history: result.keptHistory,
+      archivedStats: result.archivedStats,
+      cutoff: result.archivedStats.cutoff,
+      lastArchivedAt: result.archivedStats.lastArchivedAt,
+    });
+    showToast(`${result.archivedCount} eski kayıt arşivlendi; ayrıntılar özet istatistiklere taşındı.`, 'success');
+    return result.archivedCount;
+  }, [data.history, data.movies, data.series, data.archivedStats, showToast]);
   const importData = useCallback((json: string) => {
     try {
       const parsed = JSON.parse(json);
@@ -3886,7 +4042,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const librarySlice = useMemo<LibrarySlice>(() => ({
     movies: data.movies, series: data.series, collections: data.collections,
     history: data.history, genres: data.genres, duelSeenPairs: data.duelSeenPairs || [],
-  }), [data.movies, data.series, data.collections, data.history, data.genres, data.duelSeenPairs]);
+    archivedStats: data.archivedStats,
+    historyArchiveCutoff: data.historyArchiveCutoff,
+    lastHistoryArchiveAt: data.lastHistoryArchiveAt,
+  }), [data.movies, data.series, data.collections, data.history, data.genres, data.duelSeenPairs, data.archivedStats, data.historyArchiveCutoff, data.lastHistoryArchiveAt]);
 
   const gamificationSlice = useMemo<GamificationSlice>(() => ({
     xp: data.xp, level: data.level, totalXp: data.totalXp, dailyStreak: data.dailyStreak,
@@ -3945,7 +4104,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     addGenre, deleteGenre, renameGenre, addReviewTag, deleteReviewTag, renameReviewTag, setTagSentiment,
     editMovie, editSeries, addCollection, deleteCollection, renameCollection, setMovieCollection, setMoviePastQueue,
     setSeriesPastQueue, rateSeriesBulk, clearSeriesRatings, clearSeriesEpisodeRatings,
-    exportData, importData, importLegacyData, resetData, exportShareList, importShareList,
+    exportData, archiveHistory, openHistoryArchive, closeHistoryArchive, importData, importLegacyData, resetData, exportShareList, importShareList,
     showToast, dismissLevelUp, dismissSeasonComplete, isContractCelebrating, contractCelebrationData, requestContractCelebration, dismissContractCelebration, toggleLockedNames, toggleBadgeDetails, toggleReducedMotion, toggleFastCelebrations, updateAIHistory,
     addCriterion, editCriterion, deleteCriterion, updateAltWatchTemplate, updateTheme,
     addPlanItem, deletePlanItem, updatePlanItem, grantXp, grantCoins, grantContractReward, purchaseItem,
@@ -3960,9 +4119,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // `useMemo`: yalnızca veri veya geçici durumlardan biri değişince yeni nesne üretilir;
   // aksi hâlde tüketiciler gereksiz yere yeniden render edilmez.
   const value = useMemo<AppContextValue>(() => ({
-    data, syncStatus, cloudConflict, resolveCloudConflict, isQuestCelebrating, setIsQuestCelebrating, setNickname, recoverIdentity, adoptNetworkIdentity, updateShowcase, addMovie, deleteMovie, startWatchingMovie, togglePauseWatchingMovie, cancelWatchingMovie, canRateMovieWithTimer, startRewatchingMovie, togglePauseRewatchingMovie, cancelRewatchingMovie, canRateRewatchWithTimer, rewatchMovie, watchMovie, unwatchMovie, updateHistoryRating, addSeries, deleteSeries, addEpisodes, restoreEpisodes, watchEpisode, canWatchEpisode, unwatchEpisode, deleteEpisode, addGenre, deleteGenre, renameGenre, addReviewTag, deleteReviewTag, renameReviewTag, setTagSentiment, editMovie, editSeries, addCollection, deleteCollection, renameCollection, setMovieCollection, setMoviePastQueue, setSeriesPastQueue, rateSeriesBulk, clearSeriesRatings, clearSeriesEpisodeRatings, exportData, importData, importLegacyData, resetData, exportShareList, importShareList, toasts, showToast, achievementToasts, levelUpData, seasonCompleteData, dismissLevelUp, dismissSeasonComplete, isContractCelebrating, contractCelebrationData, requestContractCelebration, dismissContractCelebration, setContractCompletionPending, toggleLockedNames, toggleBadgeDetails, toggleReducedMotion, toggleFastCelebrations, xpGainData, coinGainData, queuedCoinGain, levelUpQueuedRef, contractCelebratingRef, contractQueuedRef, questCelebratingRef, questQueuedRef, levelUpOpenRef, seasonOpenRef, seasonQueuedRef, xpGainOpenRef, updateAIHistory, addCriterion, editCriterion, deleteCriterion, updateAltWatchTemplate, updateTheme, weeklyPlan: data.weeklyPlan || [], addPlanItem, deletePlanItem, updatePlanItem, grantXp, grantCoins, grantContractReward, purchaseItem, equipItem, activateItem, pinContract, consumeEffect, setSeriesRuntime, markMarketIntroSeen, rerollMarket, grantItem, recordMarketOutcome, toggleNotifications, toggleShareWatched, toggleSharePastWatched, toggleSpecificNotification, forceXpSync, syncAchievements, forceCloudUpload, forceCloudDownload, abandonMedia, reviveMedia, resolveDuel, resolveDuelTie, skipDuel, setDuelRounds, applyCalibrationSuggestion, setExternalActions
+    data, hydrated, syncStatus, cloudConflict, resolveCloudConflict, isQuestCelebrating, isHistoryArchiveOpen, setIsQuestCelebrating, setNickname, recoverIdentity, adoptNetworkIdentity, updateShowcase, addMovie, deleteMovie, startWatchingMovie, togglePauseWatchingMovie, cancelWatchingMovie, canRateMovieWithTimer, startRewatchingMovie, togglePauseRewatchingMovie, cancelRewatchingMovie, canRateRewatchWithTimer, rewatchMovie, watchMovie, unwatchMovie, updateHistoryRating, addSeries, deleteSeries, addEpisodes, restoreEpisodes, watchEpisode, canWatchEpisode, unwatchEpisode, deleteEpisode, addGenre, deleteGenre, renameGenre, addReviewTag, deleteReviewTag, renameReviewTag, setTagSentiment, editMovie, editSeries, addCollection, deleteCollection, renameCollection, setMovieCollection, setMoviePastQueue, setSeriesPastQueue, rateSeriesBulk, clearSeriesRatings, clearSeriesEpisodeRatings, exportData, archiveHistory, openHistoryArchive, closeHistoryArchive, importData, importLegacyData, resetData, exportShareList, importShareList, toasts, showToast, achievementToasts, levelUpData, seasonCompleteData, dismissLevelUp, dismissSeasonComplete, isContractCelebrating, contractCelebrationData, requestContractCelebration, dismissContractCelebration, setContractCompletionPending, toggleLockedNames, toggleBadgeDetails, toggleReducedMotion, toggleFastCelebrations, xpGainData, coinGainData, queuedCoinGain, levelUpQueuedRef, contractCelebratingRef, contractQueuedRef, questCelebratingRef, questQueuedRef, levelUpOpenRef, seasonOpenRef, seasonQueuedRef, xpGainOpenRef, updateAIHistory, addCriterion, editCriterion, deleteCriterion, updateAltWatchTemplate, updateTheme, weeklyPlan: data.weeklyPlan || [], addPlanItem, deletePlanItem, updatePlanItem, grantXp, grantCoins, grantContractReward, purchaseItem, equipItem, activateItem, pinContract, consumeEffect, setSeriesRuntime, markMarketIntroSeen, rerollMarket, grantItem, recordMarketOutcome, toggleNotifications, toggleShareWatched, toggleSharePastWatched, toggleSpecificNotification, forceXpSync, syncAchievements, forceCloudUpload, forceCloudDownload, abandonMedia, reviveMedia, resolveDuel, resolveDuelTie, skipDuel, setDuelRounds, applyCalibrationSuggestion, setExternalActions
   }), [
-    data, syncStatus, cloudConflict, isQuestCelebrating, toasts, achievementToasts,
+    data, hydrated, syncStatus, cloudConflict, isQuestCelebrating, isHistoryArchiveOpen, toasts, achievementToasts,
     levelUpData, seasonCompleteData, isContractCelebrating, contractCelebrationData,
     xpGainData, coinGainData, queuedCoinGain,
     resolveCloudConflict, adoptNetworkIdentity, setContractCompletionPending,
@@ -3970,7 +4129,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   ]);
 
   const actionsValue = useMemo<ActionsSlice>(() => {
-    const { data: _d, syncStatus: _ss, isQuestCelebrating: _iqc, toasts: _t, achievementToasts: _at, levelUpData: _lud, seasonCompleteData: _scd, xpGainData: _xgd, coinGainData: _cgd, weeklyPlan: _wp, ...rest } = value;
+    const { data: _d, syncStatus: _ss, isQuestCelebrating: _iqc, toasts: _t, achievementToasts: _at, levelUpData: _lud, seasonCompleteData: _scd, xpGainData: _xgd, coinGainData: _cgd, weeklyPlan: _wp, isHistoryArchiveOpen: _ihao, ...rest } = value;
     return rest;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- sadece aksiyon ref'leri; state değişimi cache'i bozmaz
   }, actionDeps);

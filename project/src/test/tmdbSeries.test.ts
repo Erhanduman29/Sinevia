@@ -1,5 +1,6 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { searchTMDBSeries } from '../lib/tmdb';
+import { tmdbGet } from '../lib/edgeApi';
 
 // ============================================================================
 // TMDB DİZİ ARAMA (searchTMDBSeries) — Dönüşüm, yedekleme ve hata güvenliği
@@ -41,22 +42,25 @@ const mockSeriesDetailData = {
   },
 };
 
+vi.mock('../lib/edgeApi', () => ({
+  tmdbGet: vi.fn(),
+}));
+
 describe('TMDB DİZİ ENTEGRASYON TESTLERİ', () => {
   beforeEach(() => {
-    global.fetch = vi.fn().mockImplementation((url: string) => {
-      if (url.includes('/search/tv')) {
-        return Promise.resolve({ ok: true, json: () => Promise.resolve(mockSeriesSearchData) });
+    vi.resetAllMocks();
+    (tmdbGet as any).mockImplementation(async (path: string, params?: any) => {
+      if (path === '/search/tv') {
+        return mockSeriesSearchData;
       }
-      const detailMatch = url.match(/\/tv\/(\d+)\?/);
-      if (detailMatch) {
-        const id = Number(detailMatch[1]);
-        if (id === 1399) {
-          return Promise.resolve({ ok: true, json: () => Promise.resolve(mockSeriesDetailData) });
-        }
-        // Detay verisi olmayan diziler boş obje döner (yedek dal testleri)
-        return Promise.resolve({ ok: true, json: () => Promise.resolve({}) });
+      if (path === '/tv/1399') {
+        return mockSeriesDetailData;
       }
-      return Promise.resolve({ ok: false });
+      // Detay verisi olmayan diziler boş obje döner (yedek dal testleri)
+      if (path.startsWith('/tv/')) {
+        return {};
+      }
+      throw new Error('Not found');
     });
   });
 
@@ -91,16 +95,13 @@ describe('TMDB DİZİ ENTEGRASYON TESTLERİ', () => {
 
   test('detay isteği boş dönerse yedek değerler devreye girmeli (sezon=[10], tür id’den)', async () => {
     // 1399 dışındaki id'ler boş detay döner
-    global.fetch = vi.fn().mockImplementation((url: string) => {
-      if (url.includes('/search/tv')) {
-        return Promise.resolve({
-          ok: true,
-          json: () => Promise.resolve({
-            results: [{ id: 99, name: 'Bilinmeyen Dizi', first_air_date: '2020-01-01', genre_ids: [18] }],
-          }),
-        });
+    (tmdbGet as any).mockImplementation(async (path: string, params?: any) => {
+      if (path === '/search/tv') {
+        return {
+          results: [{ id: 99, name: 'Bilinmeyen Dizi', first_air_date: '2020-01-01', genre_ids: [18] }],
+        };
       }
-      return Promise.resolve({ ok: true, json: () => Promise.resolve({}) });
+      return {};
     });
 
     const results = await searchTMDBSeries('Bilinmeyen');
@@ -119,11 +120,11 @@ describe('TMDB DİZİ ENTEGRASYON TESTLERİ', () => {
       genre_ids: [],
     }));
 
-    global.fetch = vi.fn().mockImplementation((url: string) => {
-      if (url.includes('/search/tv')) {
-        return Promise.resolve({ ok: true, json: () => Promise.resolve({ results: many }) });
+    (tmdbGet as any).mockImplementation(async (path: string, params?: any) => {
+      if (path === '/search/tv') {
+        return { results: many };
       }
-      return Promise.resolve({ ok: true, json: () => Promise.resolve({}) });
+      return {};
     });
 
     const results = await searchTMDBSeries('Dizi');
@@ -133,13 +134,13 @@ describe('TMDB DİZİ ENTEGRASYON TESTLERİ', () => {
   });
 
   test('API hata verdiğinde (ok:false) boş dizi dönmeli', async () => {
-    global.fetch = vi.fn().mockResolvedValue({ ok: false });
+    (tmdbGet as any).mockRejectedValue(new Error('API error'));
     const results = await searchTMDBSeries('Test');
     expect(results).toEqual([]);
   });
 
   test('fetch tamamen patlarsa çökmemeli, boş dizi dönmeli', async () => {
-    global.fetch = vi.fn().mockRejectedValue(new Error('network down'));
+    (tmdbGet as any).mockRejectedValue(new Error('network down'));
     const results = await searchTMDBSeries('Test');
     expect(results).toEqual([]);
   });

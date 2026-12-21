@@ -163,16 +163,17 @@ const ACHV_SOLID_CSS = `
     box-shadow:0 16px 36px -18px rgba(0,0,0,.95);
   }
   .achv-card.is-locked:hover{
-    background:#0F0F17;
+    background:#0E0E14;
     border-color:#2D2D3F;
-    border-left-color:var(--tier-solid);
+    border-left-color:#3A3A46;
   }
   .achv-card:hover .achv-emblem-stage{
     transform:scale(1.08);
   }
+  /* Kilitli kart hover'da renklenmez; soluk/gri kalır. */
   .achv-card.is-locked:hover .achv-emblem-stage{
-    opacity:1;
-    filter:saturate(1);
+    opacity:.55;
+    filter:grayscale(1) saturate(0) brightness(.9);
   }
   /* PREMIUM: kazanılan kupada tek seferlik altın ışık süpürmesi */
   .achv-card.is-open:hover::after{
@@ -200,9 +201,9 @@ const ACHV_SOLID_CSS = `
   100%{ left:130%; opacity:0; }
 }
 .achv-card.is-locked{
-  background:#0A0A0F;
-  border-color:#1B1B26;
-  border-left-color:var(--tier-solid);
+  background:#09090D;
+  border-color:#1E1E28;
+  border-left-color:#34343F;
 }
 
 /* 3 Katmanlı Özel Vektörel Arma Yuvası */
@@ -219,8 +220,8 @@ const ACHV_SOLID_CSS = `
   transition:transform .25s ease, opacity .25s ease, filter .25s ease;
 }
 .achv-card.is-locked .achv-emblem-stage{
-  opacity:.68;
-  filter:saturate(.65);
+  opacity:.55;
+  filter:grayscale(1) saturate(0) brightness(.9);
 }
 .achv-status-pip{
   position:absolute;
@@ -328,6 +329,17 @@ const ACHV_SOLID_CSS = `
   background:var(--tier-bar-gradient);
   transition:width .6s ease;
 }
+/* Kilitli başarımlar: kademe rengi yok, tamamen gri/solgun görünüm. */
+.achv-card.is-locked .achv-tier-tag,
+.achv-card.is-locked .achv-xp-pill,
+.achv-card.is-locked .achv-xp-pill-sm,
+.achv-card.is-locked .achv-coin-chip{
+  filter:grayscale(1) saturate(0);
+  opacity:.62;
+}
+.achv-card.is-locked .achv-tier-dot{ background:#52525B; }
+.achv-card.is-locked .achv-track{ background:#141419; }
+.achv-card.is-locked .achv-fill{ background:#4A4A58; }
 
 /* Arama ve Filtre Kontrolleri */
 .achv-search{
@@ -450,10 +462,24 @@ const ACHV_SOLID_CSS = `
 .achv-modal-emblem-stage{
   transition:transform .25s ease, opacity .25s ease, filter .25s ease;
 }
-.achv-modal-card.is-locked .achv-modal-emblem-stage{
-  opacity:.7;
-  filter:saturate(.65);
+.achv-modal-card.is-locked{
+  background:#09090D;
+  border-color:#1E1E28;
+  border-left-color:#34343F;
 }
+.achv-modal-card.is-locked .achv-modal-emblem-stage{
+  opacity:.55;
+  filter:grayscale(1) saturate(0) brightness(.9);
+}
+.achv-modal-card.is-locked .achv-tier-tag,
+.achv-modal-card.is-locked .achv-xp-pill,
+.achv-modal-card.is-locked .achv-coin-chip{
+  filter:grayscale(1) saturate(0);
+  opacity:.62;
+}
+.achv-modal-card.is-locked .achv-tier-dot{ background:#52525B; }
+.achv-modal-card.is-locked .achv-modal-track{ background:#141419; }
+.achv-modal-card.is-locked .achv-modal-fill{ background:#4A4A58; }
 .achv-modal-track{
   position:relative;
   overflow:hidden;
@@ -503,6 +529,34 @@ const ACHV_SOLID_CSS = `
 type SortMode = 'newest' | 'oldest' | 'az' | 'za';
 type FilterMode = 'all' | 'unlocked' | 'locked';
 type ViewTab = 'trophies' | 'quests' | 'titles' | 'xp';
+
+const ACHV_VIEW_STORAGE = {
+  tab: 'sinevia_achievements_tab',
+  tier: 'sinevia_achievements_tier',
+  sort: 'sinevia_achievements_sort',
+  filter: 'sinevia_achievements_filter',
+} as const;
+
+function readStoredChoice<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw && (allowed as readonly string[]).includes(raw) ? (raw as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStoredChoice(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* localStorage kapalıysa sessizce yoksay */
+  }
+}
+
+const VIEW_TABS: readonly ViewTab[] = ['trophies', 'quests', 'titles', 'xp'];
+const SORT_MODES: readonly SortMode[] = ['newest', 'oldest', 'az', 'za'];
+const FILTER_MODES: readonly FilterMode[] = ['all', 'unlocked', 'locked'];
 
 /** Kazanım tarihini tam biçimde gösterir: gün + ay + yıl + saat + dakika */
 function formatDateTime(dateString: string) {
@@ -682,7 +736,7 @@ function AchievementDetailModal({
                   )}
                 </div>
 
-                <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-tight mt-2">
+                <h3 className={`text-xl sm:text-2xl font-black tracking-tight leading-tight mt-2 ${isLocked ? 'text-zinc-300' : 'text-white'}`}>
                   {displayName}
                 </h3>
 
@@ -697,7 +751,7 @@ function AchievementDetailModal({
             </div>
 
             {/* AÇIKLAMA */}
-            <p className="text-sm leading-relaxed text-zinc-300 border-t border-[#1E1E2A] pt-3">
+            <p className={`text-sm leading-relaxed border-t border-[#1E1E2A] pt-3 ${isLocked ? 'text-zinc-500' : 'text-zinc-300'}`}>
               {isLocked && !isTestMode
                 ? 'Bu kupanın sırrını çözmek için keşfetmeye devam et.'
                 : parsedDesc}
@@ -708,9 +762,9 @@ function AchievementDetailModal({
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-bold text-zinc-400 font-mono">
-                    İlerleme: <strong className="text-white">{current}</strong> / {target}
+                    İlerleme: <strong className="text-zinc-200">{current}</strong> / {target}
                   </span>
-                  <span className="font-mono font-black text-xs" style={{ color: vis.solid }}>
+                  <span className="font-mono font-black text-xs text-zinc-500">
                     %{percentage}
                   </span>
                 </div>
@@ -718,7 +772,7 @@ function AchievementDetailModal({
                   <div className="achv-modal-fill" style={{ width: `${percentage}%` }} />
                 </div>
                 <p className="text-[10px] font-bold uppercase tracking-widest text-ink-500">
-                  {target} hedefine ulaşıldığında kupa açılacak
+                  {Math.max(0, target - current)} kaldı · {target} hedefine ulaşıldığında kupa açılacak
                 </p>
               </div>
             ) : (
@@ -746,14 +800,29 @@ function AchievementDetailModal({
 export default function AchievementsPage() {
   const { totalXp, achievements, level, xpEvents } = useGamification();
   const { showLockedNames } = useSettings();
-  const [activeTab, setActiveTab] = useState<ViewTab>('trophies');
-  const [activeTier, setActiveTier] = useState<string | null>(null);
-  const [sortMode, setSortMode] = useState<SortMode>('newest');
-  const [filterMode, setFilterMode] = useState<FilterMode>('all');
+  const [activeTab, setActiveTab] = useState<ViewTab>(() => readStoredChoice(ACHV_VIEW_STORAGE.tab, VIEW_TABS, 'trophies'));
+  const [activeTier, setActiveTier] = useState<string | null>(() => {
+    try {
+      const raw = localStorage.getItem(ACHV_VIEW_STORAGE.tier);
+      return raw && raw.length > 0 ? raw : null;
+    } catch {
+      return null;
+    }
+  });
+  const [sortMode, setSortMode] = useState<SortMode>(() => readStoredChoice(ACHV_VIEW_STORAGE.sort, SORT_MODES, 'newest'));
+  const [filterMode, setFilterMode] = useState<FilterMode>(() => readStoredChoice(ACHV_VIEW_STORAGE.filter, FILTER_MODES, 'all'));
   const [search, setSearch] = useState('');
   const [mobileSortOpen, setMobileSortOpen] = useState(false);
   // Detay penceresi (modal) — seçili başarım
   const [selectedAch, setSelectedAch] = useState<AchievementDisplayItem | null>(null);
+
+  // Sekme/filtre tercihlerini hatırla (cihaz bazlı).
+  useEffect(() => {
+    writeStoredChoice(ACHV_VIEW_STORAGE.tab, activeTab);
+    writeStoredChoice(ACHV_VIEW_STORAGE.sort, sortMode);
+    writeStoredChoice(ACHV_VIEW_STORAGE.filter, filterMode);
+    writeStoredChoice(ACHV_VIEW_STORAGE.tier, activeTier ?? '');
+  }, [activeTab, sortMode, filterMode, activeTier]);
 
   // MODAL: Escape ile kapatma + arka plan kaydırmasını kilitle
   useEffect(() => {
@@ -1569,7 +1638,7 @@ export default function AchievementsPage() {
                         <div className="flex items-center justify-between gap-1.5 sm:block">
                           <h3
                             className={`min-w-0 flex-1 sm:mt-1.5 text-[12px] sm:text-[16.5px] font-black tracking-tight leading-tight sm:leading-snug line-clamp-1 sm:line-clamp-2 min-h-0 sm:min-h-[2.6rem] ${
-                              isLocked ? 'text-zinc-100' : 'text-white'
+                              isLocked ? 'text-zinc-400' : 'text-white'
                             }`}
                           >
                             {displayName}
@@ -1579,7 +1648,7 @@ export default function AchievementsPage() {
 
                         <p
                           className={`hidden sm:block text-[13px] leading-relaxed mt-1 line-clamp-2 min-h-[2.5rem] ${
-                            isLocked ? 'text-zinc-400' : 'text-zinc-300'
+                            isLocked ? 'text-zinc-500' : 'text-zinc-300'
                           }`}
                         >
                           {isLocked && !isTestMode
@@ -1592,10 +1661,10 @@ export default function AchievementsPage() {
                           {isLocked ? (
                             <>
                               <span className="truncate">
-                                İlerleme: <strong className="text-white">{current}</strong> / {target}
+                                İlerleme: <strong className="text-zinc-200">{current}</strong> / {target}
                               </span>
-                              <span className="ml-auto shrink-0" style={{ color: vis.solid }}>
-                                %{percentage}
+                              <span className="ml-auto shrink-0 text-zinc-500">
+                                {Math.max(0, target - current)} kaldı · %{percentage}
                               </span>
                             </>
                           ) : (
@@ -1627,11 +1696,14 @@ export default function AchievementsPage() {
                       <div className="hidden sm:block pt-2.5 border-t border-[#1E1E2A] space-y-1.5">
                         <div className="flex items-center justify-between gap-1 text-[10px] sm:text-xs">
                           <span className="font-bold text-zinc-400 font-mono truncate">
-                            İlerleme: <strong className="text-white">{current}</strong> / {target}
+                            İlerleme: <strong className="text-zinc-200">{current}</strong> / {target}
                           </span>
                           <span className="flex items-center gap-2 shrink-0">
+                            <span className="text-[10px] font-bold text-zinc-500 whitespace-nowrap">
+                              {Math.max(0, target - current)} kaldı
+                            </span>
                             <span className="achv-xp-pill">+{a.tier.xp} XP</span>
-                            <span className="font-mono font-black text-[10px] sm:text-xs" style={{ color: vis.solid }}>
+                            <span className="font-mono font-black text-[10px] sm:text-xs text-zinc-500">
                               %{percentage}
                             </span>
                           </span>

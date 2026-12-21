@@ -2,7 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { applyAchievements, rootReducer, type ExtendedAppData } from '../context/AppContext';
 import { ACHIEVEMENT_DEFS } from '../lib/achievements';
 import { roundHalfRating } from '../lib/rating';
-import { REWATCH_COOLDOWN_MS, getRewatchCooldown } from '../lib/rewatch';
+import { REWATCH_COOLDOWN_MS, getRewatchCooldown, resolvePreviousWatch } from '../lib/rewatch';
+import { emptyArchivedScope, emptyArchivedStats } from '../lib/historyArchive';
 import type { Movie, WatchHistoryItem } from '../types';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -91,6 +92,67 @@ describe('Tekrar izleme bekleme süresi', () => {
     const rewatch = { ...watch('h2', 'm1', now - 2 * DAY), isRewatch: true };
     const history = [watch('h1', 'm1', now - 40 * DAY), rewatch];
     expect(getRewatchCooldown(history, 'm1', now).canRewatch).toBe(false);
+  });
+});
+
+describe('Önceki izleme puanı çözümleme', () => {
+  const now = Date.UTC(2026, 10, 7, 12, 0, 0);
+  const rewatch = (overrides: Partial<WatchHistoryItem> = {}): WatchHistoryItem => ({
+    ...watch('h2', 'm1', now),
+    isRewatch: true,
+    ...overrides,
+  });
+  const movie = { id: 'm1', title: 'Film', originalRating: 6 } as unknown as Movie;
+
+  test('yeni kayıtta previousWatchRating doğrudan kullanılır', () => {
+    const item = rewatch({
+      previousWatchRating: 8.5,
+      previousWatchAt: new Date(now - 40 * DAY).toISOString(),
+    });
+    expect(resolvePreviousWatch(item, [item], movie, undefined)).toEqual({
+      rating: 8.5,
+      watchedAt: new Date(now - 40 * DAY).toISOString(),
+    });
+  });
+
+  test('rewatchOfId ile bağlı canlı kayıt bulunur', () => {
+    const original = { ...watch('h1', 'm1', now - 40 * DAY), rating: 7.5 };
+    const item = rewatch({ rewatchOfId: 'h1' });
+    expect(resolvePreviousWatch(item, [item, original], movie, undefined)?.rating).toBe(7.5);
+  });
+
+  test('aynı filmin önceki canlı kaydı kullanılır', () => {
+    const older = { ...watch('h0', 'm1', now - 90 * DAY), rating: 5 };
+    const previous = { ...watch('h1', 'm1', now - 40 * DAY), rating: 9 };
+    const item = rewatch();
+    expect(resolvePreviousWatch(item, [item, older, previous], movie, undefined)?.rating).toBe(9);
+  });
+
+  test('orijinal arşivdeyse topRated özetinden bulunur', () => {
+    const archived = emptyArchivedStats('cutoff', 'now');
+    archived.years['2025'] = {
+      year: 2025,
+      current: emptyArchivedScope(),
+      past: emptyArchivedScope(),
+      topRated: [{
+        id: 'h1', itemId: 'm1', kind: 'movie', title: 'Film', rating: 8,
+        watchedAt: new Date(now - 400 * DAY).toISOString(),
+      }],
+    };
+    const item = rewatch({ rewatchOfId: 'h1' });
+    const result = resolvePreviousWatch(item, [item], { ...movie, originalRating: undefined } as Movie, archived);
+    expect(result?.rating).toBe(8);
+    expect(result?.fromArchive).toBe(true);
+  });
+
+  test('son çare movie.originalRating; rewatch olmayan kayıtta null', () => {
+    const item = rewatch();
+    expect(resolvePreviousWatch(item, [item], movie, undefined)).toEqual({
+      rating: 6,
+      watchedAt: undefined,
+      fromArchive: true,
+    });
+    expect(resolvePreviousWatch({ ...item, isRewatch: false }, [item], movie, undefined)).toBeNull();
   });
 });
 

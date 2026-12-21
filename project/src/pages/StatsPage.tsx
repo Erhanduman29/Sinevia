@@ -5,6 +5,7 @@ import {
   Compass, Sun, Sunset, Moon, Coffee, Globe, Trophy, StickyNote, Zap, Tag, Gauge, FastForward, History, Hexagon, Skull,
   Swords, Scale, ArrowUp, ArrowDown, AlertTriangle, Repeat
 } from 'lucide-react';
+import { useApp } from '../context/AppContext';
 import { useLibrary, useGamification, useSettings, useActions } from '../context/slices';
 import { useTutorial } from '../context/TutorialContext';
 import { useComputedStats } from '../lib/selectorHooks';
@@ -738,6 +739,7 @@ function WatchMap({ history }: { history: WatchHistoryItem[] }) {
 }
 
 export default function StatsPage() {
+  const { data } = useApp();
   const { movies, series, collections, history } = useLibrary();
   const { achievements, totalXp, dailyStreak } = useGamification();
   const { criteria, duelRounds } = useSettings();
@@ -781,7 +783,7 @@ export default function StatsPage() {
     return { ratingChangeCount: changed.length, lastRatingChange: latest };
   }, [history]);
 
-  const stats = useComputedStats(movies, series, criteria, history, collections, statsMode);
+  const stats = useComputedStats(movies, series, criteria, history, collections, statsMode, data.archivedStats);
 
   // GELİŞMİŞ PUAN DAĞILIMI & SPEKTRUM ANALİZİ
   const ratingAnalytics = useMemo(() => {

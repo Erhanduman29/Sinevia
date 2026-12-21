@@ -6,7 +6,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { normalize } from '../lib/utils';
 import { handleImgFallback } from '../lib/selectors';
-import { TMDB_API_KEY } from '../lib/tmdb';
+import { tmdbGet } from '../lib/edgeApi';
 import ConfirmDialog from './ConfirmDialog';
 
 const MOVIE_GENRES = [
@@ -89,8 +89,6 @@ export default function BulkAddModal({
   const [importProgress, setImportProgress] = useState(0);
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
 
-  const API_KEY = TMDB_API_KEY;
-
   const libraryLookup = useMemo(() => {
     const movieTmdbIds = new Map<number, { watched: boolean; isPastWatch?: boolean }>();
     const movieTitles = new Map<string, { watched: boolean; isPastWatch?: boolean }>();
@@ -164,9 +162,7 @@ export default function BulkAddModal({
   const fetchPersonCredits = async (personId: number, mediaType: MediaType): Promise<TMDBItem[]> => {
     try {
       const endpoint = mediaType === 'movie' ? 'movie_credits' : 'tv_credits';
-      const res = await fetch(`https://api.themoviedb.org/3/person/${personId}/${endpoint}?api_key=${API_KEY}&language=tr-TR`);
-      if (!res.ok) return [];
-      const credits = await res.json();
+      const credits = await tmdbGet(`/person/${personId}/${endpoint}`, { language: 'tr-TR' });
 
       const castItems: TMDBItem[] = credits.cast || [];
       const crewItems: TMDBItem[] = (credits.crew || []).filter(
@@ -204,13 +200,11 @@ export default function BulkAddModal({
         }
 
         if (query.trim().length > 1) {
-          const titleUrl = `https://api.themoviedb.org/3/search/${activeTab}?api_key=${API_KEY}&query=${encodeURIComponent(query)}&language=tr-TR&page=${page}`;
-
           if (page === 1) {
-            const personUrl = `https://api.themoviedb.org/3/search/person?api_key=${API_KEY}&query=${encodeURIComponent(query)}&language=tr-TR&page=1`;
-            const [titleRes, personRes] = await Promise.all([fetch(titleUrl), fetch(personUrl)]);
-            const titleJson = await titleRes.json();
-            const personJson = await personRes.json();
+            const [titleJson, personJson] = await Promise.all([
+              tmdbGet(`/search/${activeTab}`, { query, language: 'tr-TR', page: 1 }),
+              tmdbGet('/search/person', { query, language: 'tr-TR', page: 1 }),
+            ]);
 
             const peopleList: TMDBPerson[] = (personJson.results || []).slice(0, 6);
             setMatchedPeople(peopleList);
@@ -232,8 +226,7 @@ export default function BulkAddModal({
             setResults(combinedResults);
             setTotalPages(titleJson.total_pages || 1);
           } else {
-            const res = await fetch(titleUrl);
-            const json = await res.json();
+            const json = await tmdbGet(`/search/${activeTab}`, { query, language: 'tr-TR', page });
             setResults((prev) => {
               const existingIds = new Set(prev.map((p) => p.id));
               const incoming = (json.results || []).filter((r: TMDBItem) => !existingIds.has(r.id));
@@ -245,12 +238,15 @@ export default function BulkAddModal({
           const dateSortParam = activeTab === 'movie' ? 'primary_release_date.desc' : 'first_air_date.desc';
           const actualSort = sortBy === 'date.desc' ? dateSortParam : sortBy;
 
-          let url = `https://api.themoviedb.org/3/discover/${activeTab}?api_key=${API_KEY}&language=tr-TR&sort_by=${actualSort}&page=${page}`;
-          if (selectedGenre) url += `&with_genres=${selectedGenre}`;
-          if (actualSort === 'vote_average.desc') url += '&vote_count.gte=200';
+          const params: Record<string, string | number> = {
+            language: 'tr-TR',
+            sort_by: actualSort,
+            page,
+          };
+          if (selectedGenre) params.with_genres = selectedGenre;
+          if (actualSort === 'vote_average.desc') params.vote_count_gte = 200;
 
-          const res = await fetch(url);
-          const json = await res.json();
+          const json = await tmdbGet(`/discover/${activeTab}`, params);
 
           if (page === 1) setResults(json.results || []);
           else setResults((prev) => [...prev, ...(json.results || [])]);
@@ -321,10 +317,10 @@ export default function BulkAddModal({
       const item = cart[i];
       try {
         if (item.media_type === 'movie') {
-          const res = await fetch(
-            `https://api.themoviedb.org/3/movie/${item.id}?api_key=${API_KEY}&language=tr-TR&append_to_response=credits,keywords,watch/providers,external_ids`
-          );
-          const details = await res.json();
+          const details = await tmdbGet(`/movie/${item.id}`, {
+            language: 'tr-TR',
+            append_to_response: 'credits,keywords,watch/providers,external_ids',
+          });
 
           const year = details.release_date ? details.release_date.substring(0, 4) : '';
           const genres = details.genres ? details.genres.map((g: any) => g.name) : [];
@@ -345,10 +341,10 @@ export default function BulkAddModal({
             details.id, imdbId, watchProviders, { directors, cast, studios, keywords, originalLanguage, inPastQueue: assignToPastCollection },
           ]);
         } else if (item.media_type === 'tv') {
-          const res = await fetch(
-            `https://api.themoviedb.org/3/tv/${item.id}?api_key=${API_KEY}&language=tr-TR&append_to_response=credits,keywords,watch/providers,external_ids`
-          );
-          const details = await res.json();
+          const details = await tmdbGet(`/tv/${item.id}`, {
+            language: 'tr-TR',
+            append_to_response: 'credits,keywords,watch/providers,external_ids',
+          });
 
           const year = details.first_air_date ? details.first_air_date.substring(0, 4) : '';
           const genres = details.genres ? details.genres.map((g: any) => g.name) : [];

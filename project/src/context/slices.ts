@@ -6,7 +6,7 @@ export type ActionsSlice = Omit<
   AppContextValue,
   | 'data' | 'syncStatus' | 'isQuestCelebrating' | 'toasts' | 'achievementToasts'
   | 'levelUpData' | 'seasonCompleteData' | 'xpGainData' | 'coinGainData' | 'weeklyPlan'
-  | 'cloudConflict'
+  | 'cloudConflict' | 'isHistoryArchiveOpen'
 >;
 
 export const ActionsContext = createContext<ActionsSlice | null>(null);
@@ -33,6 +33,10 @@ export interface LibrarySlice {
   history: ExtendedAppData['history'];
   genres: ExtendedAppData['genres'];
   duelSeenPairs: ExtendedAppData['duelSeenPairs'];
+  /** 365 günden eski geçmişin özeti (Ayarlar → Geçmiş Arşivi). */
+  archivedStats: ExtendedAppData['archivedStats'];
+  historyArchiveCutoff: ExtendedAppData['historyArchiveCutoff'];
+  lastHistoryArchiveAt: ExtendedAppData['lastHistoryArchiveAt'];
 }
 
 export interface GamificationSlice {

@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useApp, getMovieTimerInfo, getRewatchTimerInfo } from '../context/AppContext';
-import { getRewatchCooldown, formatRewatchRemaining } from '../lib/rewatch';
+import { getRewatchCooldown, formatRewatchRemaining, resolvePreviousWatch } from '../lib/rewatch';
 import { useVisibleNow } from '../hooks/useVisibleNow';
 import { roundHalfRating } from '../lib/rating';
 import { normalizeActionLabel, resolveActionUrl } from '../lib/actionBridge';
@@ -123,6 +123,19 @@ export default function MediaDetailModal({ target, onClose, senderRating }: Medi
   const duelRating = isMovie && liveMovie?.calibratedScore != null ? roundHalfRating(liveMovie.calibratedScore) : null;
   const anotherTimerActive = isMovie && liveMovie ? appData.movies.some((m) => m.id !== liveMovie.id && ((!m.watched && m.startedAt) || m.rewatchStartedAt)) : false;
   const isRewatchFlow = Boolean(isMovie && (target.rewatch || liveMovie?.rewatchStartedAt));
+  const isRewatchContext = Boolean(isMovie && (liveHistoryItem?.isRewatch || isRewatchFlow));
+  const previousWatchInfo = (() => {
+    if (!isMovie || !liveMovie || !isRewatchContext) return null;
+    if (liveHistoryItem?.isRewatch) {
+      return resolvePreviousWatch(liveHistoryItem, appData.history, liveMovie, appData.archivedStats);
+    }
+    const prevRating = liveHistoryItem?.rating ?? liveMovie.rating;
+    if (prevRating == null || !Number.isFinite(prevRating)) return null;
+    return {
+      rating: prevRating,
+      watchedAt: liveHistoryItem?.watchedAt ?? liveMovie.watchedAt ?? undefined,
+    };
+  })();
 
   // Hızlı Aksiyon Köprüsü — kullanıcının tanımladığı harici şablonlar.
   // targetScope filtresi (film/dizi/tümü) + resolveActionUrl (null → disabled).
@@ -348,6 +361,19 @@ export default function MediaDetailModal({ target, onClose, senderRating }: Medi
                       <span className="text-[10px] text-ink-400 mt-1 font-semibold uppercase tracking-wider">
                         {!isMovie && !liveHistoryItem ? 'Ortalama Puan' : 'Senin Puanın'}
                       </span>
+                      {isRewatchContext && previousWatchInfo && (
+                        <span
+                          className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-dashed border-[color:var(--line-2,var(--border-dim))] text-[10px] font-bold uppercase tracking-wider text-ink-400"
+                          title={
+                            previousWatchInfo.watchedAt
+                              ? `Önceki izleme: ${formatDateTime(previousWatchInfo.watchedAt)}`
+                              : 'Önceki izleme'
+                          }
+                        >
+                          <Repeat size={10} className="opacity-70" />
+                          Önceki izleme · ★ {roundHalfRating(previousWatchInfo.rating).toFixed(1)}
+                        </span>
+                      )}
                       {isMovie && duelRating !== null && displayRating !== null && Math.abs(duelRating - roundHalfRating(displayRating)) >= 0.5 && (
                         <span className="text-[10px] text-amber-300 mt-0.5 font-bold">Düello: {duelRating.toFixed(1)}</span>
                       )}

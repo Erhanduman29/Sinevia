@@ -1,9 +1,12 @@
 /**
- * TMDB anahtarı .env dosyasından gelir: VITE_TMDB_API_KEY
- * Not: VITE_ önekli değişkenler istemci paketinde görünür; bu bir gizlilik
- * katmanı değildir, sadece anahtarın kod içinde dağınık durmasını engeller.
+ * TMDB anahtarı artık istemci değil, Supabase Edge Functions (tmdb-proxy)
+ * üzerinden sunucu tarafında saklanır. Bu dosya doğrudan TMDB'ye bağlanmaz;
+ * tüm çağrılar src/lib/edgeApi.ts üzerinden tmdb-proxy'ye gider.
+ *
+ * Not: image.tmdb.org poster URL'leri herkese açıktır, anahtar gerektirmez.
  */
-export const TMDB_API_KEY = (import.meta.env.VITE_TMDB_API_KEY ?? '').trim();
+
+import { tmdbGet } from './edgeApi';
 
 export interface WatchProvider {
   logoUrl: string;
@@ -56,6 +59,24 @@ const GENRE_MAP: Record<number, string> = {
 };
 
 /**
+ * TMDB proxy üzerinden JSON çeker; 429/500 hatalarında yeniden dener.
+ * Hata durumunda null döner (çağıran akış bozulmaz).
+ */
+async function tmdbJson(path: string, params?: Record<string, string | number | boolean>, attempt = 0): Promise<any | null> {
+  if (attempt > 3) return null;
+  try {
+    const data = await tmdbGet(path, params);
+    return data;
+  } catch {
+    if (attempt < 3) {
+      await new Promise((resolve) => setTimeout(resolve, 700 * (attempt + 1)));
+      return tmdbJson(path, params, attempt + 1);
+    }
+    return null;
+  }
+}
+
+/**
  * Dizinin TMDB'deki güncel sezon/bölüm yapısı — "Eksikleri Bul" taraması için.
  * air_date filtrelenmez: gelecek bölümler de listede görünsün isteniyor.
  */
@@ -63,9 +84,8 @@ export async function fetchSeriesSeasonCounts(
   tmdbId: number
 ): Promise<{ season: number; episodes: number }[]> {
   try {
-    const res = await fetch(`https://api.themoviedb.org/3/tv/${tmdbId}?api_key=${TMDB_API_KEY}&language=tr-TR`);
-    if (!res.ok) return [];
-    const data = await res.json();
+    const data = await tmdbJson(`/tv/${tmdbId}`, { language: 'tr-TR' });
+    if (!data) return [];
     const seasons: { season_number?: number; episode_count?: number }[] = Array.isArray(data?.seasons) ? data.seasons : [];
     return seasons
       .filter((s) => (s.season_number ?? 0) > 0 && (s.episode_count ?? 0) > 0)
@@ -85,9 +105,8 @@ export async function fetchSeriesSeasonDetails(
   tmdbId: number
 ): Promise<{ season: number; episodes: { episode: number; runtime?: number }[] }[]> {
   try {
-    const res = await fetch(`https://api.themoviedb.org/3/tv/${tmdbId}?api_key=${TMDB_API_KEY}&language=tr-TR`);
-    if (!res.ok) return [];
-    const data = await res.json();
+    const data = await tmdbJson(`/tv/${tmdbId}`, { language: 'tr-TR' });
+    if (!data) return [];
     const seasons: { season_number?: number }[] = Array.isArray(data?.seasons) ? data.seasons : [];
     const seasonNumbers = seasons
       .map((s) => s.season_number ?? 0)
@@ -97,11 +116,8 @@ export async function fetchSeriesSeasonDetails(
     const out: { season: number; episodes: { episode: number; runtime?: number }[] }[] = [];
     for (const seasonNumber of seasonNumbers) {
       try {
-        const seasonRes = await fetch(
-          `https://api.themoviedb.org/3/tv/${tmdbId}/season/${seasonNumber}?api_key=${TMDB_API_KEY}&language=tr-TR`
-        );
-        if (!seasonRes.ok) continue;
-        const seasonData = await seasonRes.json();
+        const seasonData = await tmdbJson(`/tv/${tmdbId}/season/${seasonNumber}`, { language: 'tr-TR' });
+        if (!seasonData) continue;
         const eps: { episode_number?: number; runtime?: number | null }[] = Array.isArray(seasonData?.episodes)
           ? seasonData.episodes
           : [];
@@ -123,54 +139,47 @@ export async function fetchSeriesSeasonDetails(
 }
 
 export async function searchTMDB(query: string): Promise<TMDBResult[]> {
-  if (!TMDB_API_KEY) {
-    console.error("TMDB API Key eksik!");
-    return [];
-  }
-  
   try {
-    const res = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}&language=tr-TR&page=1`);
-    if (!res.ok) return [];
-    const data = await res.json();
-    
+    const data = await tmdbJson('/search/movie', { query, language: 'tr-TR', page: 1 });
+    if (!data?.results) return [];
+
     const results = await Promise.all(data.results.slice(0, 8).map(async (item: any) => {
       let runtime, keywords: string[] = [], directors: string[] = [], cast: string[] = [], studios: string[] = [];
       let imdbId = undefined;
       let watchProviders: WatchProvider[] = [];
-      
+
       try {
-        // YENİ: watch/providers ve external_ids eklendi
-        const detailRes = await fetch(`https://api.themoviedb.org/3/movie/${item.id}?api_key=${TMDB_API_KEY}&language=tr-TR&append_to_response=keywords,credits,watch/providers,external_ids`);
-        const detailData = await detailRes.json();
-        
-        runtime = detailData.runtime;
-        imdbId = detailData.external_ids?.imdb_id || detailData.imdb_id;
-        
-        // YENİ: Türkiye'deki Yasal Platformları Çek (Netflix, Prime vb.)
-        const trProviders = detailData['watch/providers']?.results?.TR;
+        const detailData = await tmdbJson(`/movie/${item.id}`, {
+          language: 'tr-TR',
+          append_to_response: 'keywords,credits,watch/providers,external_ids',
+        });
+
+        runtime = detailData?.runtime;
+        imdbId = detailData?.external_ids?.imdb_id || detailData?.imdb_id;
+
+        const trProviders = detailData?.['watch/providers']?.results?.TR;
         if (trProviders) {
           const providersList = [...(trProviders.flatrate || []), ...(trProviders.rent || []), ...(trProviders.buy || [])];
-          // Tekrar eden platformları engelle
-          const uniqueProviders = Array.from(new Map(providersList.map(p => [p.provider_id, p])).values());
+          const uniqueProviders = Array.from(new Map(providersList.map((p: any) => [p.provider_id, p])).values());
           watchProviders = uniqueProviders.slice(0, 3).map((p: any) => ({
             logoUrl: `https://image.tmdb.org/t/p/w200${p.logo_path}`,
             providerName: p.provider_name,
-            link: trProviders.link
+            link: trProviders.link,
           }));
         }
-        
-        if (detailData.production_companies) {
+
+        if (detailData?.production_companies) {
           studios = detailData.production_companies.slice(0, 3).map((c: any) => c.name);
         }
-        
+
         const kwList = detailData.keywords?.keywords || detailData.keywords?.results || [];
         keywords = kwList.slice(0, 10).map((k: any) => k.name.toLocaleLowerCase('tr-TR').trim());
-        
+
         if (detailData.credits) {
           directors = (detailData.credits.crew || [])
             .filter((c: any) => c.job === 'Director' || c.department === 'Directing')
             .map((d: any) => d.name.trim());
-            
+
           cast = (detailData.credits.cast || [])
             .slice(0, 5)
             .map((a: any) => a.name.trim());
@@ -193,10 +202,10 @@ export async function searchTMDB(query: string): Promise<TMDBResult[]> {
         studios: Array.from(new Set(studios)),
         originalLanguage: item.original_language || '',
         imdbId,
-        watchProviders
+        watchProviders,
       };
     }));
-    
+
     return results;
   } catch (err) {
     console.error("TMDB Arama Hatası:", err);
@@ -205,13 +214,10 @@ export async function searchTMDB(query: string): Promise<TMDBResult[]> {
 }
 
 export async function searchTMDBSeries(query: string): Promise<TMDBSeriesResult[]> {
-  if (!TMDB_API_KEY) return [];
-  
   try {
-    const res = await fetch(`https://api.themoviedb.org/3/search/tv?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}&language=tr-TR&page=1`);
-    if (!res.ok) return [];
-    const data = await res.json();
-    
+    const data = await tmdbJson('/search/tv', { query, language: 'tr-TR', page: 1 });
+    if (!data?.results) return [];
+
     const results = await Promise.all(data.results.slice(0, 8).map(async (item: any) => {
       let seasonsCount: number[] = [];
       let genres: string[] = [];
@@ -219,41 +225,41 @@ export async function searchTMDBSeries(query: string): Promise<TMDBSeriesResult[
       let imdbId = undefined;
       let watchProviders: WatchProvider[] = [];
       let episodeRuntime: number | undefined;
-      
-      try {
-        // YENİ: watch/providers ve external_ids eklendi
-        const detailRes = await fetch(`https://api.themoviedb.org/3/tv/${item.id}?api_key=${TMDB_API_KEY}&language=tr-TR&append_to_response=keywords,credits,watch/providers,external_ids`);
-        const detailData = await detailRes.json();
-        
-        imdbId = detailData.external_ids?.imdb_id;
-        episodeRuntime = detailData.episode_run_time?.[0] ?? detailData.last_episode_to_air?.runtime ?? undefined;
 
-        // YENİ: Türkiye'deki Yasal Platformları Çek
-        const trProviders = detailData['watch/providers']?.results?.TR;
+      try {
+        const detailData = await tmdbJson(`/tv/${item.id}`, {
+          language: 'tr-TR',
+          append_to_response: 'keywords,credits,watch/providers,external_ids',
+        });
+
+        imdbId = detailData?.external_ids?.imdb_id;
+        episodeRuntime = detailData?.episode_run_time?.[0] ?? detailData?.last_episode_to_air?.runtime ?? undefined;
+
+        const trProviders = detailData?.['watch/providers']?.results?.TR;
         if (trProviders) {
           const providersList = [...(trProviders.flatrate || []), ...(trProviders.rent || []), ...(trProviders.buy || [])];
-          const uniqueProviders = Array.from(new Map(providersList.map(p => [p.provider_id, p])).values());
+          const uniqueProviders = Array.from(new Map(providersList.map((p: any) => [p.provider_id, p])).values());
           watchProviders = uniqueProviders.slice(0, 3).map((p: any) => ({
             logoUrl: `https://image.tmdb.org/t/p/w200${p.logo_path}`,
             providerName: p.provider_name,
-            link: trProviders.link
+            link: trProviders.link,
           }));
         }
-        
-        seasonsCount = (detailData.seasons || [])
+
+        seasonsCount = (detailData?.seasons || [])
           .filter((s: any) => s.season_number > 0)
           .sort((a: any, b: any) => a.season_number - b.season_number)
           .map((s: any) => s.episode_count);
-          
+
         genres = (detailData.genres || []).map((g: any) => g.name);
-        
+
         if (detailData.production_companies) {
           studios = detailData.production_companies.slice(0, 3).map((c: any) => c.name);
         }
-        
+
         const kwList = detailData.keywords?.results || detailData.keywords?.keywords || [];
         keywords = kwList.slice(0, 10).map((k: any) => k.name.toLocaleLowerCase('tr-TR').trim());
-        
+
         if (detailData.created_by) {
           creators = detailData.created_by.map((c: any) => c.name.trim());
         }
@@ -262,7 +268,7 @@ export async function searchTMDBSeries(query: string): Promise<TMDBSeriesResult[
             .slice(0, 5)
             .map((a: any) => a.name.trim());
         }
-        
+
       } catch (e) {
         console.error("Dizi verileri çekilemedi:", e);
       }
@@ -282,10 +288,10 @@ export async function searchTMDBSeries(query: string): Promise<TMDBSeriesResult[
         originalLanguage: item.original_language || '',
         imdbId,
         watchProviders,
-        episodeRuntime
+        episodeRuntime,
       };
     }));
-    
+
     return results;
   } catch (err) {
     console.error("TMDB Dizi Arama Hatası:", err);
@@ -293,9 +299,9 @@ export async function searchTMDBSeries(query: string): Promise<TMDBSeriesResult[
   }
 }
 
-/* ══════════════════════════════════════════════════════════════════════════
+/* ════════════════════════════════════════════════════════════════════════════
    MIGRATION ENGINE — hafif arama ve ID ile detay çözümleme
-   ══════════════════════════════════════════════════════════════════════════ */
+   ════════════════════════════════════════════════════════════════════════════ */
 
 export interface TMDBBasicResult {
   id: number;
@@ -307,28 +313,33 @@ export interface TMDBBasicResult {
   genres: string[];
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+/** Yalnızca arama sonucu — 8 detay isteği yapmaz (aktarım önizlemesi için hızlıdır). */
+export async function searchTMDBBasic(query: string, language = 'tr-TR'): Promise<TMDBBasicResult[]> {
+  const data = await tmdbJson('/search/movie', { query, language, page: 1 });
+  if (!data?.results) return [];
+  return (data.results as any[]).slice(0, 6).map((item) => ({
+    id: item.id,
+    title: item.title || item.original_title || '',
+    originalTitle: item.original_title || undefined,
+    year: (item.release_date || '').split('-')[0],
+    posterUrl: item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : null,
+    overview: item.overview || '',
+    genres: (item.genre_ids || []).map((id: number) => GENRE_MAP[id]).filter(Boolean),
+  }));
 }
 
-/** 429 / ağ hatalarında bekleyip yeniden dener. */
-async function tmdbJson(url: string, attempt = 0): Promise<any | null> {
-  if (!TMDB_API_KEY) return null;
-  try {
-    const res = await fetch(url);
-    if ((res.status === 429 || res.status >= 500) && attempt < 3) {
-      await sleep(700 * (attempt + 1));
-      return tmdbJson(url, attempt + 1);
-    }
-    if (!res.ok) return null;
-    return await res.json();
-  } catch {
-    if (attempt < 2) {
-      await sleep(500 * (attempt + 1));
-      return tmdbJson(url, attempt + 1);
-    }
-    return null;
-  }
+export async function searchTMDBSeriesBasic(query: string, language = 'tr-TR'): Promise<TMDBBasicResult[]> {
+  const data = await tmdbJson('/search/tv', { query, language, page: 1 });
+  if (!data?.results) return [];
+  return (data.results as any[]).slice(0, 6).map((item) => ({
+    id: item.id,
+    title: item.name || item.original_name || '',
+    originalTitle: item.original_name || undefined,
+    year: (item.first_air_date || '').split('-')[0],
+    posterUrl: item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : null,
+    overview: item.overview || '',
+    genres: (item.genre_ids || []).map((id: number) => GENRE_MAP[id]).filter(Boolean),
+  }));
 }
 
 function providersOf(data: any): WatchProvider[] {
@@ -343,42 +354,11 @@ function providersOf(data: any): WatchProvider[] {
   }));
 }
 
-/** Yalnızca arama sonucu — 8 detay isteği yapmaz (aktarım önizlemesi için hızlıdır). */
-export async function searchTMDBBasic(query: string, language = 'tr-TR'): Promise<TMDBBasicResult[]> {
-  if (!TMDB_API_KEY) return [];
-  const data = await tmdbJson(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}&language=${encodeURIComponent(language)}&page=1`);
-  if (!data?.results) return [];
-  return (data.results as any[]).slice(0, 6).map((item) => ({
-    id: item.id,
-    title: item.title || item.original_title || '',
-    originalTitle: item.original_title || undefined,
-    year: (item.release_date || '').split('-')[0],
-    posterUrl: item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : null,
-    overview: item.overview || '',
-    genres: (item.genre_ids || []).map((id: number) => GENRE_MAP[id]).filter(Boolean),
-  }));
-}
-
-export async function searchTMDBSeriesBasic(query: string, language = 'tr-TR'): Promise<TMDBBasicResult[]> {
-  if (!TMDB_API_KEY) return [];
-  const data = await tmdbJson(`https://api.themoviedb.org/3/search/tv?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}&language=${encodeURIComponent(language)}&page=1`);
-  if (!data?.results) return [];
-  return (data.results as any[]).slice(0, 6).map((item) => ({
-    id: item.id,
-    title: item.name || item.original_name || '',
-    originalTitle: item.original_name || undefined,
-    year: (item.first_air_date || '').split('-')[0],
-    posterUrl: item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : null,
-    overview: item.overview || '',
-    genres: (item.genre_ids || []).map((id: number) => GENRE_MAP[id]).filter(Boolean),
-  }));
-}
-
 export async function fetchTMDBMovieDetails(id: number): Promise<TMDBResult | null> {
-  if (!TMDB_API_KEY) return null;
-  const data = await tmdbJson(
-    `https://api.themoviedb.org/3/movie/${id}?api_key=${TMDB_API_KEY}&language=tr-TR&append_to_response=keywords,credits,watch/providers,external_ids`,
-  );
+  const data = await tmdbJson(`/movie/${id}`, {
+    language: 'tr-TR',
+    append_to_response: 'keywords,credits,watch/providers,external_ids',
+  });
   if (!data) return null;
 
   const kwList = data.keywords?.keywords || data.keywords?.results || [];
@@ -407,10 +387,10 @@ export async function fetchTMDBMovieDetails(id: number): Promise<TMDBResult | nu
 }
 
 export async function fetchTMDBSeriesDetails(id: number): Promise<TMDBSeriesResult | null> {
-  if (!TMDB_API_KEY) return null;
-  const data = await tmdbJson(
-    `https://api.themoviedb.org/3/tv/${id}?api_key=${TMDB_API_KEY}&language=tr-TR&append_to_response=keywords,credits,watch/providers,external_ids`,
-  );
+  const data = await tmdbJson(`/tv/${id}`, {
+    language: 'tr-TR',
+    append_to_response: 'keywords,credits,watch/providers,external_ids',
+  });
   if (!data) return null;
 
   const kwList = data.keywords?.results || data.keywords?.keywords || [];
@@ -445,10 +425,11 @@ export async function findTMDBByImdbId(
   imdbId: string,
   preferredType?: 'movie' | 'series',
 ): Promise<{ id: number; type: 'movie' | 'series' } | null> {
-  if (!TMDB_API_KEY || !/^tt\d+$/i.test(imdbId)) return null;
-  const data = await tmdbJson(
-    `https://api.themoviedb.org/3/find/${encodeURIComponent(imdbId)}?api_key=${TMDB_API_KEY}&external_source=imdb_id&language=tr-TR`,
-  );
+  if (!/^tt\d+$/i.test(imdbId)) return null;
+  const data = await tmdbJson(`/find/${encodeURIComponent(imdbId)}`, {
+    external_source: 'imdb_id',
+    language: 'tr-TR',
+  });
   if (!data) return null;
   const movie = Array.isArray(data.movie_results) ? data.movie_results[0] : null;
   const tv = Array.isArray(data.tv_results) ? data.tv_results[0] : null;

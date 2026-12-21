@@ -52,12 +52,17 @@ export interface Movie {
   duelCount?: number;
   duelWins?: number;
   duelLosses?: number;
-  /** Bu filmin daha önce düelloda karşılaştığı filmlerin id'leri. */
+  /** Bu filmin daha önce düelloda karşılaştığı filmlerin id'leri (maksimum 200 kayıt). */
   duelOpponents?: string[];
   /** Tekrar izleme sayacı (ISO veya PAUSED:<sn>). */
   rewatchStartedAt?: string | null;
   /** Bu film kaç kez tekrar izlendi. */
   rewatchCount?: number;
+  /**
+   * İlk izleme kaydının geçmiş kimliği. Orijinal kayıt arşivlense bile yeni
+   * tekrar izlemeler bu kimliğe bağlanabilsin diye film üzerinde saklanır.
+   */
+  firstHistoryId?: string;
   /** Puan enflasyonu panelinden uygulanan kalibrasyon sayısı (başarım sayacı). */
   calibrationChanges?: number;
   posterUrl?: string;
@@ -137,7 +142,7 @@ export interface Series {
   duelWins?: number;
   /** Dizilerde kalibre puan eşleşmesi için kaybediş sayısı. */
   duelLosses?: number;
-  /** Düelloda karşılaştığı yapımlar (eski kayıtlarla geriye uyumluluk). */
+  /** Düelloda karşılaştığı yapımlar (eski kayıtlarla geriye uyumluluk; maksimum 200 kayıt). */
   duelOpponents?: string[];
   /** Filmlerdeki Eskiden İzlenenler sırasının dizi karşılığı. */
   inPastQueue?: boolean;
@@ -224,6 +229,13 @@ export interface WatchHistoryItem {
   watchNumber?: number;
   /** Tekrar izleme, "önceden izlenenler" kaydından mı başlatıldı? */
   rewatchedFromPast?: boolean;
+  /**
+   * Tekrar izlemede bir önceki izlemenin puanı. `previousRating` yalnız puan
+   * düzenlemesini anlatır; bu alan "önceki izleme" bilgisini ayrı tutar.
+   */
+  previousWatchRating?: number;
+  /** Tekrar izlemede bir önceki izlemenin tarihi (ISO). */
+  previousWatchAt?: string;
   /** Son değişiklik zamanı (ISO) — senkron birleştirmede "daha yeni kazanır". */
   updatedAt?: string;
 }

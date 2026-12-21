@@ -25,6 +25,7 @@ import type {
   AcademyProgressV3,
   AppSettingsV3,
   AppStateV3,
+  ArchivedStats,
   QuestStateV3,
   TutorialProgressV3,
   XpEvent,
@@ -282,6 +283,9 @@ export function createEmptyAppStateV3(input: CreateEmptyAppStateInput = {}): App
     series: [],
     collections: [],
     history: [],
+    archivedStats: undefined,
+    historyArchiveCutoff: undefined,
+    lastHistoryArchiveAt: undefined,
     genres: [...DEFAULT_GENRES_V3],
     removedSeriesTitles: [],
     criteria: DEFAULT_CRITERIA_V3.map((criterion) => ({ ...criterion, genres: [...(criterion.genres || [])] })),
@@ -386,7 +390,8 @@ export interface MigrateLegacyToV3Input {
 /** Bilinen V2 çekirdek alanları — `legacy` torbasına düşmemeleri için. */
 const MAPPED_CORE_KEYS = new Set<string>([
   'schemaVersion', 'ownerAgentId', 'revision', 'updatedAt', 'deviceId', 'xpEvents',
-  'movies', 'series', 'collections', 'history', 'genres', 'removedSeriesTitles', 'criteria', 'showcase',
+  'movies', 'series', 'collections', 'history', 'archivedStats', 'historyArchiveCutoff',
+  'lastHistoryArchiveAt', 'genres', 'removedSeriesTitles', 'criteria', 'showcase',
   'achievements', 'coins', 'coinLedger', 'inventory', 'equipped', 'activeEffects', 'perks',
   'marketStats', 'pinnedContract', 'marketIntroSeen', 'marketRerollNonce', 'marketDailyNonce',
   'marketWeeklyNonce', 'dailyStreak', 'dailyStreakDate', 'lastWatchDate', 'totalDuelsCompleted',
@@ -702,6 +707,15 @@ function mapContentFromCore(
     series: pickArray<Series>(core.series, fallback.series),
     collections: pickArray<Collection>(core.collections, fallback.collections),
     history: pickArray<WatchHistoryItem>(core.history, fallback.history),
+    archivedStats: isRecord(core.archivedStats)
+      ? (core.archivedStats as unknown as ArchivedStats)
+      : fallback.archivedStats,
+    historyArchiveCutoff: 'historyArchiveCutoff' in core
+      ? asNullableString(core.historyArchiveCutoff) ?? undefined
+      : fallback.historyArchiveCutoff,
+    lastHistoryArchiveAt: 'lastHistoryArchiveAt' in core
+      ? asNullableString(core.lastHistoryArchiveAt) ?? undefined
+      : fallback.lastHistoryArchiveAt,
     genres: asStringArray(core.genres).length > 0 ? asStringArray(core.genres) : fallback.genres,
     removedSeriesTitles: pickArray<string>(core.removedSeriesTitles, fallback.removedSeriesTitles),
     criteria: asArray<RatingCriterion>(core.criteria).length > 0
@@ -896,6 +910,9 @@ export function toLegacyCoreView(state: AppStateV3): Record<string, unknown> {
     series: state.series,
     collections: state.collections,
     history: state.history,
+    archivedStats: state.archivedStats,
+    historyArchiveCutoff: state.historyArchiveCutoff,
+    lastHistoryArchiveAt: state.lastHistoryArchiveAt,
     genres: state.genres,
     removedSeriesTitles: state.removedSeriesTitles,
     criteria: state.criteria,

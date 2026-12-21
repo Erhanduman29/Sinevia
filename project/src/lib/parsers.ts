@@ -11,7 +11,6 @@
 import type { Episode, Movie, Series, WatchHistoryItem } from '../types';
 import type { LegacyImportPayload, LegacyImportSource } from './reducerActions';
 import {
-  TMDB_API_KEY,
   fetchTMDBMovieDetails,
   fetchTMDBSeriesDetails,
   findTMDBByImdbId,
@@ -865,15 +864,6 @@ export async function enrichImportDrafts(
   drafts: ImportDraft[],
   onProgress?: (progress: EnrichmentProgress) => void,
 ): Promise<{ drafts: ImportDraft[]; warning?: string }> {
-  if (!TMDB_API_KEY) {
-    const next = drafts.map((draft) => (
-      draft.status === 'error'
-        ? draft
-        : { ...draft, status: 'matched' as const, reason: 'TMDB anahtarı yok — başlık ve yıl ile aktarılacak' }
-    ));
-    return { drafts: next, warning: 'TMDB API anahtarı tanımlı değil. Afiş ve süre bilgileri olmadan aktarılacak.' };
-  }
-
   const next = drafts.map((draft) => ({ ...draft, watches: [...draft.watches] }));
   const pending = next.filter((draft) => draft.status !== 'error' && draft.title);
   let done = 0;

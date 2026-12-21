@@ -1,6 +1,7 @@
 import { ExtendedAppData, PAST_WATCH_COLLECTION_NAME } from '../context/AppContext';
 import { WatchHistoryItem, Movie } from '../types';
 import { normalize, localDayKey } from './utils';
+import { selectArchivedScope } from './historyArchive';
 
 export type StatsScopeMode = 'current' | 'past' | 'all';
 
@@ -43,6 +44,10 @@ export function calculateStats(data: ExtendedAppData, statsMode: StatsScopeMode)
     if (statsMode === 'past') return isPast;
     return true;
   });
+
+  // 1 yıldan eski kayıtların özeti. Ayrıntılı geçmiş silinse de toplamlar,
+  // tür/puan dağılımı ve başarım sayaçları korunur.
+  const archivedScope = selectArchivedScope(data.archivedStats, statsMode);
 
   const scopedWatchedMovies = data.movies.filter((m) => {
     if (!m.watched) return false;
@@ -90,6 +95,24 @@ export function calculateStats(data: ExtendedAppData, statsMode: StatsScopeMode)
   });
 
   const allGenres = new Set([...genreMovieMap.keys(), ...genreSeriesMap.keys()]);
+  if (archivedScope) {
+    Object.entries(archivedScope.genreMovie).forEach(([genre, value]) => {
+      const cur = genreMovieMap.get(genre) || { count: 0, totalRating: 0, ratedCount: 0 };
+      cur.count += value.count;
+      cur.totalRating += value.ratingSum;
+      cur.ratedCount += value.ratedCount;
+      genreMovieMap.set(genre, cur);
+      allGenres.add(genre);
+    });
+    Object.entries(archivedScope.genreSeries).forEach(([genre, value]) => {
+      const cur = genreSeriesMap.get(genre) || { count: 0, totalRating: 0, ratedCount: 0 };
+      cur.count += value.count;
+      cur.totalRating += value.ratingSum;
+      cur.ratedCount += value.ratedCount;
+      genreSeriesMap.set(genre, cur);
+      allGenres.add(genre);
+    });
+  }
   allGenres.forEach((g) => {
     const movie = genreMovieMap.get(g) || { count: 0, totalRating: 0, ratedCount: 0 };
     const series = genreSeriesMap.get(g) || { count: 0, totalRating: 0, ratedCount: 0 };
@@ -115,11 +138,22 @@ export function calculateStats(data: ExtendedAppData, statsMode: StatsScopeMode)
   scopedHistory.forEach((h) => {
     if (h.rating !== null) ratingDist.set(h.rating, (ratingDist.get(h.rating) || 0) + 1);
   });
+  if (archivedScope) {
+    Object.entries(archivedScope.ratings).forEach(([rating, count]) => {
+      const value = Number(rating);
+      if (!Number.isFinite(value)) return;
+      ratingDist.set(value, (ratingDist.get(value) || 0) + count);
+    });
+  }
   const ratings = Array.from(ratingDist.entries()).sort((a, b) => b[0] - a[0]);
 
   const ratedMovies = movieHistory.filter((h) => h.rating !== null);
   const ratedSeries = seriesHistory.filter((h) => h.rating !== null);
-  const avgMovie = ratedMovies.length > 0 ? ratedMovies.reduce((s, h) => s + (h.rating || 0), 0) / ratedMovies.length : 0;
+  const archivedMovieCount = archivedScope?.movieRatingCount ?? 0;
+  const archivedMovieSum = archivedScope?.movieRatingSum ?? 0;
+  const avgMovie = ratedMovies.length + archivedMovieCount > 0
+    ? (ratedMovies.reduce((s, h) => s + (h.rating || 0), 0) + archivedMovieSum) / (ratedMovies.length + archivedMovieCount)
+    : 0;
 
   // Dizi puanı: bölüm sayısına göre ağırlıklandırma yok. Her dizi tek bir
   // agregat puanla temsil edilir: genel puan > sezon ortalaması > bölüm ortalaması.
@@ -155,6 +189,11 @@ export function calculateStats(data: ExtendedAppData, statsMode: StatsScopeMode)
     }
     if (score !== null) seriesScoreById.set(sid, score);
   });
+  if (archivedScope) {
+    for (const [sid, score] of Object.entries(archivedScope.seriesScores)) {
+      if (!seriesScoreById.has(sid)) seriesScoreById.set(sid, score);
+    }
+  }
   const seriesScoreValues = Array.from(seriesScoreById.values());
   const avgSeries = seriesScoreValues.length > 0 ? seriesScoreValues.reduce((s, r) => s + r, 0) / seriesScoreValues.length : 0;
   const avgAll = [...ratedMovies.map((h) => h.rating as number), ...seriesScoreValues];
@@ -199,6 +238,41 @@ export function calculateStats(data: ExtendedAppData, statsMode: StatsScopeMode)
     if (uniqueTopItems.length >= 6) break;
   }
 
+  // Arşivlenen yılların öne çıkanları, canlı ilk 6 ile birleştirilir.
+  const archivedTopItems: WatchHistoryItem[] = [];
+  if (data.archivedStats) {
+    Object.values(data.archivedStats.years).forEach((yearStats) => {
+      yearStats.topRated.forEach((item) => {
+        if (statsMode === 'current' && item.isPastWatch) return;
+        if (statsMode === 'past' && !item.isPastWatch) return;
+        archivedTopItems.push({
+          id: item.id,
+          itemId: item.itemId,
+          seriesId: item.seriesId,
+          kind: item.kind,
+          type: item.type,
+          title: item.title,
+          rating: item.rating,
+          note: '',
+          watchedAt: item.watchedAt,
+          genres: item.genres || [],
+          year: item.year,
+          isPastWatch: item.isPastWatch,
+        });
+      });
+    });
+  }
+  const topCandidates = [...uniqueTopItems, ...archivedTopItems].sort((a, b) => (b.rating || 0) - (a.rating || 0));
+  const topRated: WatchHistoryItem[] = [];
+  const topKeys = new Set<string>();
+  for (const item of topCandidates) {
+    const key = item.kind === 'series' || item.type === 'series' ? `series_${item.seriesId || item.title}` : `movie_${item.itemId || item.id}`;
+    if (topKeys.has(key)) continue;
+    topKeys.add(key);
+    topRated.push(item);
+    if (topRated.length >= 6) break;
+  }
+
   const collectionStats = data.collections
     .filter((c) => normalize(c.name) !== normalize(PAST_WATCH_COLLECTION_NAME))
     .map((c) => {
@@ -213,9 +287,14 @@ export function calculateStats(data: ExtendedAppData, statsMode: StatsScopeMode)
     const d = new Date(h.watchedAt).getDay();
     if (!isNaN(d)) dayOfWeekMap[d]++;
   });
+  if (archivedScope) {
+    for (let i = 0; i < 7; i++) dayOfWeekMap[i] += archivedScope.dayOfWeek[i] || 0;
+  }
   const maxDayOfWeek = Math.max(...dayOfWeekMap, 1);
 
-  const uniqueSeries = new Set(seriesHistory.map((h) => h.seriesId || h.itemId || h.id).filter(Boolean)).size;
+  const uniqueSeriesSet = new Set(seriesHistory.map((h) => h.seriesId || h.itemId || h.id).filter(Boolean));
+  (archivedScope?.uniqueSeriesIds || []).forEach((sid) => uniqueSeriesSet.add(sid));
+  const uniqueSeries = uniqueSeriesSet.size;
 
   const now = new Date();
   const thisMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -300,6 +379,12 @@ export function calculateStats(data: ExtendedAppData, statsMode: StatsScopeMode)
     else if (hr >= 18 && hr <= 23) timeBuckets.evening++;
     else timeBuckets.night++;
   });
+  if (archivedScope) {
+    timeBuckets.morning += archivedScope.timeBuckets.morning;
+    timeBuckets.afternoon += archivedScope.timeBuckets.afternoon;
+    timeBuckets.evening += archivedScope.timeBuckets.evening;
+    timeBuckets.night += archivedScope.timeBuckets.night;
+  }
   const totalTimeTracked = timeBuckets.morning + timeBuckets.afternoon + timeBuckets.evening + timeBuckets.night || 1;
 
   const dailyCountMap = new Map<string, number>();
@@ -326,6 +411,13 @@ export function calculateStats(data: ExtendedAppData, statsMode: StatsScopeMode)
       busiestDay = { date: formatted, count };
     }
   });
+  if (archivedScope && archivedScope.busiestDay.count > busiestDay.count) {
+    const parsed = new Date(archivedScope.busiestDay.date);
+    const formatted = isNaN(parsed.getTime())
+      ? archivedScope.busiestDay.date
+      : parsed.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+    busiestDay = { date: formatted, count: archivedScope.busiestDay.count };
+  }
 
   const sortedUniqueDates = Array.from(dailyCountMap.keys()).sort();
   let maxStreakEver = 0, currentRun = 0;
@@ -335,6 +427,7 @@ export function calculateStats(data: ExtendedAppData, statsMode: StatsScopeMode)
     currentRun = diff === 1 ? currentRun + 1 : 1;
     if (currentRun > maxStreakEver) maxStreakEver = currentRun;
   }
+  maxStreakEver = Math.max(maxStreakEver, archivedScope?.maxStreakEver ?? 0);
 
   const longestMovie: Movie | null = [...watchedMoviesList].filter((m) => m.runtime && m.runtime > 0).sort((a, b) => (b.runtime || 0) - (a.runtime || 0))[0] || null;
   const mostWatchedSeries: { title: string; count: number } | null = includeSeries
@@ -342,7 +435,7 @@ export function calculateStats(data: ExtendedAppData, statsMode: StatsScopeMode)
     : null;
 
   const notesWritten = scopedHistory.filter((h) => h.note && h.note.trim().length > 0);
-  const totalNoteWords = notesWritten.reduce((sum, h) => sum + h.note.trim().split(/\s+/).filter(Boolean).length, 0);
+  const totalNoteWords = notesWritten.reduce((sum, h) => sum + h.note.trim().split(/\s+/).filter(Boolean).length, 0) + (archivedScope?.noteWords ?? 0);
 
   const reviewTagMap = new Map<string, { count: number; ratingSum: number; ratedCount: number }>();
   let totalTaggedItems = 0;
@@ -356,6 +449,16 @@ export function calculateStats(data: ExtendedAppData, statsMode: StatsScopeMode)
       reviewTagMap.set(tag, cur);
     });
   });
+  if (archivedScope) {
+    totalTaggedItems += archivedScope.taggedItems;
+    Object.entries(archivedScope.reviewTags).forEach(([tag, value]) => {
+      const cur = reviewTagMap.get(tag) || { count: 0, ratingSum: 0, ratedCount: 0 };
+      cur.count += value.count;
+      cur.ratingSum += value.ratingSum;
+      cur.ratedCount += value.ratedCount;
+      reviewTagMap.set(tag, cur);
+    });
+  }
 
   const reviewTagStats = Array.from(reviewTagMap.entries())
     .map(([tag, val]) => ({ tag, count: val.count, avg: val.ratedCount > 0 ? val.ratingSum / val.ratedCount : 0 }))
@@ -448,6 +551,14 @@ export function calculateStats(data: ExtendedAppData, statsMode: StatsScopeMode)
       }
     });
   });
+  if (archivedScope) {
+    Object.entries(archivedScope.criteria).forEach(([critId, value]) => {
+      const cur = criteriaStatsMap.get(critId) || { sum: 0, count: 0 };
+      cur.sum += value.sum;
+      cur.count += value.count;
+      criteriaStatsMap.set(critId, cur);
+    });
+  }
 
   const criteriaAverages = (data.criteria || [])
     .map((c) => {
@@ -477,7 +588,7 @@ export function calculateStats(data: ExtendedAppData, statsMode: StatsScopeMode)
 
   return {
     genreMovieMap, genreSeriesMap, genreAllMap, monthly, maxMonthly, ratings, avgMovie, avgSeries, avgTotal,
-    ratingPersona, topRated: uniqueTopItems, movieCount: watchedMoviesList.length, seriesCount: seriesHistory.length,
+    ratingPersona, topRated, movieCount: watchedMoviesList.length, seriesCount: seriesHistory.length + (archivedScope?.seriesEntries ?? 0),
     uniqueSeriesCount: uniqueSeries, collectionStats, dayOfWeekMap, maxDayOfWeek, thisMonthCount,
     remainingMovies, remainingMoviesHours, movieCompletionPct, ongoingSeriesCount, remainingEpisodes,
     remainingEpisodesHours, seriesCompletionPct,
@@ -485,7 +596,7 @@ export function calculateStats(data: ExtendedAppData, statsMode: StatsScopeMode)
     runtimeDays, runtimeHours, runtimeMins, catalogDays, catalogHours, catalogMins,
     earlyFinishedCount, totalSavedMinutes, savedHours, savedMins, avgSpeedMultiplier, fastestMovieRecord,
     timeBuckets, totalTimeTracked, last14Days, max14DayCount,
-    busiestDay, maxStreakEver, longestMovie, mostWatchedSeries, notesCount: notesWritten.length, totalNoteWords,
+    busiestDay, maxStreakEver, longestMovie, mostWatchedSeries, notesCount: notesWritten.length + (archivedScope?.notesCount ?? 0), totalNoteWords,
     reviewTagStats, maxReviewTagCount, totalTaggedItems, topLanguages, topDirectors, topCast, topStudios,
     criteriaAverages, radarData, decades, maxDecadeCount,
     scopedHistory 

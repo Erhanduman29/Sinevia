@@ -90,6 +90,8 @@ const CONFLICT_CONTENT_KEYS = [
   'inventory',
   'perks',
   'weeklyPlan',
+  'archivedStats',
+  'historyArchiveCutoff',
 ] as const;
 
 /** Görevlerde çakışmaya giren çekirdek alanlar (sayaç/rozet/ceza hariç). */

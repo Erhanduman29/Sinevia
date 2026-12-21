@@ -44,7 +44,7 @@ type Step = 'select' | 'synthesizing' | 'result';
 type Slot = 'A' | 'B' | null;
 type SelectionTab = 'library' | 'watched' | 'past';
 
-import { TMDB_API_KEY as API_KEY } from '../lib/tmdb';
+import { tmdbGet } from '../lib/edgeApi';
 
 export default function DnaSynthesizerModal({ onClose }: DnaSynthesizerModalProps) {
   const { data, watchMovie, editMovie } = useApp();
@@ -196,12 +196,10 @@ export default function DnaSynthesizerModal({ onClose }: DnaSynthesizerModalProp
     try {
       let targetTmdbId = m.tmdbId;
       if (!targetTmdbId) {
-        const sRes = await fetch(
-          `https://api.themoviedb.org/3/search/movie?api_key=${API_KEY}&query=${encodeURIComponent(
-            m.title
-          )}&language=tr-TR`
-        );
-        const sJson = await sRes.json();
+        const sJson = await tmdbGet('/search/movie', {
+          query: m.title,
+          language: 'tr-TR',
+        });
         const results = sJson.results || [];
         if (results.length > 0) {
           const match =
@@ -214,11 +212,10 @@ export default function DnaSynthesizerModal({ onClose }: DnaSynthesizerModalProp
 
       if (!targetTmdbId) return m;
 
-      const dRes = await fetch(
-        `https://api.themoviedb.org/3/movie/${targetTmdbId}?api_key=${API_KEY}&language=tr-TR&append_to_response=credits,keywords`
-      );
-      if (!dRes.ok) return m;
-      const details = await dRes.json();
+      const details = await tmdbGet(`/movie/${targetTmdbId}`, {
+        language: 'tr-TR',
+        append_to_response: 'credits,keywords',
+      });
 
       const directors: string[] = (details.credits?.crew || [])
         .filter((c: any) => c.job === 'Director')

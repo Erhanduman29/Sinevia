@@ -1,7 +1,63 @@
-import type { WatchHistoryItem } from '../types';
+import type { Movie, WatchHistoryItem } from '../types';
+import type { ArchivedStats } from '../types/appState';
 
 /** Aynı filmi tekrar izlemek için gereken bekleme süresi (1 ay). */
 export const REWATCH_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
+
+export interface PreviousWatchInfo {
+  rating: number;
+  watchedAt?: string;
+  fromArchive?: boolean;
+}
+
+/**
+ * Tekrar izlemede bir önceki izlemenin puanını bulur.
+ * Yeni kayıtlarda `previousWatchRating` doğrudan yazılır; eski kayıtlarda
+ * bağlı ilk kayıt, aynı filmin önceki canlı kaydı veya arşiv özeti kullanılır.
+ * `previousRating` (puan düzenleme) bilerek kullanılmaz.
+ */
+export function resolvePreviousWatch(
+  item: WatchHistoryItem,
+  history: WatchHistoryItem[],
+  movie: Movie | undefined,
+  archivedStats: ArchivedStats | undefined,
+): PreviousWatchInfo | null {
+  if (!item.isRewatch) return null;
+
+  if (item.previousWatchRating != null && Number.isFinite(item.previousWatchRating)) {
+    return { rating: item.previousWatchRating, watchedAt: item.previousWatchAt };
+  }
+
+  if (item.rewatchOfId) {
+    const linked = history.find((h) => h.id === item.rewatchOfId);
+    if (linked?.rating != null) {
+      return { rating: linked.rating, watchedAt: linked.watchedAt };
+    }
+  }
+
+  const movieId = item.itemId || item.id;
+  const priorLive = history
+    .filter((h) => h.id !== item.id && h.kind === 'movie' && (h.itemId || h.id) === movieId)
+    .filter((h) => h.watchedAt < item.watchedAt)
+    .sort((a, b) => b.watchedAt.localeCompare(a.watchedAt))[0];
+  if (priorLive?.rating != null) {
+    return { rating: priorLive.rating, watchedAt: priorLive.watchedAt };
+  }
+
+  for (const year of Object.values(archivedStats?.years || {})) {
+    const archived = year.topRated.find(
+      (h) => (h.kind === 'movie' || h.type === 'movie') && (h.itemId || h.id) === movieId && h.rating != null,
+    );
+    if (archived?.rating != null) {
+      return { rating: archived.rating, watchedAt: archived.watchedAt, fromArchive: true };
+    }
+  }
+
+  if (movie?.originalRating != null && Number.isFinite(movie.originalRating)) {
+    return { rating: movie.originalRating, watchedAt: movie.watchedAt ?? undefined, fromArchive: true };
+  }
+  return null;
+}
 
 export interface RewatchCooldown {
   canRewatch: boolean;

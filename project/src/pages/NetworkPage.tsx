@@ -43,7 +43,7 @@ function timeAgo(dateString: string) {
 
 /** Akış logu başlığı → temiz anahtar (dizilerde " (S1 B2)" eki atılır). */
 function cleanLogTitle(t: string) {
-  return (t || '').replace(/\s\(S\d+\sB\d+\)$/i, '').trim().toLocaleLowerCase('tr-TR');
+  return (t || '').replace(/\s(?:\(S\d+\sB\d+\)|\(S\d+ Sezon\))$/i, '').trim().toLocaleLowerCase('tr-TR');
 }
 
 function getLiveRadarStatus(cw: any, nowMs = Date.now()) {
@@ -518,14 +518,14 @@ function NetworkPageContent() {
     const poster = isFromList ? (item.poster || item.posterUrl) : item.item_poster;
     const genres = item.genres || [];
     const year = item.year || '';
-    const cleanTitle = (title || '').replace(/\s\(S\d+\sB\d+\)$/i, '').trim();
+    const cleanTitle = (title || '').replace(/\s(?:\(S\d+\sB\d+\)|\(S\d+ Sezon\))$/i, '').trim();
     const success = type === 'series' ? addSeries(cleanTitle, genres, [1], poster) : addMovie(cleanTitle, year, genres, null, undefined, poster);
     if (success) showToast(`"${cleanTitle}" kütüphanene eklendi!`, 'success');
   };
 
   // AKIŞ DETAY MODALINDAN DOĞRUDAN FİLM / DİZİ LİSTESİNE YÖNLENDİRME
   const handleNavigateFromLog = (logItem: any, addIfMissing = false) => {
-    const cleanTitle = (logItem.item_title || '').replace(/\s\(S\d+\sB\d+\)$/i, '').trim();
+    const cleanTitle = (logItem.item_title || '').replace(/\s(?:\(S\d+\sB\d+\)|\(S\d+ Sezon\))$/i, '').trim();
     const alreadyInLib =
       movies.some((m: Movie) => m.title.toLowerCase() === cleanTitle.toLowerCase()) ||
       series.some((s: any) => s.title.toLowerCase() === cleanTitle.toLowerCase());
@@ -630,7 +630,7 @@ function NetworkPageContent() {
     if (boundedFeed.length === 0) return null;
     const counts: Record<string, { count: number; totalRating: number; ratedCount: number; sampleLog: any; cleanTitle: string }> = {};
     boundedFeed.forEach((log: any) => {
-      const cleanTitle = (log.item_title || '').replace(/\s\(S\d+\sB\d+\)$/i, '').trim();
+      const cleanTitle = (log.item_title || '').replace(/\s(?:\(S\d+\sB\d+\)|\(S\d+ Sezon\))$/i, '').trim();
       const key = cleanTitle.toLowerCase();
       if (!key) return;
       if (!counts[key]) {
@@ -1777,7 +1777,7 @@ function NetworkPageContent() {
               </div>
 
               {(() => {
-                const cleanTitle = (selectedLog.item_title || '').replace(/\s\(S\d+\sB\d+\)$/i, '').trim().toLowerCase();
+                const cleanTitle = (selectedLog.item_title || '').replace(/\s(?:\(S\d+\sB\d+\)|\(S\d+ Sezon\))$/i, '').trim().toLowerCase();
                 const alreadyInMyLib =
                   movies.some((m: Movie) => m.title.toLowerCase() === cleanTitle) ||
                   series.some((s: any) => s.title.toLowerCase() === cleanTitle);

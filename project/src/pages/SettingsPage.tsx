@@ -4,7 +4,7 @@ import {
   AlertTriangle, Wrench, SlidersHorizontal, PlayCircle, Palette,
   Sparkles, Moon, Sun, Award, ChevronDown, ThumbsUp, ThumbsDown,
   BellRing, BellOff, UserCircle, Key, Copy, MessageSquare, Gift, UserPlus, ShieldCheck,
-  LogOut, Ghost, Snowflake, Coffee, Code, FileText, Terminal, Flame, Droplet, Zap, Eye, RefreshCw
+  LogOut, Ghost, Snowflake, Coffee, Code, FileText, Terminal, Flame, Droplet, Zap, Eye, RefreshCw, Archive
 } from 'lucide-react';
 import { BookOpen, Keyboard, Gamepad2, Volume2, VolumeX, ExternalLink, ChevronUp, Star, Search, Info, Film, Play, MonitorPlay } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -44,6 +44,8 @@ import {
 } from '../lib/sound';
 import { ACTION_BRIDGE_PRESETS, newActionId, resolveActionUrl, extractPlaceholders } from '../lib/actionBridge';
 import { clearAllLocalAppData } from '../lib/storageService';
+import { getArchivableHistoryPreview } from '../lib/historyArchive';
+import { isHistoryArchivePromptDisabled, enableHistoryArchivePrompt } from '../lib/historyArchivePrompt';
 
 // ---------------------------------------------------------------------------
 // PREMIUM YÜZEY & BUTON DİLİ — sinevia-premium.html ile aynı tokenlar.
@@ -727,14 +729,15 @@ function formatDeviceSeen(iso: string | null | undefined): string {
 }
 
 export default function SettingsPage() {
-  const { movies, series, collections, genres } = useLibrary();
+  const { movies, series, collections, genres, history, historyArchiveCutoff, lastHistoryArchiveAt } = useLibrary();
   const { criteria, reviewTags, tagSentiments, theme: activeTheme, altWatchTemplate, nickname, agentId, notificationsEnabled, notifyFriendRequests, notifyLists, notifyMessages, shareWatchedInFeed, sharePastWatchedInFeed, showLockedNames, showBadgeDetails, reducedMotion, fastCelebrations, externalActions, duelRounds } = useSettings();
   const {
     addGenre, renameGenre, addReviewTag, deleteReviewTag, renameReviewTag, setTagSentiment,
     addCollection, deleteCollection, renameCollection, exportData, importData,
     toggleLockedNames, toggleBadgeDetails, toggleReducedMotion, toggleFastCelebrations, addCriterion, editCriterion,
     deleteCriterion, updateAltWatchTemplate, updateTheme, toggleNotifications, toggleShareWatched, toggleSharePastWatched, toggleSpecificNotification, showToast,
-    setNickname, setExternalActions, forceCloudUpload, forceCloudDownload, setDuelRounds
+    setNickname, setExternalActions, forceCloudUpload, forceCloudDownload, setDuelRounds,
+    openHistoryArchive,
   } = useActions();
   const { setCenterOpen, progress, notifyEvent } = useTutorial();
   const { questState, togglePenalty } = useQuests();
@@ -747,6 +750,8 @@ export default function SettingsPage() {
   // PWA kurulum durumu: bölüm rozetini ve bölümün varsayılan açık/kapalı
   // hâlini belirler (yüklü değilse başlık açık gelir, yönergeler görünür).
   const installSignal = useInstallSignal();
+  const [archivePromptDisabled, setArchivePromptDisabled] = useState(() => isHistoryArchivePromptDisabled());
+  const archivePreview = getArchivableHistoryPreview(history);
 
   useEffect(() => {
     try { localStorage.setItem(SETTINGS_TAB_STORAGE_KEY, activeSettingsTab); } catch {}
@@ -1581,6 +1586,77 @@ export default function SettingsPage() {
               <p className="text-[11px] text-ink-500 leading-relaxed">
                 Eşitleme normalde otomatik çalışır. İki cihazda farklı ilerleme görüyorsan "Bulutu Bu Cihaza İndir"
                 bu cihazı bulutun birebir aynası yapar. "Bu Cihazı Buluta Yükle" ise bu cihazdaki veriyi buluta gönderir.
+              </p>
+            </div>
+          </CollapsibleSection>
+
+          {/* --- GEÇMİŞ ARŞİVİ --- */}
+          <CollapsibleSection
+            title="Geçmiş Arşivi"
+            icon={<Archive size={18} className="text-amber-400 flex-shrink-0" />}
+            defaultOpen={false}
+            desc="365 günden eski geçmiş kayıtlarını özet istatistiklere taşır. Ayrıntılı kayıtlar geçmiş listesinden kaldırılır; puanlar, tür dağılımı, Wrapped ve başarımlar korunur."
+          >
+            <div className="flex flex-col gap-3">
+              <div className="rounded-xl border border-white/10 bg-ink-950/50 px-3.5 py-3 text-xs text-ink-300">
+                <div className="flex items-center justify-between gap-3">
+                  <span>Arşivlenecek eski kayıt</span>
+                  <span className="font-black text-white">{archivePreview.count}</span>
+                </div>
+                {archivePreview.oldest && (
+                  <div className="mt-1.5 flex items-center justify-between gap-3">
+                    <span>En eski kayıt</span>
+                    <span className="text-ink-200">
+                      {new Date(archivePreview.oldest).toLocaleDateString('tr-TR')}
+                    </span>
+                  </div>
+                )}
+                <div className="mt-1.5 flex items-center justify-between gap-3">
+                  <span>Son arşiv</span>
+                  <span className="text-ink-200">
+                    {lastHistoryArchiveAt
+                      ? new Date(lastHistoryArchiveAt).toLocaleDateString('tr-TR')
+                      : 'Henüz arşivlenmedi'}
+                  </span>
+                </div>
+                <div className="mt-1.5 flex items-center justify-between gap-3">
+                  <span>Otomatik hatırlatma</span>
+                  <span className={archivePromptDisabled ? 'text-amber-300' : 'text-emerald-300'}>
+                    {archivePromptDisabled ? 'Kapalı' : 'Açık'}
+                  </span>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                <button
+                  onClick={() => openHistoryArchive()}
+                  disabled={archivePreview.count === 0}
+                  className={`${BTN_P} px-4 py-2.5 text-xs sm:text-sm disabled:opacity-50`}
+                  style={BTN_P_STYLE}
+                >
+                  <Archive size={16} /> Geçmişi Arşivle
+                </button>
+                {archivePromptDisabled && (
+                  <button
+                    onClick={() => {
+                      enableHistoryArchivePrompt();
+                      setArchivePromptDisabled(false);
+                      showToast('Geçmiş arşivi hatırlatması yeniden açıldı.', 'success');
+                    }}
+                    className={`${BTN_S} px-4 py-2.5 text-xs sm:text-sm text-ink-200`}
+                    style={BTN_S_STYLE}
+                  >
+                    <BellRing size={16} /> Hatırlatmayı Aç
+                  </button>
+                )}
+              </div>
+              {archivePreview.count === 0 && (
+                <p className="text-[11px] text-ink-500">Arşivlenecek eski kayıt yok.</p>
+              )}
+              <p className="text-[11px] text-ink-500 leading-relaxed">
+                Arşivleme geri alınamaz. İşlem öncesinde tam yedek indirmeniz istenir.
+                {historyArchiveCutoff && (
+                  <> Son kesim tarihi: {new Date(historyArchiveCutoff).toLocaleDateString('tr-TR')}.</>
+                )}
               </p>
             </div>
           </CollapsibleSection>

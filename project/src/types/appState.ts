@@ -18,6 +18,129 @@ import type {
 import type { DeletedItem } from '../lib/syncMerge';
 
 /* =========================================================================
+   GEÇMİŞ ARŞİVİ — 1 YAŞINDAN ESKİ KAYITLARIN ÖZETİ
+   -------------------------------------------------------------------------
+   Ayrıntılı geçmiş kayıtları silinirken istatistiklerin, Wrapped yıllarının
+   ve başarım sayaçlarının geriye dönük bozulmaması için tutulan hafif özet.
+   `history` yalnız son 365 günü taşır; bu blok daha eski yılların toplamlarını
+   ve başarım sayaçlarını saklar.
+   ========================================================================= */
+
+/** Yıl/arşiv içindeki tek bir kapsamın (current veya past) toplamları. */
+export interface ArchivedScopeStats {
+  movieEntries: number;
+  seriesEntries: number;
+  /** Aynı dizinin tekrar sayılmaması için benzersiz dizi kimlikleri. */
+  uniqueSeriesIds: string[];
+  rewatchCount: number;
+  bulkRuntimeMinutes: number;
+  /** Puan → kayıt sayısı. */
+  ratings: Record<string, number>;
+  ratingSum: number;
+  ratingCount: number;
+  /** Yalnız film puanları: avgMovie arşivden de hesaplanabilsin. */
+  movieRatingSum: number;
+  movieRatingCount: number;
+  /** En az bir inceleme etiketi taşıyan kayıt sayısı. */
+  taggedItems: number;
+  genreMovie: Record<string, { count: number; ratingSum: number; ratedCount: number }>;
+  genreSeries: Record<string, { count: number; ratingSum: number; ratedCount: number }>;
+  /** Dizi başına temsilî puan (genel > sezon > bölüm ortalaması). */
+  seriesScores: Record<string, number>;
+  dayOfWeek: number[];
+  timeBuckets: { morning: number; afternoon: number; evening: number; night: number };
+  notesCount: number;
+  noteWords: number;
+  reviewTags: Record<string, { count: number; ratingSum: number; ratedCount: number }>;
+  criteria: Record<string, { sum: number; count: number }>;
+  busiestDay: { date: string; count: number };
+  maxStreakEver: number;
+}
+
+/** Wrapped'te eski yılların boş kalmaması için yılın öne çıkan kayıtları. */
+export interface ArchivedTopItem {
+  id: string;
+  itemId?: string;
+  seriesId?: string;
+  kind: 'movie' | 'series';
+  type?: 'movie' | 'series';
+  title: string;
+  rating: number | null;
+  watchedAt: string;
+  year?: string;
+  genres?: string[];
+  isPastWatch?: boolean;
+}
+
+export interface ArchivedYearStats {
+  year: number;
+  current: ArchivedScopeStats;
+  past: ArchivedScopeStats;
+  topRated: ArchivedTopItem[];
+}
+
+/**
+ * Başarım motorunun geçmişten ürettiği sayaçların arşiv katkısı.
+ * `applyAchievements` bu değerleri canlı geçmişten hesapladığı `M` nesnesine
+ * ekler; böylece eski kayıtlar silindiğinde kazanılmış kademeler geri alınmaz.
+ */
+export interface ArchivedActivity {
+  tens: number;
+  nines: number;
+  low3: number;
+  low2: number;
+  rated: number;
+  ratedWithNote: number;
+  noted: number;
+  epicNotes: number;
+  emptyNotes: number;
+  trashNotes: number;
+  capsNotes: number;
+  nightOwl: number;
+  weekendWatcher: number;
+  newYearLonely: number;
+  lightSpeed: number;
+  morningSweet: number;
+  nostalgia: number;
+  movieRated: number;
+  movieHasTen: boolean;
+  seriesBulkCount: number;
+  marathonDays: number;
+  maxSeriesDay: number;
+  maxWeekendMovies: number;
+  caveman: number;
+  maxLoyalty: number;
+  maxGap: number;
+  couchPotatoDays: number;
+  /** Puan değerleri (tekilleştirme için küçük liste). */
+  uniqueRatings: number[];
+  movieGenreCounts: Record<'action' | 'comedy' | 'drama' | 'horror' | 'scifi', number>;
+  seriesGenreCounts: Record<'action' | 'comedy' | 'drama' | 'horror' | 'scifi', number>;
+  uniqueGenres: string[];
+  maxMovieDayStreak: number;
+  maxSeriesDayStreak: number;
+  shortDayProfit: number;
+  totalWatch: number;
+  moviesHistory: number;
+  seriesHistory: number;
+  rewatchCount: number;
+}
+
+export interface ArchivedStats {
+  version: 1;
+  /** Bu tarihten (ISO) eski kayıtlar arşivdedir. */
+  cutoff: string;
+  years: Record<string, ArchivedYearStats>;
+  activity: ArchivedActivity;
+  lastArchivedAt: string;
+  /**
+   * Özete dahil edilmiş geçmiş kayıtlarının kimlikleri. Bulut birleştirmeleri
+   * aynı kaydı ikinci kez özetlemesin diye tutulur. Eski arşivlerde yoktur.
+   */
+  archivedIds?: string[];
+}
+
+/* =========================================================================
    UYGULAMA DURUMU (V3) — TEK KANONİK YEREL KAYIT
    -------------------------------------------------------------------------
    Bu dosya SADECE tipleri tanımlar (davranış yok). V3'e geçişin amacı:
@@ -197,6 +320,15 @@ export interface AppStateV3 {
   series: Series[];
   collections: Collection[];
   history: WatchHistoryItem[];
+  /**
+   * 365 günden eski geçmiş kayıtlarının hafif özeti. `history` yalnız son
+   * yılı taşır; istatistik/Wrapped/başarım bu özeti de okur.
+   */
+  archivedStats?: ArchivedStats;
+  /** Arşiv kesim tarihi (ISO). Bu tarihten eski `history` kayıtları arşivdedir. */
+  historyArchiveCutoff?: string;
+  /** Son arşiv çalıştırması (ISO) — yıllık hatırlatma için. */
+  lastHistoryArchiveAt?: string;
   genres: string[];
   /** Kaldırılan dizi başlıkları (Eksikleri Bul telafisi). */
   removedSeriesTitles: string[];

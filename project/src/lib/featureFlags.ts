@@ -29,10 +29,16 @@ export interface FeatureFlags {
    * KURALINI değiştirir, çakışma akışını değil.
    */
   syncMergeV2: boolean;
+  /**
+   * 1 yaşından eski geçmiş kayıtlarını özet arşive taşı.
+   * Kapalıyken yalnızca manuel arşiv çalışır ve açılış teklifi gösterilmez.
+   */
+  historyArchive: boolean;
 }
 
 export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   syncMergeV2: false,
+  historyArchive: true,
 };
 
 const STORAGE_KEY = 'sinevia_flag_overrides';

@@ -11,6 +11,7 @@ import type { LucideIcon } from 'lucide-react';
 import { getMovieTimerInfo, PAST_WATCH_COLLECTION_NAME } from '../context/AppContext';
 import { useActions, useLibrary, useSettings } from '../context/slices';
 import { useVisibleNow } from '../hooks/useVisibleNow';
+import { usePagination } from '../hooks/usePagination';
 import { ratingBgClass, formatDateShort, normalize } from '../lib/utils';
 import { normalizeActionLabel, resolveActionUrl, rewriteLegacyTemplate } from '../lib/actionBridge';
 import { searchTMDB } from '../lib/tmdb';
@@ -25,6 +26,7 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import PickModal from '../components/PickModal';
 import MediaDetailModal from '../components/MediaDetailModal';
 import AbandonModal from '../components/AbandonModal';
+import PaginationBar from '../components/PaginationBar';
 import type { Movie, ExternalActionTemplate } from '../types';
 import '../components/movies-premium.css';
 
@@ -637,6 +639,13 @@ export default function MoviesPage() {
       (m.watchProviders || []).some((p) => p.providerName === platformFilter)
     );
   }, [filteredBottomForSort, sortMode, platformFilter]);
+  const moviePagination = usePagination(sortedBottomMovies.length, {
+    resetKey: `${watchedFilter}|${search}|${sortMode}|${platformFilter}|${Array.from(selectedGenres).sort().join(',')}`,
+  });
+  const pagedBottomMovies = useMemo(
+    () => sortedBottomMovies.slice(moviePagination.start, moviePagination.end),
+    [sortedBottomMovies, moviePagination.start, moviePagination.end]
+  );
   const platformOptions = useMemo(() => listLibraryPlatforms(libMovies), [libMovies]);
   const totalUnwatched = useMemo(() => libMovies.filter((m) => !m.watched && !m.abandoned).length, [libMovies]);
   const totalWatched = useMemo(() => countWatchedCurrentMovies(libMovies), [libMovies]);
@@ -1352,8 +1361,9 @@ export default function MoviesPage() {
             </p>
           </div>
         ) : (
-          <div className="space-y-2.5" data-tutorial="movies-list">
-            {sortedBottomMovies.map((m) => {
+          <>
+          <div id="movies-list" className="space-y-2.5 scroll-mt-24" data-tutorial="movies-list">
+            {pagedBottomMovies.map((m) => {
               const colName = m.collectionId
                 ? libCollections.find((c) => c.id === m.collectionId)?.name
                 : undefined;
@@ -1385,6 +1395,17 @@ export default function MoviesPage() {
               );
             })}
           </div>
+          <PaginationBar
+            page={moviePagination.page}
+            pageCount={moviePagination.pageCount}
+            total={sortedBottomMovies.length}
+            pageSize={moviePagination.pageSize}
+            onPageChange={moviePagination.setPage}
+            onPageSizeChange={moviePagination.setPageSize}
+            targetId="movies-list"
+            itemLabel="film"
+          />
+          </>
         )}
       </div>
 

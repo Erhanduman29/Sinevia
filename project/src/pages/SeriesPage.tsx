@@ -11,6 +11,7 @@ import { ratingBgClass, getNextUnwatchedEpisode, uid } from '../lib/utils';
 import { normalizeActionLabel, resolveActionUrl, rewriteLegacyTemplate } from '../lib/actionBridge';
 import { searchTMDBSeries, fetchSeriesSeasonDetails } from '../lib/tmdb';
 import { useFilteredSeries } from '../lib/selectorHooks';
+import { usePagination } from '../hooks/usePagination';
 import { openPlatform, listLibraryPlatforms } from '../lib/platformLinks';
 import AddSeriesModal from '../components/AddSeriesModal';
 import SendRecommendationModal from '../components/SendRecommendationModal';
@@ -20,6 +21,7 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import PickModal from '../components/PickModal';
 import MediaDetailModal from '../components/MediaDetailModal';
 import AbandonModal from '../components/AbandonModal';
+import PaginationBar from '../components/PaginationBar';
 import type { SeriesWatchedFilter } from '../lib/selectors';
 import type { Series, Episode } from '../types';
 import { handleImgFallback, seriesRatingScore } from '../lib/selectors';
@@ -1018,6 +1020,13 @@ export default function SeriesPage() {
     if (!platformFilter) return filteredSeriesBase;
     return filteredSeriesBase.filter((s) => (s.watchProviders || []).some((p) => p.providerName === platformFilter));
   }, [filteredSeriesBase, platformFilter]);
+  const seriesPagination = usePagination(sortedSeries.length, {
+    resetKey: `${graveyardView}|${watchedFilter}|${search}|${sortMode}|${platformFilter}|${Array.from(selectedGenres).sort().join(',')}`,
+  });
+  const pagedSeries = useMemo(
+    () => sortedSeries.slice(seriesPagination.start, seriesPagination.end),
+    [sortedSeries, seriesPagination.start, seriesPagination.end]
+  );
   const platformOptions = useMemo(() => listLibraryPlatforms(series), [series]);
 
   const toggleSeries = (id: string) => {
@@ -1440,8 +1449,9 @@ export default function SeriesPage() {
           <p className="svp-mono">{graveyardView ? 'Mezarlıkta yarım bırakılan dizi yok.' : watchedFilter === true ? 'Tamamen bitirdiğin bir dizi yok.' : watchedFilter === false ? 'Bölümleri kalan (izlenecek) dizi yok.' : 'Aramaya uygun dizi bulunamadı.'}</p>
         </div>
       ) : (
-        <div className="space-y-3 sm:space-y-4">
-          {sortedSeries.map((s) => {
+        <>
+        <div id="series-list" className="space-y-3 sm:space-y-4 scroll-mt-24">
+          {pagedSeries.map((s) => {
             const isExpanded = expandedSeries.has(s.id);
             const seasons = Array.from(new Set(s.episodes.map((e) => e.season))).sort((a, b) => a - b);
             const watchedCount = s.episodes.filter((e) => e.watched).length;
@@ -2011,6 +2021,17 @@ export default function SeriesPage() {
             );
           })}
         </div>
+        <PaginationBar
+          page={seriesPagination.page}
+          pageCount={seriesPagination.pageCount}
+          total={sortedSeries.length}
+          pageSize={seriesPagination.pageSize}
+          onPageChange={seriesPagination.setPage}
+          onPageSizeChange={seriesPagination.setPageSize}
+          targetId="series-list"
+          itemLabel="dizi"
+        />
+        </>
       )}
 
       {/* ARKADAŞA TAVSİYE MODALI (ORTAK BİLEŞEN — TEK KAYNAK) */}

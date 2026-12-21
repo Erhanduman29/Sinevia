@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { Movie, Series, WatchHistoryItem } from '../types';
 import type { ExtendedAppData } from '../context/AppContext';
+import type { ArchivedStats } from '../types/appState';
 import { calculateStats } from './statsLogic';
 import type { StatsScopeMode } from './statsLogic';
 import { filterAndSortMovies, filterAndSortSeries, filterAndSortHistory } from './selectors';
@@ -40,15 +41,16 @@ export function useComputedStats(
   criteria: ExtendedAppData['criteria'],
   history: ExtendedAppData['history'],
   collections: ExtendedAppData['collections'],
-  statsMode: StatsScopeMode
+  statsMode: StatsScopeMode,
+  archivedStats?: ArchivedStats
 ) {
   return useMemo(
     () =>
       calculateStats(
-        { movies, series, criteria, history, collections } as unknown as ExtendedAppData,
+        { movies, series, criteria, history, collections, archivedStats } as unknown as ExtendedAppData,
         statsMode
       ),
-    [movies, series, criteria, history, collections, statsMode]
+    [movies, series, criteria, history, collections, statsMode, archivedStats]
   );
 }
 

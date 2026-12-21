@@ -47,6 +47,7 @@ import {
 } from './syncMerge';
 import { parseBackupPayload } from './appBackup';
 import { mergeQuestStates } from './localStateV3';
+import { buildHistoryArchive, filterHistoryByCutoff } from './historyArchive';
 
 /* =========================================================================
    SABİTLER — SQL ile BİREBİR aynı (isimler değiştirilemez).
@@ -598,6 +599,36 @@ export function mergeForks(local: AppStateV3, cloud: AppStateV3, updatedAt: stri
   const keepTombstones = <T extends { id: string }>(items: T[], type: 'movie' | 'series' | 'collection' | 'history'): T[] =>
     mergeV2 ? applyTombstones(items, type, tombstones) : items;
 
+  const mergedMovies = keepTombstones(mergeLibrary(cloud.movies, local.movies), 'movie');
+  const mergedSeries = keepTombstones(mergeLibrary(cloud.series, local.series), 'series');
+
+  // Arşiv kesme tarihi iki tarafta da varsa daha yenisini kullan. Böylece eski
+  // istemcinin geri gönderdiği arşivlenmiş kayıtlar yeniden canlanmaz.
+  const mergeCutoff = (() => {
+    const values = [cloud.historyArchiveCutoff, local.historyArchiveCutoff]
+      .filter((value): value is string => Boolean(value))
+      .sort();
+    return values.length > 0 ? values[values.length - 1] : undefined;
+  })();
+  const selectedArchive = (local.lastHistoryArchiveAt || '') >= (cloud.lastHistoryArchiveAt || '')
+    ? local.archivedStats
+    : cloud.archivedStats;
+  // Yeni arşivler `archivedIds` taşır: kayıtlar ön filtrelenmeden birleştirilir,
+  // böylece cihaza özgü eski kayıtlar ve rewatch zincirleri kaybolmaz. Eski
+  // arşivlerde kimlik listesi yoksa çift sayımı önlemek için kesme tarihi
+  // filtresi (eski davranış) korunur.
+  const archiveHasIds = Array.isArray(selectedArchive?.archivedIds);
+  const mergedHistory = keepTombstones(
+    mergeByIdKeepingBoth(
+      archiveHasIds ? cloud.history : filterHistoryByCutoff(cloud.history, mergeCutoff),
+      archiveHasIds ? local.history : filterHistoryByCutoff(local.history, mergeCutoff)
+    ),
+    'history'
+  );
+  const archiveResult = mergeCutoff
+    ? buildHistoryArchive(mergedHistory, mergedMovies, mergedSeries, mergeCutoff, selectedArchive)
+    : null;
+
   const merged: AppStateV3 = {
     ...cloud,
     schemaVersion: SAVE_SCHEMA_VERSION,
@@ -607,10 +638,19 @@ export function mergeForks(local: AppStateV3, cloud: AppStateV3, updatedAt: stri
     updatedAt,
     deviceId: cloud.deviceId || local.deviceId,
     xpEvents,
-    movies: keepTombstones(mergeLibrary(cloud.movies, local.movies), 'movie'),
-    series: keepTombstones(mergeLibrary(cloud.series, local.series), 'series'),
+    movies: mergedMovies,
+    series: mergedSeries,
     collections: keepTombstones(mergeLibrary(cloud.collections, local.collections), 'collection'),
-    history: keepTombstones(mergeByIdKeepingBoth(cloud.history, local.history), 'history'),
+    history: archiveResult ? archiveResult.keptHistory : mergedHistory,
+    archivedStats: archiveResult?.archivedStats ?? selectedArchive,
+    historyArchiveCutoff: archiveResult?.archivedStats.cutoff ?? mergeCutoff,
+    lastHistoryArchiveAt: (() => {
+      const values = [cloud.lastHistoryArchiveAt, local.lastHistoryArchiveAt]
+        .filter((value): value is string => Boolean(value))
+        .sort();
+      return (values.length > 0 ? values[values.length - 1] : undefined)
+        ?? archiveResult?.archivedStats.lastArchivedAt;
+    })(),
     deletedItems: tombstones,
     genres: unionStrings(cloud.genres, local.genres),
     removedSeriesTitles: unionStrings(cloud.removedSeriesTitles, local.removedSeriesTitles),

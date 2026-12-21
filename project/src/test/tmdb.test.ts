@@ -1,5 +1,6 @@
 import { expect, test, describe, vi, beforeEach } from 'vitest';
 import { searchTMDB } from '../lib/tmdb';
+import { tmdbGet } from '../lib/edgeApi';
 
 // TMDB'den gelecekmiş gibi davranan SAHTE (Mock) veriler
 const mockMovieSearchData = {
@@ -33,20 +34,22 @@ const mockMovieDetailData = {
   }
 };
 
+vi.mock('../lib/edgeApi', () => ({
+  tmdbGet: vi.fn(),
+}));
+
 describe('🌐 TMDB API ENTEGRASYON TESTLERİ', () => {
 
-  // Her testten önce fetch'i ele geçiriyoruz (Mocking)
   beforeEach(() => {
-    global.fetch = vi.fn().mockImplementation((url: string) => {
-      // Eğer ana arama linki ise:
-      if (url.includes('/search/movie')) {
-        return Promise.resolve({ ok: true, json: () => Promise.resolve(mockMovieSearchData) });
+    vi.resetAllMocks();
+    (tmdbGet as any).mockImplementation(async (path: string, params?: any) => {
+      if (path === '/search/movie') {
+        return mockMovieSearchData;
       }
-      // Eğer detaylar (append_to_response) linki ise:
-      if (url.includes('/movie/550')) {
-        return Promise.resolve({ ok: true, json: () => Promise.resolve(mockMovieDetailData) });
+      if (path === '/movie/550') {
+        return mockMovieDetailData;
       }
-      return Promise.resolve({ ok: false });
+      throw new Error('Not found');
     });
   });
 
@@ -86,8 +89,8 @@ describe('🌐 TMDB API ENTEGRASYON TESTLERİ', () => {
     });
 
     test('API Hata verdiğinde çökmek yerine boş dizi ([]) dönmeli', async () => {
-      // Fetch'i kasten bozuyoruz
-      global.fetch = vi.fn().mockRejectedValue(new Error("API Down"));
+      // tmdbGet'i hata fırlatacak şekilde yapılandır
+      (tmdbGet as any).mockRejectedValue(new Error("API Down"));
       
       const results = await searchTMDB('Test');
       expect(results).toEqual([]); // Çökmedi, boş döndü.

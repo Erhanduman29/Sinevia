@@ -13,6 +13,7 @@ import {
   type DeletedItem,
 } from '../lib/syncMerge';
 import { setFeatureFlag } from '../lib/featureFlags';
+import { emptyArchivedStats } from '../lib/historyArchive';
 
 // ============================================================================
 // SYNC MERGE V2 — zaman damgası + mezar taşı (tombstone)
@@ -406,5 +407,62 @@ describe('mergeForks — bayrak AÇIK (Merge V2)', () => {
 
     const merged = mergeForks(local, cloud, '2026-01-11T00:00:00.000Z');
     expect(merged.xpEvents.map((e) => e.id).sort()).toEqual(['e1', 'e2']);
+  });
+
+  test('arşivli birleştirmede cihaza özgü eski kayıt kaybolmaz', () => {
+    const cutoff = '2025-06-01T00:00:00.000Z';
+    const archive = emptyArchivedStats(cutoff, '2026-05-01T00:00:00.000Z');
+    archive.archivedIds = [];
+    const local = makeState({
+      history: [
+        makeHistory({ id: 'h1', watchedAt: '2024-01-01T00:00:00.000Z' }),
+        makeHistory({ id: 'h2', watchedAt: '2026-01-01T00:00:00.000Z' }),
+      ],
+      archivedStats: archive,
+      historyArchiveCutoff: cutoff,
+      lastHistoryArchiveAt: '2026-05-01T00:00:00.000Z',
+    });
+    const cloud = makeState({
+      history: [makeHistory({ id: 'h3', watchedAt: '2024-02-01T00:00:00.000Z' })],
+      archivedStats: archive,
+      historyArchiveCutoff: cutoff,
+      lastHistoryArchiveAt: '2026-05-01T00:00:00.000Z',
+    });
+
+    const merged = mergeForks(local, cloud, '2026-05-02T00:00:00.000Z');
+
+    // Yalnız güncel kayıt canlı kalır; iki cihazın eski kayıtları özete girer.
+    expect(merged.history.map((h) => h.id)).toEqual(['h2']);
+    expect(merged.archivedStats?.years['2024']?.current.movieEntries).toBe(2);
+    expect(merged.archivedStats?.activity.totalWatch).toBe(2);
+  });
+
+  test('arşivli birleştirmede rewatch zinciri korunur', () => {
+    const cutoff = '2025-06-01T00:00:00.000Z';
+    const archive = emptyArchivedStats(cutoff, '2026-05-01T00:00:00.000Z');
+    archive.archivedIds = [];
+    const local = makeState({
+      history: [
+        makeHistory({ id: 'h1', watchedAt: '2024-01-01T00:00:00.000Z' }),
+        makeHistory({
+          id: 'h4',
+          watchedAt: '2026-01-01T00:00:00.000Z',
+          isRewatch: true,
+          rewatchOfId: 'h1',
+        }),
+      ],
+      archivedStats: archive,
+      historyArchiveCutoff: cutoff,
+      lastHistoryArchiveAt: '2026-05-01T00:00:00.000Z',
+    });
+    const cloud = makeState({
+      archivedStats: archive,
+      historyArchiveCutoff: cutoff,
+      lastHistoryArchiveAt: '2026-05-01T00:00:00.000Z',
+    });
+
+    const merged = mergeForks(local, cloud, '2026-05-02T00:00:00.000Z');
+
+    expect(merged.history.map((h) => h.id).sort()).toEqual(['h1', 'h4']);
   });
 });

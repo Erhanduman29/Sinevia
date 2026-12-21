@@ -28,14 +28,18 @@ import {
 } from 'lucide-react';
 import { useActions, useLibrary, useSettings } from '../context/slices';
 import { ratingBgClass, formatDateTime, formatDateShort, localDayKey } from '../lib/utils';
-import { getRewatchCooldown, formatRewatchRemaining } from '../lib/rewatch';
+import { getRewatchCooldown, formatRewatchRemaining, resolvePreviousWatch } from '../lib/rewatch';
+import type { PreviousWatchInfo } from '../lib/rewatch';
 import { roundHalfRating } from '../lib/rating';
 import RatingModal from '../components/RatingModal';
 import MediaDetailModal from '../components/MediaDetailModal';
+import PaginationBar from '../components/PaginationBar';
 import type { DetailModalTarget } from '../components/MediaDetailModal';
 import type { WatchHistoryItem, Movie, Series } from '../types';
+import type { ArchivedStats } from '../types/appState';
 import { handleImgFallback } from '../lib/selectors';
 import { useFilteredHistory } from '../lib/selectorHooks';
+import { usePagination } from '../hooks/usePagination';
 import { useTutorial } from '../context/TutorialContext';
 
 type SortMode = 'newest' | 'oldest' | 'rating';
@@ -52,7 +56,7 @@ const monoLabel = 'text-[10px] font-bold uppercase tracking-[0.22em] text-[color
 const accent = 'var(--red, var(--color-1, #e8384f))';
 
 export default function HistoryPage() {
-  const { history, movies, series } = useLibrary();
+  const { history, movies, series, archivedStats } = useLibrary();
   const { criteria } = useSettings();
   const { updateHistoryRating } = useActions();
   const { notifyEvent } = useTutorial();
@@ -67,6 +71,7 @@ export default function HistoryPage() {
   const [filterType, setFilterType] = useState<FilterType>('all');
   const [onlyWithNotes, setOnlyWithNotes] = useState(false);
   const [onlyHighRated, setOnlyHighRated] = useState(false);
+  const [onlyRewatches, setOnlyRewatches] = useState(false);
   const [selectedTagFilter, setSelectedTagFilter] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('timeline');
 
@@ -107,6 +112,7 @@ export default function HistoryPage() {
     (viewMode !== 'past' && filterType !== 'all' ? 1 : 0) +
     (onlyWithNotes ? 1 : 0) +
     (onlyHighRated ? 1 : 0) +
+    (onlyRewatches ? 1 : 0) +
     (selectedTagFilter ? 1 : 0) +
     (sortMode !== 'newest' ? 1 : 0);
 
@@ -115,6 +121,7 @@ export default function HistoryPage() {
     setFilterType('all');
     setOnlyWithNotes(false);
     setOnlyHighRated(false);
+    setOnlyRewatches(false);
     setSelectedTagFilter(null);
     setSortMode('newest');
   };
@@ -144,8 +151,18 @@ export default function HistoryPage() {
     return { total, movies, episodes, withNotes, uniqueDays, avgRating };
   }, [regularHistory]);
 
+  const rewatchCount = useMemo(
+    () => activeBaseHistory.filter((h) => h.isRewatch).length,
+    [activeBaseHistory]
+  );
+
+  const filteredBaseHistory = useMemo(
+    () => (onlyRewatches ? activeBaseHistory.filter((h) => h.isRewatch) : activeBaseHistory),
+    [activeBaseHistory, onlyRewatches]
+  );
+
   const processedItems = useFilteredHistory(
-    activeBaseHistory, viewMode, filterType, onlyWithNotes, onlyHighRated, selectedTagFilter, search, sortMode
+    filteredBaseHistory, viewMode, filterType, onlyWithNotes, onlyHighRated, selectedTagFilter, search, sortMode
   );
 
   const seriesGroups = new Map<string, WatchHistoryItem[]>();
@@ -189,11 +206,21 @@ export default function HistoryPage() {
     return item.seriesId || item.itemId || item.id;
   }
 
+  // Sayfalama, dizi tekilleştirmesinden SONRA uygulanır: bir dizi birden fazla
+  // sayfada tekrar etmez. Filtre/arama/sıralama değişince 1. sayfaya dönülür.
+  const historyPagination = usePagination(displayItems.length, {
+    resetKey: `${viewMode}|${filterType}|${search}|${sortMode}|${onlyWithNotes}|${onlyHighRated}|${onlyRewatches}|${selectedTagFilter ?? ''}`,
+  });
+  const pagedDisplayItems = useMemo(
+    () => displayItems.slice(historyPagination.start, historyPagination.end),
+    [displayItems, historyPagination.start, historyPagination.end]
+  );
+
   const groupedByDate = new Map<
     string,
     { type: 'movie' | 'series'; item: WatchHistoryItem; seriesId?: string }[]
   >();
-  displayItems.forEach((d) => {
+  pagedDisplayItems.forEach((d) => {
     const dateKey = new Date(d.item.ratingChangedAt || d.item.watchedAt).toLocaleDateString('tr-TR', {
       day: '2-digit',
       month: 'long',
@@ -454,6 +481,12 @@ export default function HistoryPage() {
                   <ToggleChip active={onlyHighRated} onClick={() => setOnlyHighRated(!onlyHighRated)} icon={<Flame size={12} />}>
                     8.5+
                   </ToggleChip>
+
+                  {rewatchCount > 0 && (
+                    <ToggleChip active={onlyRewatches} onClick={() => setOnlyRewatches(!onlyRewatches)} icon={<Repeat size={12} />}>
+                      Tekrar izlemeler · {rewatchCount}
+                    </ToggleChip>
+                  )}
                 </div>
 
                 <div className="flex bg-[color:var(--surface,var(--bg-surface))] rounded-xl p-1 border border-[color:var(--line-2,var(--border-dim))]">
@@ -510,6 +543,7 @@ export default function HistoryPage() {
       )}
 
       {/* 4. İÇERİK ALANI */}
+      <div id="history-list" className="scroll-mt-24" />
       {displayItems.length === 0 ? (
         <div className="text-center py-14 bg-[color:var(--surface,var(--bg-surface))] border border-[color:var(--line-2,var(--border-dim))] rounded-3xl text-ink-500 px-4">
           <div className="w-14 h-14 rounded-2xl bg-[color:var(--surface2,var(--bg-card))] border border-[color:var(--line-2,var(--border-dim))] flex items-center justify-center mx-auto mb-3">
@@ -538,7 +572,7 @@ export default function HistoryPage() {
         </div>
       ) : viewMode === 'past' ? (
         <div className="space-y-3 sm:space-y-4 animate-fade-in">
-          {displayItems.map(({ item }) => {
+          {pagedDisplayItems.map(({ item }) => {
             const isSeries = item.kind === 'series' || item.type === 'series';
             const movieData = isSeries
               ? undefined
@@ -565,13 +599,17 @@ export default function HistoryPage() {
                     ? () => openMovieDetail(item, movieData, true)
                     : undefined
                 }
+                previousWatch={resolvePreviousWatch(item, history, movieData, archivedStats)}
+                watchHistory={history
+                  .filter((h) => h.kind === 'movie' && (h.itemId || h.id) === (item.itemId || item.id))
+                  .sort((a, b) => a.watchedAt.localeCompare(b.watchedAt))}
               />
             );
           })}
         </div>
       ) : viewMode === 'grid' ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 animate-fade-in">
-          {displayItems.map(({ type, item, seriesId }) => {
+          {pagedDisplayItems.map(({ type, item, seriesId }) => {
             const isMovie = type === 'movie';
             const movieData = isMovie
               ? movies.find((m) => m.id === (item.itemId || item.id))
@@ -583,6 +621,7 @@ export default function HistoryPage() {
             const epsCount = !isMovie && seriesId ? (seriesGroups.get(seriesId) || []).length : 0;
             // Sinematik Otopsi: item.abandoned yoksa itemId/seriesId lookup ile türetilir.
             const isDnf = Boolean(item.abandoned ?? (isMovie ? movieData?.abandoned : seriesData?.abandoned));
+            const prevWatch = isMovie ? resolvePreviousWatch(item, history, movieData, archivedStats) : null;
 
             return (
               <div
@@ -640,6 +679,11 @@ export default function HistoryPage() {
                     <h3 className="font-bold text-xs sm:text-sm text-ink-100 truncate group-hover:text-[color:var(--red-hi,var(--color-1))] transition-colors">
                       {item.title}
                     </h3>
+                    {item.isRewatch && prevWatch && (
+                      <div className="mt-0.5 text-[9px] sm:text-[10px] font-mono text-ink-500 truncate">
+                        Önceki ★ {roundHalfRating(prevWatch.rating).toFixed(1)}
+                      </div>
+                    )}
                     {isDnf && (
                       <div className="mt-1 flex">
                         <DnfBadge />
@@ -725,6 +769,10 @@ export default function HistoryPage() {
                             ? () => openMovieDetail(item, movieData, true)
                             : undefined
                         }
+                        previousWatch={resolvePreviousWatch(item, history, movieData, archivedStats)}
+                        watchHistory={history
+                          .filter((h) => h.kind === 'movie' && (h.itemId || h.id) === (item.itemId || item.id))
+                          .sort((a, b) => a.watchedAt.localeCompare(b.watchedAt))}
                       />
                     );
                   } else {
@@ -906,6 +954,17 @@ export default function HistoryPage() {
           ))}
         </div>
       )}
+
+      <PaginationBar
+        page={historyPagination.page}
+        pageCount={historyPagination.pageCount}
+        total={displayItems.length}
+        pageSize={historyPagination.pageSize}
+        onPageChange={historyPagination.setPage}
+        onPageSizeChange={historyPagination.setPageSize}
+        targetId="history-list"
+        itemLabel="kayıt"
+      />
 
       {editingItem && (
         <RatingModal
@@ -1214,6 +1273,8 @@ function MovieHistoryCard({
   onSelectDetail,
   onRewatch,
   rewatch,
+  previousWatch,
+  watchHistory,
 }: {
   item: WatchHistoryItem;
   movieData?: Movie;
@@ -1225,6 +1286,8 @@ function MovieHistoryCard({
   onSelectDetail: () => void;
   onRewatch?: () => void;
   rewatch?: { canRewatch: boolean; remainingMs: number };
+  previousWatch?: PreviousWatchInfo | null;
+  watchHistory?: WatchHistoryItem[];
 }) {
   const hasDetailed = item.detailedRating && Object.keys(item.detailedRating).length > 0;
   const hasTags = item.reviewTags && item.reviewTags.length > 0;
@@ -1232,6 +1295,7 @@ function MovieHistoryCard({
   // Masaüstünde (sm:) grid her zaman açık kalır, buton gizlenir.
   const [showCrit, setShowCrit] = useState(false);
   const [showTags, setShowTags] = useState(false);
+  const [showWatchHistory, setShowWatchHistory] = useState(false);
   const isSeries = Boolean(seriesData) || item.kind === 'series' || item.type === 'series';
   const posterUrl = movieData?.posterUrl || seriesData?.posterUrl;
   const isPast = Boolean(item.isPastWatch || item.rewatchedFromPast || movieData?.isPastWatch || seriesData?.isPastWatch);
@@ -1273,6 +1337,46 @@ function MovieHistoryCard({
               {isRewatch && (
                 <span className={`${monoLabel} inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30`}>
                   <Repeat size={10} /> Tekrar İzleme
+                </span>
+              )}
+              {isRewatch && item.watchNumber != null && (
+                <span className="relative inline-flex">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowWatchHistory((v) => !v);
+                    }}
+                    className={`${monoLabel} inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[color:var(--surface,var(--bg-surface))] text-ink-300 border border-[color:var(--line-2,var(--border-dim))] hover:border-[color:var(--red,var(--color-1))]/50 transition-colors`}
+                    title="İzleme geçmişini göster"
+                    aria-expanded={showWatchHistory}
+                  >
+                    {item.watchNumber}. izleme
+                  </button>
+                  {showWatchHistory && (
+                    <div
+                      className="absolute z-30 top-full left-0 mt-1 w-56 rounded-xl border border-[color:var(--line-2,var(--border-dim))] bg-[color:var(--surface2,var(--bg-card))] shadow-xl p-2.5 text-left"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className={`${monoLabel} text-ink-500 mb-1.5`}>İzleme geçmişi</div>
+                      <div className="space-y-1">
+                        {(watchHistory || []).map((h) => (
+                          <div key={h.id} className="flex items-center justify-between gap-2 text-[11px] text-ink-300">
+                            <span className="truncate">{formatDateShort(h.watchedAt)}</span>
+                            <span className="font-mono font-bold text-ink-100 shrink-0">
+                              {h.rating != null ? `★ ${roundHalfRating(h.rating).toFixed(1)}` : '—'}
+                            </span>
+                          </div>
+                        ))}
+                        {previousWatch?.fromArchive && (
+                          <div className="flex items-center justify-between gap-2 text-[11px] text-ink-500 pt-1 border-t border-[color:var(--line-2,var(--border-dim))]">
+                            <span className="truncate">Arşivdeki önceki izleme</span>
+                            <span className="font-mono font-bold shrink-0">★ {roundHalfRating(previousWatch.rating).toFixed(1)}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </span>
               )}
               {isPast ? (
@@ -1421,11 +1525,26 @@ function MovieHistoryCard({
 
         <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-2 pt-2.5 sm:pt-0 border-t border-[color:var(--line,var(--border-dim))] sm:border-0 flex-shrink-0">
           {item.rating !== null ? (
-            <div className="flex items-center gap-1 flex-wrap justify-center sm:justify-end">
-              <RatingChangeChip rating={roundHalfRating(item.rating)} previousRating={item.previousRating} size="lg" />
-              {!isSeries && duelRating !== null && Math.abs(duelRating - roundHalfRating(item.rating)) >= 0.5 && (
-                <span className={`${monoLabel} inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30`} title="Düello puanı">
-                  <Swords size={11} /> {duelRating.toFixed(1)}
+            <div className="flex flex-col items-center sm:items-end gap-1.5">
+              <div className="flex items-center gap-1 flex-wrap justify-center sm:justify-end">
+                <RatingChangeChip rating={roundHalfRating(item.rating)} previousRating={item.previousRating} size="lg" />
+                {!isSeries && duelRating !== null && Math.abs(duelRating - roundHalfRating(item.rating)) >= 0.5 && (
+                  <span className={`${monoLabel} inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30`} title="Düello puanı">
+                    <Swords size={11} /> {duelRating.toFixed(1)}
+                  </span>
+                )}
+              </div>
+              {isRewatch && previousWatch && (
+                <span
+                  className={`${monoLabel} inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-dashed border-[color:var(--line-2,var(--border-dim))] text-ink-400 bg-transparent`}
+                  title={
+                    previousWatch.watchedAt
+                      ? `Önceki izleme: ${formatDateTime(previousWatch.watchedAt)}`
+                      : 'Önceki izleme'
+                  }
+                >
+                  <Repeat size={10} className="opacity-70" />
+                  Önceki izleme · ★ {roundHalfRating(previousWatch.rating).toFixed(1)}
                 </span>
               )}
             </div>

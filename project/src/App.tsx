@@ -36,6 +36,10 @@ import { useShortcuts } from './hooks/useShortcuts';
 import { SHORTCUT_CLOSE_EVENT, focusPageSearch } from './lib/shortcuts';
 import ErrorScreen from './components/ErrorScreen';
 import AppErrorBoundary from './components/AppErrorBoundary';
+import HistoryArchiveModal from './components/HistoryArchiveModal';
+import { shouldPromptHistoryArchive, countArchivableHistory } from './lib/historyArchive';
+import { isHistoryArchivePromptDisabled } from './lib/historyArchivePrompt';
+import { isFeatureEnabled } from './lib/featureFlags';
 
 const ACTIVE_TAB_STORAGE_KEY = 'sinevia_active_tab';
 const VALID_TABS: TabId[] = [
@@ -94,10 +98,26 @@ function AppContent() {
     cloudConflict,
     resolveCloudConflict,
     syncStatus,
+    data,
+    hydrated,
+    isHistoryArchiveOpen,
+    openHistoryArchive,
+    closeHistoryArchive,
   } = useApp();
   const { reducedMotion, fastCelebrations } = useSettings();
   // Tutorial Merkezi kısayolla açılıp kapatılabilsin (Esc / F1).
   const { centerOpen, setCenterOpen } = useTutorial();
+
+  // Yıllık geçmiş arşivi teklifi: yalnızca hidrasyon güvenilir olduktan sonra.
+  // Kullanıcı "Şimdi değil" dediyse cihaz bazında kalıcı olarak kapanır.
+  useEffect(() => {
+    if (!hydrated) return;
+    if (!isFeatureEnabled('historyArchive')) return;
+    if (isHistoryArchivePromptDisabled()) return;
+    if (!shouldPromptHistoryArchive(data)) return;
+    if (countArchivableHistory(data.history) === 0) return;
+    openHistoryArchive();
+  }, [hydrated, data.lastHistoryArchiveAt, data.historyArchiveCutoff, data.history.length, openHistoryArchive]);
 
   useEffect(() => {
     try {
@@ -283,6 +303,12 @@ function AppContent() {
 
         {levelUpData && (
           <LevelUpModal newLevel={levelUpData.newLevel} onDismiss={dismissLevelUp} />
+        )}
+
+        {isHistoryArchiveOpen && (
+          <HistoryArchiveModal
+            onClose={(reason) => closeHistoryArchive(reason)}
+          />
         )}
 
         {seasonCompleteData && (

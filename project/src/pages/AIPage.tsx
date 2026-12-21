@@ -1,13 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Bot, User, Sparkles, Loader2, Plus, Check, Film, Info } from 'lucide-react';
+import { Send, Bot, User, Sparkles, Loader2, Plus, Check, Film } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useTutorial } from '../context/TutorialContext';
 import type { AIMessage } from '../context/AppContext';
 import { handleImgFallback } from '../lib/selectors';
-import { TMDB_API_KEY } from '../lib/tmdb';
+import { tmdbGet, geminiGenerate } from '../lib/edgeApi';
 import '../components/ai-premium.css';
-
-const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || '';
 
 interface TMDBActionItem {
   tmdbData: any;
@@ -108,15 +106,20 @@ Eğer bir yapım öneriyorsan veya kütüphaneye eklemen gerekiyorsa, cevabını
 
         for (const cmd of jsonCommands) {
           const type = cmd.type === 'tv' ? 'tv' : 'movie';
-          const res = await fetch(`https://api.themoviedb.org/3/search/${type}?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(cmd.title)}&language=tr-TR&page=1`);
-          const json = await res.json();
+          const searchResults = await tmdbGet(`/search/${type}`, {
+            query: cmd.title,
+            language: 'tr-TR',
+            page: 1,
+          });
           
-          if (json.results && json.results.length > 0) {
-            const bestMatch = json.results[0]; 
+          if (searchResults.results && searchResults.results.length > 0) {
+            const bestMatch = searchResults.results[0]; 
             
             if (cmd.action === 'add') {
-              const fullDetailsRes = await fetch(`https://api.themoviedb.org/3/${type}/${bestMatch.id}?api_key=${TMDB_API_KEY}&language=tr-TR&append_to_response=watch/providers,external_ids`);
-              const details = await fullDetailsRes.json();
+              const details = await tmdbGet(`/${type}/${bestMatch.id}`, {
+                language: 'tr-TR',
+                append_to_response: 'watch/providers,external_ids',
+              });
               const posterFullUrl = details.poster_path ? `https://image.tmdb.org/t/p/w500${details.poster_path}` : null;
               const genres = details.genres ? details.genres.map((g: any) => g.name) : [];
               const watchProviders = processWatchProviders(details);
@@ -149,7 +152,7 @@ Eğer bir yapım öneriyorsan veya kütüphaneye eklemen gerekiyorsa, cevabını
   };
 
   const handleSend = async () => {
-    if (!input.trim() || !GEMINI_API_KEY) return;
+    if (!input.trim()) return;
     notifyEvent('ai_message_sent');
 
     const userMessage: AIMessage = { 
@@ -172,27 +175,12 @@ Eğer bir yapım öneriyorsan veya kütüphaneye eklemen gerekiyorsa, cevabını
           parts: [{ text: m.text }]
         }));
 
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${GEMINI_API_KEY}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: getSystemPrompt() }] },
-          contents: chatHistory,
-          generationConfig: { temperature: 0.7 }
-        })
+      const json = await geminiGenerate({
+        model: 'gemini-3.6-flash',
+        system_instruction: { parts: [{ text: getSystemPrompt() }] },
+        contents: chatHistory,
+        generationConfig: { temperature: 0.7 }
       });
-
-      if (!response.ok) {
-         const errText = await response.text();
-         let exactError = "Bilinmeyen API Hatası";
-         try {
-           const errJson = JSON.parse(errText);
-           exactError = errJson.error?.message || errText;
-         } catch { exactError = errText; }
-         throw new Error(exactError);
-      }
-
-      const json = await response.json();
       const aiText = json.candidates[0].content.parts[0].text;
 
       const { cleanText, actionItems } = await processAIResponse(aiText);
@@ -226,8 +214,10 @@ Eğer bir yapım öneriyorsan veya kütüphaneye eklemen gerekiyorsa, cevabını
   const handleManualAdd = async (item: TMDBActionItem, messageId: string) => {
     try {
         const type = item.type;
-        const fullDetailsRes = await fetch(`https://api.themoviedb.org/3/${type}/${item.tmdbData.id}?api_key=${TMDB_API_KEY}&language=tr-TR&append_to_response=watch/providers,external_ids`);
-        const details = await fullDetailsRes.json();
+        const details = await tmdbGet(`/${type}/${item.tmdbData.id}`, {
+          language: 'tr-TR',
+          append_to_response: 'watch/providers,external_ids',
+        });
         const posterFullUrl = details.poster_path ? `https://image.tmdb.org/t/p/w500${details.poster_path}` : null;
         const genres = details.genres ? details.genres.map((g: any) => g.name) : [];
         const watchProviders = processWatchProviders(details);
@@ -392,14 +382,6 @@ Eğer bir yapım öneriyorsan veya kütüphaneye eklemen gerekiyorsa, cevabını
 
       {/* Giriş alanı — uv-wave floating label (cam blur bar) */}
       <div className="ai-inputarea">
-        {!GEMINI_API_KEY && (
-          <div className="ai-note">
-            <Info size={14} className="ai-note-icon md:w-4 md:h-4" />
-            <p className="text-[10px] md:text-xs">
-              API Anahtarı bulunamadı! Lütfen <code>.env</code> dosyanıza <code>VITE_GEMINI_API_KEY=senin_anahtarin</code> şeklinde Google Gemini API anahtarınızı ekleyin.
-            </p>
-          </div>
-        )}
         <form 
           onSubmit={(e) => { e.preventDefault(); handleSend(); }}
           className="flex items-end gap-2 md:gap-3"
@@ -410,7 +392,7 @@ Eğer bir yapım öneriyorsan veya kütüphaneye eklemen gerekiyorsa, cevabını
               id="ai-chat-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              disabled={isLoading || !GEMINI_API_KEY}
+              disabled={isLoading}
               placeholder=" "
               className="ai-input"
             />
@@ -425,7 +407,7 @@ Eğer bir yapım öneriyorsan veya kütüphaneye eklemen gerekiyorsa, cevabını
           </div>
           <button
             type="submit"
-            disabled={!input.trim() || isLoading || !GEMINI_API_KEY}
+            disabled={!input.trim() || isLoading}
             aria-label="Gönder"
             className="ai-btn-p ai-send group"
           >
