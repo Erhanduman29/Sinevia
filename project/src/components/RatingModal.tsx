@@ -581,7 +581,7 @@ export default function RatingModal({
             <div className="bg-ink-900/40 border border-ink-800/80 rounded-2xl overflow-hidden animate-fade-in">
               <div className="flex items-center justify-between gap-2 px-3.5 sm:px-4 pt-3 pb-1">
                 <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-ink-200">
-                  <Swords size={13} className="text-gold-400" /> Anlık Puan D?ellosu
+                  <Swords size={13} className="text-gold-400" /> Anlık Puan Düellosu
                   <span className="text-[9px] bg-ink-950 border border-ink-700 text-ink-400 px-1.5 py-0.5 rounded-full">
                     Tek Tur VS
                   </span>
@@ -640,7 +640,7 @@ export default function RatingModal({
           {instantDone && (
             <div className="bg-ink-900/40 border border-ink-800/80 rounded-2xl p-3 flex items-center justify-between gap-3 animate-fade-in-up">
               <span className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-ink-300 shrink-0">
-                <Check size={13} className="text-emerald-400" /> Puan D?ellosu Tamam
+                <Check size={13} className="text-emerald-400" /> Puan Düellosu Tamam
               </span>
               <span className="text-[11px] font-bold text-ink-400 min-w-0 truncate text-right">
                 <span className="text-ink-100">{instantDone.winnerTitle}</span>{' '}

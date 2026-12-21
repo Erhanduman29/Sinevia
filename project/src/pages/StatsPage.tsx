@@ -2072,7 +2072,7 @@ export default function StatsPage() {
         <div className="flex items-start justify-between flex-wrap gap-3 mb-4">
           <div className="min-w-0">
             <h2 className="text-base sm:text-lg font-extrabold uppercase tracking-tight text-ink-100 flex items-center gap-2">
-              <Scale size={18} className="text-gold-400" /> Puan D?ellosu &amp; Elo
+              <Scale size={18} className="text-gold-400" /> Puan Düellosu &amp; Elo
             </h2>
             <p className="text-xs text-ink-400 mt-0.5 leading-relaxed">
               Puan ile düello tabanlı kalibre puan arasındaki fark — dürüst sıralama ve enflasyon analizi
@@ -2232,7 +2232,7 @@ export default function StatsPage() {
                       {inflation.pendingCount} filmde düello kaynaklı puan farkı 0.5 veya daha fazla.
                       Puanı kalibre değere çekmek için <span className="font-black">Puanı Değiştir</span> düğmesine dokun.
                       Bu değişiklikler puan başarımlarını, görevleri ve görev tekliflerini tetiklemez;
-                      yalnızca <span className="font-black">Puan D?ellosu Ustası</span> başarımını besler.
+                      yalnızca <span className="font-black">Puan Düellosu Ustası</span> başarımını besler.
                     </span>
                   </div>
                 )}

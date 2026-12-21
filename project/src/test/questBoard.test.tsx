@@ -110,7 +110,7 @@ describe('QUESTBOARD SMOKE TESTLERİ', () => {
     const html = renderBoard();
 
     expect(html).toContain(`2 / ${QUEST_DEFS.length}`);
-    expect(html).not.toContain('Hassas Kalibrasyon');
+    expect(html).not.toContain('Hassas Puan Düellosu');
     expect(html).not.toContain('Kıyamet Jürisi');
     // Tüm 50 rozet kartı render edilir; tamamlanmamışlar kilit etiketiyle
     expect(html).toContain('Kilitli — bu görevi henüz tamamlamadın');
@@ -122,7 +122,7 @@ describe('QUESTBOARD SMOKE TESTLERİ', () => {
     mocks.settings.showBadgeDetails = true;
     const html = renderBoard();
 
-    expect(html).toContain('Hassas Kalibrasyon');
+    expect(html).toContain('Hassas Puan Düellosu');
     expect(html).toContain('Kıyamet Jürisi');
     expect(html).toContain('+40 XP'); // c_picky_taste ödülü
     expect(html).toContain(`2 / ${QUEST_DEFS.length}`);

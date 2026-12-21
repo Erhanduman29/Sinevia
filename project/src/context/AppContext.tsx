@@ -1908,7 +1908,7 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
               ...m,
               rating: action.newRating,
               calibratedScore: action.newRating,
-              // Bu sayaç yalnızca "Puan D?ellosu Ustası" başarımını besler.
+              // Bu sayaç yalnızca "Puan Düellosu Ustası" başarımını besler.
               // Puan-bağımlı diğer başarımlar skipRatingUnlocks ile korunur;
               // görevler/pazar görevleri history yazılmadığı için tetiklenmez.
               calibrationChanges:

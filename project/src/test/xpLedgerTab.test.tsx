@@ -149,7 +149,7 @@ describe('XP DEFTERİ — SSR görünümü', () => {
     expect(html).toContain('100 × 1,5 = 150');
     expect(html).toContain('İlk Film — Altın');
     // satır rozeti ham kaynağı gösterir (XP_SOURCE_LABELS tek kaynak)
-    expect(html).toContain('Pazar Görevi');
+    expect(html).toContain('Görev Teklifi');
     expect(html).toContain('Devralınan XP');
   });
 

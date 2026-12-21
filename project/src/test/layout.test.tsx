@@ -38,7 +38,7 @@ describe('LAYOUT SMOKE TESTLERİ', () => {
     mocks.tutorialCtx.activeTutorial = null;
   });
 
-  test('marka adı ve 9 masaüstü + 6 mobil menü öğesi render edilmeli', () => {
+  test('marka adı ve masaüstü/mobil menü öğeleri render edilmeli', () => {
     const html = renderLayout('home');
 
     expect(html).toContain('SINEVIA');
@@ -46,11 +46,12 @@ describe('LAYOUT SMOKE TESTLERİ', () => {
     ['Ana Sayfa', 'Filmler', 'Diziler', 'Sinevia Ağı', 'Haftalık Plan', 'Geçmiş', 'Başarımlar', 'İstatistik', 'AI Asistan']
       .forEach((label) => expect(html, `menü etiketi eksik: ${label}`).toContain(label));
 
-    // data-tutorial="nav-<id>" bağlantıları: 10 masaüstü + 6 mobil alt bar = 16
-    // (mobilde Geçmiş kaldırıldı, yerine Pazar eklendi; Geçmiş tam menüde kalır)
+    // data-tutorial="nav-<id>" bağlantıları: 10 masaüstü + 4 mobil sekme = 14
+    // (mobil alt bar 5 sekmedir; 5. sekme "Menü" ayrı bir menü açar, nav-menu)
     const navLinks = html.match(/data-tutorial="nav-(home|movies|series|network|plan|history|achievements|market|stats|ai|settings)"/g) || [];
-    expect(navLinks).toHaveLength(16);
+    expect(navLinks).toHaveLength(14);
     expect((html.match(/data-tutorial="nav-market"/g) || [])).toHaveLength(2);
+    expect((html.match(/data-tutorial="nav-menu"/g) || [])).toHaveLength(1);
   });
 
   test('aktif sekme altın renk vurgusu almalı, diğer sekmeler almamalı', () => {

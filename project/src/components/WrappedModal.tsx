@@ -980,7 +980,7 @@ export default function WrappedModal({ onClose }: WrappedModalProps) {
                 <Swords size={13} /> Terazi Ustası
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-white leading-tight">
-                Kör Puan D?ellosu <span className="text-indigo-400">Düelloları</span>
+                Kör Puan Düellosu <span className="text-indigo-400">Düelloları</span>
               </h2>
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-black/20 border border-indigo-500/20 rounded-xl p-4 flex flex-col items-center">
