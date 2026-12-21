@@ -123,22 +123,43 @@ const SWITCH_KNOB_STYLE: React.CSSProperties = {
 // ---------------------------------------------------------------------------
 // AYAR SEKMELERİ — içerik aynıdır, yalnızca görsel gruplama yapılır.
 // ---------------------------------------------------------------------------
-type SettingsTabId = 'general' | 'visual' | 'notifications' | 'shortcuts' | 'game';
+type SettingsTabId = 'general' | 'appearance' | 'sound' | 'shortcuts' | 'library' | 'data';
 
 const SETTINGS_TAB_STORAGE_KEY = 'sinevia_settings_tab';
 
 const SETTINGS_TABS: { id: SettingsTabId; label: string; icon: LucideIcon }[] = [
   { id: 'general', label: 'Genel', icon: Settings },
-  { id: 'visual', label: 'Görsel', icon: Palette },
-  { id: 'notifications', label: 'Ses & Bildirim', icon: BellRing },
+  { id: 'appearance', label: 'Görünüm', icon: Palette },
+  { id: 'sound', label: 'Ses & Bildirim', icon: BellRing },
   { id: 'shortcuts', label: 'Kısayollar', icon: Keyboard },
-  { id: 'game', label: 'Puanlama & Kütüphane', icon: Gamepad2 },
+  { id: 'library', label: 'Kütüphane & Puanlama', icon: Gamepad2 },
+  { id: 'data', label: 'Veri & Yedekleme', icon: Archive },
 ];
+
+const SETTINGS_TAB_ALIASES: Record<string, SettingsTabId> = {
+  general: 'general',
+  appearance: 'appearance',
+  visual: 'appearance',
+  sound: 'sound',
+  notifications: 'sound',
+  shortcuts: 'shortcuts',
+  library: 'library',
+  game: 'library',
+  data: 'data',
+  backup: 'data',
+  yedekleme: 'data',
+};
 
 function getInitialSettingsTab(): SettingsTabId {
   try {
     const stored = localStorage.getItem(SETTINGS_TAB_STORAGE_KEY);
-    if (stored && SETTINGS_TABS.some((tab) => tab.id === stored)) return stored as SettingsTabId;
+    if (stored) {
+      const mapped = SETTINGS_TAB_ALIASES[stored];
+      if (mapped) {
+        if (mapped !== stored) localStorage.setItem(SETTINGS_TAB_STORAGE_KEY, mapped);
+        return mapped;
+      }
+    }
   } catch {}
   return 'general';
 }
@@ -647,7 +668,7 @@ function TempSoundPlayer() {
   return (
     <CollapsibleSection
       title="Geçici Ses Oynatıcı"
-      defaultOpen
+      defaultOpen={false}
       icon={<Play size={18} className="text-amber-400 flex-shrink-0" />}
       badge={
         <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 flex items-center gap-1 flex-shrink-0">
@@ -1200,7 +1221,7 @@ export default function SettingsPage() {
 
       {/* AYAR SEKMELERİ — içerik ve koruma mantığı aynıdır, yalnızca görsel gruplama. */}
       <div
-        className="flex gap-1.5 sm:gap-2 overflow-x-auto pb-1 -mx-1 px-1 hide-scrollbar p-1.5"
+        className="flex gap-1.5 sm:gap-2 overflow-x-auto md:flex-wrap md:overflow-visible pb-1 -mx-1 px-1 hide-scrollbar p-1.5"
         style={{ background: PREMIUM_ROW_BG, borderRadius: PREMIUM_RADIUS, border: `1px solid ${PREMIUM_LINE_SOFT}` }}
         role="tablist"
         aria-label="Ayar sekmeleri"
@@ -1372,351 +1393,6 @@ export default function SettingsPage() {
           </CollapsibleSection>
 
           <CollapsibleSection
-            title="Uygulamayı Yükle"
-            icon={<Download size={18} className={installSignal.installed ? 'text-emerald-400 flex-shrink-0' : 'text-azure-400 flex-shrink-0'} />}
-            badge={
-              <span
-                className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full border flex items-center gap-1 flex-shrink-0 ${
-                  installSignal.installed
-                    ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
-                    : 'bg-azure-500/20 text-azure-400 border-azure-500/30'
-                }`}
-              >
-                {installSignal.installed ? 'Yüklü' : 'Kurulabilir'}
-              </span>
-            }
-            defaultOpen={!installSignal.installed}
-            desc="Sinevia'yı telefonuna veya bilgisayarına uygulama olarak ekle; kendi penceresinde açılır, daha hızlı çalışır ve bildirimler için gereklidir."
-          >
-            <InstallAppCard />
-          </CollapsibleSection>
-
-          <CollapsibleSection
-            title="Akış Görünürlüğü"
-            icon={<Eye size={18} className="text-gold-400 flex-shrink-0" />}
-            defaultOpen={false}
-            desc="Paylaşımlarının Sinevia Ağı akışında nasıl göründüğünü belirle."
-          >
-            <div className="p-4 flex items-center justify-between gap-4" style={premiumRowStyle}>
-              <div>
-                <h3 className="text-sm font-bold text-white mb-1">İzlenenler Akışta Görünsün</h3>
-                <p className="text-xs text-ink-400">Kapattığında yeni izlediklerin arkadaşlarının Sinevia Ağı akışına düşmez; geçmişin, notların ve puanların senin profilinde kalır.</p>
-              </div>
-              <button
-                onClick={() => {
-                  const next = shareWatchedInFeed === false;
-                  toggleShareWatched(next);
-                  showToast(next ? 'İzlenenlerin artık akışta görünüyor.' : 'İzlenenlerin akışta paylaşılmıyor.', 'info');
-                }}
-                role="switch"
-                aria-checked={shareWatchedInFeed !== false}
-                aria-label="İzlenenlerin akışta görünmesi"
-                className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-all duration-300 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--red-hi,#ff6b7a)] focus-visible:ring-offset-2"
-                style={switchTrackStyle(shareWatchedInFeed !== false)}
-              >
-                <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full transition duration-300 ease-in-out ${shareWatchedInFeed !== false ? 'translate-x-5' : 'translate-x-0'}`}
-                  style={SWITCH_KNOB_STYLE}
-                />
-              </button>
-            </div>
-
-            <div className="p-4 flex items-center justify-between gap-4" style={premiumRowStyle}>
-              <div>
-                <h3 className="text-sm font-bold text-white mb-1">Önceden İzlenenler Akışta Görünsün</h3>
-                <p className="text-xs text-ink-400">Kapattığında bu ayardan önce akışa düşen eski izleme kayıtların arkadaşlarının akışında ve profillerinde gizlenir; tekrar açtığında geri görünür.</p>
-              </div>
-              <button
-                onClick={() => {
-                  const next = sharePastWatchedInFeed === false;
-                  toggleSharePastWatched(next);
-                  showToast(next ? '?nceden izlenenlerin yeniden akışta görünüyor.' : '?nceden izlenenlerin akıştan gizlendi.', 'info');
-                }}
-                role="switch"
-                aria-checked={sharePastWatchedInFeed !== false}
-                aria-label="?nceden izlenenlerin akışta görünmesi"
-                className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-all duration-300 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--red-hi,#ff6b7a)] focus-visible:ring-offset-2"
-                style={switchTrackStyle(sharePastWatchedInFeed !== false)}
-              >
-                <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full transition duration-300 ease-in-out ${sharePastWatchedInFeed !== false ? 'translate-x-5' : 'translate-x-0'}`}
-                  style={SWITCH_KNOB_STYLE}
-                />
-              </button>
-            </div>
-          </CollapsibleSection>
-
-          <CollapsibleSection
-            title="Alternatif İzleme Kaynağı"
-            icon={<PlayCircle size={18} className="text-azure-400 flex-shrink-0" />}
-            defaultOpen={false}
-            desc="Uygulama içinde filmleri alternatif sunuculardan izlemek istiyorsan bir şablon belirle."
-          >
-            <div className="text-xs p-3 bg-ink-950 rounded-xl border border-ink-800 space-y-2 mb-3.5">
-              <div className="leading-relaxed">
-                <span className="font-bold text-ink-300 block mb-1">Parametreler:</span>
-                <span className="text-gold-400">{'{imdb}'}</span> : IMDB Kodu |{' '}
-                <span className="text-gold-400">{'{title}'}</span> : Film Adı |{' '}
-                <span className="text-gold-400">{'{year}'}</span> : Yıl
-              </div>
-              <div className="pt-2 border-t border-ink-800">
-                <span className="text-emerald-400 font-bold block mb-1">Otomatik İlk Sonuca Gitme Örneği:</span>
-                <code className="text-[11px] text-azure-300 bg-ink-900 px-2.5 py-1.5 rounded-lg block select-all border border-ink-800 overflow-x-auto whitespace-nowrap">
-                  https://duckduckgo.com/?q=\site:hdfilmcehennemi.nl+{'{title}'}+{'{year}'}
-                </code>
-              </div>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <input
-                type="text"
-                value={altTemplate}
-                onChange={(e) => setAltTemplate(e.target.value)}
-                placeholder="Örn: https://duckduckgo.com/?q=\site:hdfilmcehennemi.nl+{title}+{year}"
-                className="flex-1 bg-ink-800/80 border border-ink-700 rounded-xl px-3.5 py-2.5 text-ink-100 placeholder-ink-500 focus:outline-none focus:border-gold-500/50 transition-all text-xs sm:text-sm"
-              />
-              <button
-                onClick={() => updateAltWatchTemplate(altTemplate)}
-                className={`${BTN_P} px-4 py-2.5 text-xs sm:text-sm`}
-                style={BTN_P_STYLE}
-              >
-                <Check size={16} /> Kaydet
-              </button>
-            </div>
-          </CollapsibleSection>
-
-          <CollapsibleSection
-            title="Hızlı Aksiyon Köprüsü & Şablonlar"
-            icon={<ExternalLink size={18} className="text-azure-400 flex-shrink-0" />}
-            defaultOpen={false}
-            desc="Kartlarda ve detay penceresinde tek tıkla dış sitelere açılan şablonlar. Placeholder'lar medya bilgisinden otomatik doldurulur."
-          >
-            <ActionBridgeSection
-              actions={externalActions}
-              onSave={(actions) => {
-                setExternalActions(actions);
-                showToast('Hızlı aksiyon köprüsü şablonları kaydedildi.');
-              }}
-            />
-          </CollapsibleSection>
-
-          {/* --- DIŞ KAYNAK AKTARIMI (Letterboxd / Trakt / IMDb CSV) --- */}
-          <CollapsibleSection
-            title="Dış Kaynak Aktarımı"
-            icon={<FileText size={18} className="text-sky-400 flex-shrink-0" />}
-            defaultOpen={false}
-            desc="Letterboxd, Trakt veya IMDb CSV dosyalarını tarayıcında okuyup koleksiyonuna aktar. Tüm işlem cihazında yapılır; dosyalar sunucuya gönderilmez."
-          >
-            <div className="flex flex-col gap-2.5">
-              <button
-                onClick={() => setShowMigration(true)}
-                className={`${BTN_P} px-4 py-2.5 text-xs sm:text-sm self-start`}
-                style={BTN_P_STYLE}
-              >
-                <Upload size={16} /> CSV Aktarımını Başlat
-              </button>
-              <div className="rounded-xl px-3.5 py-3 text-[11px] text-ink-400 leading-relaxed" style={{ background: 'rgba(56,189,248,.06)', border: '1px solid rgba(56,189,248,.16)' }}>
-                <b className="text-sky-200">İzlenen / izlenecek ayrımı:</b> Puanı olan izlenmiş kayıtlar <b>Önceden İzlenenler</b>’e, puanı olmayanlar ve izleme listesi kayıtları ise <b>Filmler / Diziler</b> listesine izlenecek olarak eklenir. Kütüphanede zaten olanlar çoğaltılmaz; izlenenler listeden çıkarılıp geçmişe taşınır. Uygun geçmiş izleme ve ekleme başarımları kazanılır; günlük/haftalık görevler ve sözleşmeler etkilenmez. <b className="text-amber-200">Büyük Göç</b> başarımı da açılır.
-              </div>
-              <p className="text-[10px] text-ink-500">
-                Desteklenen dosyalar: Letterboxd <b>diary.csv / ratings.csv / watched.csv / watchlist.csv</b> · Trakt <b>history.csv / ratings.csv / watchlist.csv</b> · IMDb <b>ratings.csv / watchlist.csv</b>
-              </p>
-            </div>
-          </CollapsibleSection>
-
-          {/* --- MANUEL LİSTE PAYLAŞIMI (JSON indir / yükle) --- */}
-          <CollapsibleSection
-            title="Liste Paylaş (JSON)"
-            icon={<Film size={18} className="text-violet-400 flex-shrink-0" />}
-            defaultOpen={false}
-            desc="Film ve dizi listeni (izlenen / izlenmemiş durumlarıyla) hafif bir JSON dosyası olarak indir; birinden gelen liste dosyasını da yükleyip eksikleri seçerek aktarabilirsin."
-          >
-            <div className="grid grid-cols-2 sm:flex gap-2.5">
-              <button
-                onClick={handleShareExport}
-                className={`${BTN_P} px-4 py-2.5 text-xs sm:text-sm`}
-                style={BTN_P_STYLE}
-              >
-                <Download size={16} /> Listeyi İndir
-              </button>
-              <button
-                onClick={() => shareFileRef.current?.click()}
-                className={`${BTN_S} px-4 py-2.5 text-xs sm:text-sm text-ink-200`}
-                style={BTN_S_STYLE}
-              >
-                <Upload size={16} /> Liste Yükle
-              </button>
-              <input ref={shareFileRef} type="file" accept="application/json" onChange={handleShareImportFile} className="hidden" />
-            </div>
-            <p className="text-[11px] text-ink-500 mt-2.5">
-              İndirilen dosya sadece liste verisini taşır (puanlar, izleme durumu, koleksiyonlar) — tam yedekten küçüktür.
-            </p>
-          </CollapsibleSection>
-
-          {/* --- BULUT EŞİTLEME --- */}
-          <CollapsibleSection
-            title="Bulut Eşitleme"
-            icon={<Upload size={18} className="text-sky-400 flex-shrink-0" />}
-            defaultOpen={false}
-            desc="Cihazındaki veriler ile buluttaki kayıt arasında fark varsa buradan bu cihazdakini buluta gönderebilirsin."
-          >
-            <div className="flex flex-col gap-2.5">
-              <button
-                onClick={() => setCloudUploadConfirmOpen(true)}
-                className={`${BTN_P} px-4 py-2.5 text-xs sm:text-sm self-start`}
-                style={BTN_P_STYLE}
-              >
-                <Upload size={16} /> Bu Cihazı Buluta Yükle
-              </button>
-              <button
-                onClick={() => setCloudDownloadConfirmOpen(true)}
-                className={`${BTN_S} px-4 py-2.5 text-xs sm:text-sm self-start text-ink-200`}
-                style={BTN_S_STYLE}
-              >
-                <Download size={16} /> Bulutu Bu Cihaza İndir
-              </button>
-              <p className="text-[11px] text-ink-500 leading-relaxed">
-                Eşitleme normalde otomatik çalışır. İki cihazda farklı ilerleme görüyorsan "Bulutu Bu Cihaza İndir"
-                bu cihazı bulutun birebir aynası yapar. "Bu Cihazı Buluta Yükle" ise bu cihazdaki veriyi buluta gönderir.
-              </p>
-            </div>
-          </CollapsibleSection>
-
-          {/* --- GEÇMİŞ ARŞİVİ --- */}
-          <CollapsibleSection
-            title="Geçmiş Arşivi"
-            icon={<Archive size={18} className="text-amber-400 flex-shrink-0" />}
-            defaultOpen={false}
-            desc="365 günden eski geçmiş kayıtlarını özet istatistiklere taşır. Ayrıntılı kayıtlar geçmiş listesinden kaldırılır; puanlar, tür dağılımı, Wrapped ve başarımlar korunur."
-          >
-            <div className="flex flex-col gap-3">
-              <div className="rounded-xl border border-white/10 bg-ink-950/50 px-3.5 py-3 text-xs text-ink-300">
-                <div className="flex items-center justify-between gap-3">
-                  <span>Arşivlenecek eski kayıt</span>
-                  <span className="font-black text-white">{archivePreview.count}</span>
-                </div>
-                {archivePreview.oldest && (
-                  <div className="mt-1.5 flex items-center justify-between gap-3">
-                    <span>En eski kayıt</span>
-                    <span className="text-ink-200">
-                      {new Date(archivePreview.oldest).toLocaleDateString('tr-TR')}
-                    </span>
-                  </div>
-                )}
-                <div className="mt-1.5 flex items-center justify-between gap-3">
-                  <span>Son arşiv</span>
-                  <span className="text-ink-200">
-                    {lastHistoryArchiveAt
-                      ? new Date(lastHistoryArchiveAt).toLocaleDateString('tr-TR')
-                      : 'Henüz arşivlenmedi'}
-                  </span>
-                </div>
-                <div className="mt-1.5 flex items-center justify-between gap-3">
-                  <span>Otomatik hatırlatma</span>
-                  <span className={archivePromptDisabled ? 'text-amber-300' : 'text-emerald-300'}>
-                    {archivePromptDisabled ? 'Kapalı' : 'Açık'}
-                  </span>
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2.5">
-                <button
-                  onClick={() => openHistoryArchive()}
-                  disabled={archivePreview.count === 0}
-                  className={`${BTN_P} px-4 py-2.5 text-xs sm:text-sm disabled:opacity-50`}
-                  style={BTN_P_STYLE}
-                >
-                  <Archive size={16} /> Geçmişi Arşivle
-                </button>
-                {archivePromptDisabled && (
-                  <button
-                    onClick={() => {
-                      enableHistoryArchivePrompt();
-                      setArchivePromptDisabled(false);
-                      showToast('Geçmiş arşivi hatırlatması yeniden açıldı.', 'success');
-                    }}
-                    className={`${BTN_S} px-4 py-2.5 text-xs sm:text-sm text-ink-200`}
-                    style={BTN_S_STYLE}
-                  >
-                    <BellRing size={16} /> Hatırlatmayı Aç
-                  </button>
-                )}
-              </div>
-              {archivePreview.count === 0 && (
-                <p className="text-[11px] text-ink-500">Arşivlenecek eski kayıt yok.</p>
-              )}
-              <p className="text-[11px] text-ink-500 leading-relaxed">
-                Arşivleme geri alınamaz. İşlem öncesinde tam yedek indirmeniz istenir.
-                {historyArchiveCutoff && (
-                  <> Son kesim tarihi: {new Date(historyArchiveCutoff).toLocaleDateString('tr-TR')}.</>
-                )}
-              </p>
-            </div>
-          </CollapsibleSection>
-
-          {/* --- KRTİK İŞLEMLER BÖLÜMÜ (EN ALTA ALINDI) --- */}
-          <CollapsibleSection
-            title="Tam Yedekle / Geri Yükle"
-            icon={<Download size={18} className="text-emerald-400 flex-shrink-0" />}
-            defaultOpen={false}
-            desc="Kütüphane, görevler, başarımlar, tutorial/akademi ilerlemesi ve ayarlar dahil tüm verilerini çevrimdışı JSON dosyası olarak indir."
-          >
-            <div className="grid grid-cols-2 sm:flex gap-2.5">
-              <button
-                onClick={() => {
-                  exportData();
-                  // Akademi dersi: "Verini Yedekle"
-                  notifyEvent('backup_created');
-                }}
-                className={`${BTN_P} px-4 py-2.5 text-xs sm:text-sm`}
-                style={BTN_P_STYLE}
-              >
-                <Download size={16} /> Yedek Al
-              </button>
-              <button onClick={() => fileRef.current?.click()} className={`${BTN_S} px-4 py-2.5 text-xs sm:text-sm text-ink-200`} style={BTN_S_STYLE}>
-                <Upload size={16} /> Geri Yükle
-              </button>
-              <input ref={fileRef} type="file" accept="application/json" onChange={handleFileImport} className="hidden" />
-            </div>
-          </CollapsibleSection>
-
-          <CollapsibleSection
-            title="Uygulama Sürümü ve Güncelleme"
-            icon={<RefreshCw size={18} className="text-sky-400 flex-shrink-0" />}
-            defaultOpen={false}
-            desc="Yeni sürüm yayınlandığında uygulama açılışta ve öne geldiğinde kendini günceller. Güncelleme takılırsa buradan zorlayabilirsin."
-          >
-            <div className="flex flex-col gap-2.5">
-              <div className="flex items-center justify-between rounded-xl border border-white/10 bg-ink-950/50 px-3.5 py-3">
-                <span className="text-xs text-ink-400">Yüklü sürüm</span>
-                <span className="text-sm font-black text-white">v{APP_VERSION}</span>
-              </div>
-              <div className="flex flex-wrap gap-2.5">
-                <button
-                  onClick={handleVersionCheck}
-                  disabled={isCheckingVersion}
-                  className={`${BTN_P} px-4 py-2.5 text-xs sm:text-sm disabled:opacity-60`}
-                  style={BTN_P_STYLE}
-                >
-                  <RefreshCw size={16} className={isCheckingVersion ? 'animate-spin' : ''} /> Güncellemeyi Denetle
-                </button>
-                <button
-                  onClick={() => {
-                    showToast('Uygulama yeniden yükleniyor…', 'info');
-                    void forceAppUpdate();
-                  }}
-                  className={`${BTN_S} px-4 py-2.5 text-xs sm:text-sm text-ink-200`}
-                  style={BTN_S_STYLE}
-                >
-                  <Download size={16} /> Yenile
-                </button>
-              </div>
-              <p className="text-[11px] text-ink-500 leading-relaxed">
-                "Yenile" yalnızca uygulama önbelleğini temizleyip en son sürümü indirir. Filmlerin,
-                puanların, XP ve ayarların silinmez.
-              </p>
-            </div>
-          </CollapsibleSection>
-
-          <CollapsibleSection
             title="Hesap ve Cihaz Yönetimi"
             icon={<AlertTriangle size={18} className="text-red-400 flex-shrink-0" />}
             defaultOpen={false}
@@ -1872,10 +1548,122 @@ export default function SettingsPage() {
             </div>
           </CollapsibleSection>
 
+          <CollapsibleSection
+            title="Uygulamayı Yükle"
+            icon={<Download size={18} className={installSignal.installed ? 'text-emerald-400 flex-shrink-0' : 'text-azure-400 flex-shrink-0'} />}
+            badge={
+              <span
+                className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full border flex items-center gap-1 flex-shrink-0 ${
+                  installSignal.installed
+                    ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+                    : 'bg-azure-500/20 text-azure-400 border-azure-500/30'
+                }`}
+              >
+                {installSignal.installed ? 'Yüklü' : 'Kurulabilir'}
+              </span>
+            }
+            defaultOpen={!installSignal.installed}
+            desc="Sinevia'yı telefonuna veya bilgisayarına uygulama olarak ekle; kendi penceresinde açılır, daha hızlı çalışır ve bildirimler için gereklidir."
+          >
+            <InstallAppCard />
+          </CollapsibleSection>
+
+          <CollapsibleSection
+            title="Akış Görünürlüğü"
+            icon={<Eye size={18} className="text-gold-400 flex-shrink-0" />}
+            defaultOpen={false}
+            desc="Paylaşımlarının Sinevia Ağı akışında nasıl göründüğünü belirle."
+          >
+            <div className="p-4 flex items-center justify-between gap-4" style={premiumRowStyle}>
+              <div>
+                <h3 className="text-sm font-bold text-white mb-1">İzlenenler Akışta Görünsün</h3>
+                <p className="text-xs text-ink-400">Kapattığında yeni izlediklerin arkadaşlarının Sinevia Ağı akışına düşmez; geçmişin, notların ve puanların senin profilinde kalır.</p>
+              </div>
+              <button
+                onClick={() => {
+                  const next = shareWatchedInFeed === false;
+                  toggleShareWatched(next);
+                  showToast(next ? 'İzlenenlerin artık akışta görünüyor.' : 'İzlenenlerin akışta paylaşılmıyor.', 'info');
+                }}
+                role="switch"
+                aria-checked={shareWatchedInFeed !== false}
+                aria-label="İzlenenlerin akışta görünmesi"
+                className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-all duration-300 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--red-hi,#ff6b7a)] focus-visible:ring-offset-2"
+                style={switchTrackStyle(shareWatchedInFeed !== false)}
+              >
+                <span
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full transition duration-300 ease-in-out ${shareWatchedInFeed !== false ? 'translate-x-5' : 'translate-x-0'}`}
+                  style={SWITCH_KNOB_STYLE}
+                />
+              </button>
+            </div>
+
+            <div className="p-4 flex items-center justify-between gap-4" style={premiumRowStyle}>
+              <div>
+                <h3 className="text-sm font-bold text-white mb-1">Önceden İzlenenler Akışta Görünsün</h3>
+                <p className="text-xs text-ink-400">Kapattığında bu ayardan önce akışa düşen eski izleme kayıtların arkadaşlarının akışında ve profillerinde gizlenir; tekrar açtığında geri görünür.</p>
+              </div>
+              <button
+                onClick={() => {
+                  const next = sharePastWatchedInFeed === false;
+                  toggleSharePastWatched(next);
+                  showToast(next ? '?nceden izlenenlerin yeniden akışta görünüyor.' : '?nceden izlenenlerin akıştan gizlendi.', 'info');
+                }}
+                role="switch"
+                aria-checked={sharePastWatchedInFeed !== false}
+                aria-label="?nceden izlenenlerin akışta görünmesi"
+                className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-all duration-300 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--red-hi,#ff6b7a)] focus-visible:ring-offset-2"
+                style={switchTrackStyle(sharePastWatchedInFeed !== false)}
+              >
+                <span
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full transition duration-300 ease-in-out ${sharePastWatchedInFeed !== false ? 'translate-x-5' : 'translate-x-0'}`}
+                  style={SWITCH_KNOB_STYLE}
+                />
+              </button>
+            </div>
+          </CollapsibleSection>
+
+          <CollapsibleSection
+            title="Uygulama Sürümü ve Güncelleme"
+            icon={<RefreshCw size={18} className="text-sky-400 flex-shrink-0" />}
+            defaultOpen={false}
+            desc="Yeni sürüm yayınlandığında uygulama açılışta ve öne geldiğinde kendini günceller. Güncelleme takılırsa buradan zorlayabilirsin."
+          >
+            <div className="flex flex-col gap-2.5">
+              <div className="flex items-center justify-between rounded-xl border border-white/10 bg-ink-950/50 px-3.5 py-3">
+                <span className="text-xs text-ink-400">Yüklü sürüm</span>
+                <span className="text-sm font-black text-white">v{APP_VERSION}</span>
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                <button
+                  onClick={handleVersionCheck}
+                  disabled={isCheckingVersion}
+                  className={`${BTN_P} px-4 py-2.5 text-xs sm:text-sm disabled:opacity-60`}
+                  style={BTN_P_STYLE}
+                >
+                  <RefreshCw size={16} className={isCheckingVersion ? 'animate-spin' : ''} /> Güncellemeyi Denetle
+                </button>
+                <button
+                  onClick={() => {
+                    showToast('Uygulama yeniden yükleniyor…', 'info');
+                    void forceAppUpdate();
+                  }}
+                  className={`${BTN_S} px-4 py-2.5 text-xs sm:text-sm text-ink-200`}
+                  style={BTN_S_STYLE}
+                >
+                  <Download size={16} /> Yenile
+                </button>
+              </div>
+              <p className="text-[11px] text-ink-500 leading-relaxed">
+                "Yenile" yalnızca uygulama önbelleğini temizleyip en son sürümü indirir. Filmlerin,
+                puanların, XP ve ayarların silinmez.
+              </p>
+            </div>
+          </CollapsibleSection>
         </>
       )}
 
-      {activeSettingsTab === 'visual' && (
+      {activeSettingsTab === 'appearance' && (
         <>
           <CollapsibleSection
             title="Görsel Atmosfer & Tema"
@@ -1979,12 +1767,44 @@ export default function SettingsPage() {
               </div>
             </div>
           </CollapsibleSection>
-
         </>
       )}
 
-      {activeSettingsTab === 'notifications' && (
+      {activeSettingsTab === 'sound' && (
         <>
+          <CollapsibleSection
+            title="Ses Efektleri"
+            icon={soundOn ? <Volume2 size={18} className="text-azure-400 flex-shrink-0" /> : <VolumeX size={18} className="text-ink-500 flex-shrink-0" />}
+            badge={
+              soundOn && (
+                <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-azure-500/20 text-azure-400 border border-azure-500/30 flex items-center gap-1 flex-shrink-0">
+                  Açık
+                </span>
+              )
+            }
+            desc="Seviye atlama, başarım ve görev tamamlama seslerini açıp kapat."
+          >
+            <div className="p-4 sm:p-5 flex items-center justify-between gap-4" style={premiumRowStyle}>
+              <div>
+                <h3 className="text-sm font-bold text-white mb-1">Ses Efektleri</h3>
+                <p className="text-xs text-ink-400">Başarım, seviye atlama ve görev müziği gibi kısa efektler.</p>
+              </div>
+              <button
+                onClick={handleToggleSound}
+                aria-pressed={soundOn}
+                role="switch"
+                aria-label="Ses efektleri"
+                className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-all duration-300 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--red-hi,#ff6b7a)] focus-visible:ring-offset-2"
+                style={switchTrackStyle(soundOn)}
+              >
+                <span
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full transition duration-300 ease-in-out ${soundOn ? 'translate-x-5' : 'translate-x-0'}`}
+                  style={SWITCH_KNOB_STYLE}
+                />
+              </button>
+            </div>
+          </CollapsibleSection>
+
           <CollapsibleSection
             title="Akıllı Cihaz Bildirimleri"
             icon={notificationsEnabled ? <BellRing size={18} className="text-emerald-400 flex-shrink-0 animate-pulse" /> : <BellOff size={18} className="text-ink-500 flex-shrink-0" />}
@@ -2263,42 +2083,7 @@ export default function SettingsPage() {
             </div>
           </CollapsibleSection>
 
-          <CollapsibleSection
-            title="Ses Efektleri"
-            icon={soundOn ? <Volume2 size={18} className="text-azure-400 flex-shrink-0" /> : <VolumeX size={18} className="text-ink-500 flex-shrink-0" />}
-            badge={
-              soundOn && (
-                <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-azure-500/20 text-azure-400 border border-azure-500/30 flex items-center gap-1 flex-shrink-0">
-                  Açık
-                </span>
-              )
-            }
-            desc="Seviye atlama, başarım ve görev tamamlama seslerini açıp kapat."
-          >
-            <div className="p-4 sm:p-5 flex items-center justify-between gap-4" style={premiumRowStyle}>
-              <div>
-                <h3 className="text-sm font-bold text-white mb-1">Ses Efektleri</h3>
-                <p className="text-xs text-ink-400">Başarım, seviye atlama ve görev müziği gibi kısa efektler.</p>
-              </div>
-              <button
-                onClick={handleToggleSound}
-                aria-pressed={soundOn}
-                role="switch"
-                aria-label="Ses efektleri"
-                className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-all duration-300 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--red-hi,#ff6b7a)] focus-visible:ring-offset-2"
-                style={switchTrackStyle(soundOn)}
-              >
-                <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full transition duration-300 ease-in-out ${soundOn ? 'translate-x-5' : 'translate-x-0'}`}
-                  style={SWITCH_KNOB_STYLE}
-                />
-              </button>
-            </div>
-          </CollapsibleSection>
-
-          {/* GEÇİCİ-SES-OYNATICI: geçici panel çağrısı (kaldırılacak) */}
           <TempSoundPlayer />
-
         </>
       )}
 
@@ -2306,48 +2091,8 @@ export default function SettingsPage() {
         <ShortcutsPanel />
       )}
 
-      {activeSettingsTab === 'game' && (
+      {activeSettingsTab === 'library' && (
         <>
-          <CollapsibleSection
-            title="Düello Sayısı"
-            icon={<Gamepad2 size={18} className="text-gold-400 flex-shrink-0" />}
-            badge={
-              <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-gold-500/20 text-gold-400 border border-gold-500/30 flex items-center gap-1 flex-shrink-0">
-                <Zap size={10} /> {duelRounds || 10} Tur
-              </span>
-            }
-            desc="Puan düellosunun tur sayısını seç. Daha çok tur, puanların daha isabetli kalibre edilmesini sağlar."
-          >
-            <div className="grid grid-cols-5 gap-2 sm:gap-3">
-              {[10, 15, 20, 30, 50].map((rounds) => {
-                const isSelected = (duelRounds || 10) === rounds;
-                return (
-                  <button
-                    key={rounds}
-                    type="button"
-                    onClick={() => setDuelRounds(rounds)}
-                    aria-pressed={isSelected}
-                    className={`py-3 rounded-xl border font-black text-sm sm:text-base tabular-nums transition-all active:scale-[0.97] ${
-                      isSelected
-                        ? 'border-[color:var(--red,var(--color-1,#e8384f))] text-[color:var(--text-main,#f4f4f2)]'
-                        : 'border-ink-700/60 text-ink-300 hover:border-ink-500'
-                    }`}
-                    style={{
-                      background: isSelected
-                        ? 'color-mix(in srgb, var(--red, var(--color-1, #e8384f)) 18%, transparent)'
-                        : 'rgba(255,255,255,.03)',
-                    }}
-                  >
-                    {rounds}
-                  </button>
-                );
-              })}
-            </div>
-            <p className="text-[10px] sm:text-xs text-ink-400 mt-3 leading-relaxed">
-              Yeni tur sayısı bir sonraki düello oturumundan itibaren geçerli olur.
-            </p>
-          </CollapsibleSection>
-
           <CollapsibleSection
             title="Puanlama Kriterleri"
             icon={<SlidersHorizontal size={18} className="text-gold-400 flex-shrink-0" />}
@@ -2625,6 +2370,277 @@ export default function SettingsPage() {
           </CollapsibleSection>
 
           <CollapsibleSection
+            title="Alternatif İzleme Kaynağı"
+            icon={<PlayCircle size={18} className="text-azure-400 flex-shrink-0" />}
+            defaultOpen={false}
+            desc="Uygulama içinde filmleri alternatif sunuculardan izlemek istiyorsan bir şablon belirle."
+          >
+            <div className="text-xs p-3 bg-ink-950 rounded-xl border border-ink-800 space-y-2 mb-3.5">
+              <div className="leading-relaxed">
+                <span className="font-bold text-ink-300 block mb-1">Parametreler:</span>
+                <span className="text-gold-400">{'{imdb}'}</span> : IMDB Kodu |{' '}
+                <span className="text-gold-400">{'{title}'}</span> : Film Adı |{' '}
+                <span className="text-gold-400">{'{year}'}</span> : Yıl
+              </div>
+              <div className="pt-2 border-t border-ink-800">
+                <span className="text-emerald-400 font-bold block mb-1">Otomatik İlk Sonuca Gitme Örneği:</span>
+                <code className="text-[11px] text-azure-300 bg-ink-900 px-2.5 py-1.5 rounded-lg block select-all border border-ink-800 overflow-x-auto whitespace-nowrap">
+                  https://duckduckgo.com/?q=\site:hdfilmcehennemi.nl+{'{title}'}+{'{year}'}
+                </code>
+              </div>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={altTemplate}
+                onChange={(e) => setAltTemplate(e.target.value)}
+                placeholder="Örn: https://duckduckgo.com/?q=\site:hdfilmcehennemi.nl+{title}+{year}"
+                className="flex-1 bg-ink-800/80 border border-ink-700 rounded-xl px-3.5 py-2.5 text-ink-100 placeholder-ink-500 focus:outline-none focus:border-gold-500/50 transition-all text-xs sm:text-sm"
+              />
+              <button
+                onClick={() => updateAltWatchTemplate(altTemplate)}
+                className={`${BTN_P} px-4 py-2.5 text-xs sm:text-sm`}
+                style={BTN_P_STYLE}
+              >
+                <Check size={16} /> Kaydet
+              </button>
+            </div>
+          </CollapsibleSection>
+
+          <CollapsibleSection
+            title="Hızlı Aksiyon Köprüsü & Şablonlar"
+            icon={<ExternalLink size={18} className="text-azure-400 flex-shrink-0" />}
+            defaultOpen={false}
+            desc="Kartlarda ve detay penceresinde tek tıkla dış sitelere açılan şablonlar. Placeholder'lar medya bilgisinden otomatik doldurulur."
+          >
+            <ActionBridgeSection
+              actions={externalActions}
+              onSave={(actions) => {
+                setExternalActions(actions);
+                showToast('Hızlı aksiyon köprüsü şablonları kaydedildi.');
+              }}
+            />
+          </CollapsibleSection>
+
+          <CollapsibleSection
+            title="Düello Sayısı"
+            icon={<Gamepad2 size={18} className="text-gold-400 flex-shrink-0" />}
+            badge={
+              <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-gold-500/20 text-gold-400 border border-gold-500/30 flex items-center gap-1 flex-shrink-0">
+                <Zap size={10} /> {duelRounds || 10} Tur
+              </span>
+            }
+            desc="Puan düellosunun tur sayısını seç. Daha çok tur, puanların daha isabetli kalibre edilmesini sağlar."
+          >
+            <div className="grid grid-cols-5 gap-2 sm:gap-3">
+              {[10, 15, 20, 30, 50].map((rounds) => {
+                const isSelected = (duelRounds || 10) === rounds;
+                return (
+                  <button
+                    key={rounds}
+                    type="button"
+                    onClick={() => setDuelRounds(rounds)}
+                    aria-pressed={isSelected}
+                    className={`py-3 rounded-xl border font-black text-sm sm:text-base tabular-nums transition-all active:scale-[0.97] ${
+                      isSelected
+                        ? 'border-[color:var(--red,var(--color-1,#e8384f))] text-[color:var(--text-main,#f4f4f2)]'
+                        : 'border-ink-700/60 text-ink-300 hover:border-ink-500'
+                    }`}
+                    style={{
+                      background: isSelected
+                        ? 'color-mix(in srgb, var(--red, var(--color-1, #e8384f)) 18%, transparent)'
+                        : 'rgba(255,255,255,.03)',
+                    }}
+                  >
+                    {rounds}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-[10px] sm:text-xs text-ink-400 mt-3 leading-relaxed">
+              Yeni tur sayısı bir sonraki düello oturumundan itibaren geçerli olur.
+            </p>
+          </CollapsibleSection>
+        </>
+      )}
+
+      {activeSettingsTab === 'data' && (
+        <>
+          <CollapsibleSection
+            title="Dış Kaynak Aktarımı"
+            icon={<FileText size={18} className="text-sky-400 flex-shrink-0" />}
+            defaultOpen={false}
+            desc="Letterboxd, Trakt veya IMDb CSV dosyalarını tarayıcında okuyup koleksiyonuna aktar. Tüm işlem cihazında yapılır; dosyalar sunucuya gönderilmez."
+          >
+            <div className="flex flex-col gap-2.5">
+              <button
+                onClick={() => setShowMigration(true)}
+                className={`${BTN_P} px-4 py-2.5 text-xs sm:text-sm self-start`}
+                style={BTN_P_STYLE}
+              >
+                <Upload size={16} /> CSV Aktarımını Başlat
+              </button>
+              <div className="rounded-xl px-3.5 py-3 text-[11px] text-ink-400 leading-relaxed" style={{ background: 'rgba(56,189,248,.06)', border: '1px solid rgba(56,189,248,.16)' }}>
+                <b className="text-sky-200">İzlenen / izlenecek ayrımı:</b> Puanı olan izlenmiş kayıtlar <b>Önceden İzlenenler</b>’e, puanı olmayanlar ve izleme listesi kayıtları ise <b>Filmler / Diziler</b> listesine izlenecek olarak eklenir. Kütüphanede zaten olanlar çoğaltılmaz; izlenenler listeden çıkarılıp geçmişe taşınır. Uygun geçmiş izleme ve ekleme başarımları kazanılır; günlük/haftalık görevler ve sözleşmeler etkilenmez. <b className="text-amber-200">Büyük Göç</b> başarımı da açılır.
+              </div>
+              <p className="text-[10px] text-ink-500">
+                Desteklenen dosyalar: Letterboxd <b>diary.csv / ratings.csv / watched.csv / watchlist.csv</b> · Trakt <b>history.csv / ratings.csv / watchlist.csv</b> · IMDb <b>ratings.csv / watchlist.csv</b>
+              </p>
+            </div>
+          </CollapsibleSection>
+
+          <CollapsibleSection
+            title="Liste Paylaş (JSON)"
+            icon={<Film size={18} className="text-violet-400 flex-shrink-0" />}
+            defaultOpen={false}
+            desc="Film ve dizi listeni (izlenen / izlenmemiş durumlarıyla) hafif bir JSON dosyası olarak indir; birinden gelen liste dosyasını da yükleyip eksikleri seçerek aktarabilirsin."
+          >
+            <div className="grid grid-cols-2 sm:flex gap-2.5">
+              <button
+                onClick={handleShareExport}
+                className={`${BTN_P} px-4 py-2.5 text-xs sm:text-sm`}
+                style={BTN_P_STYLE}
+              >
+                <Download size={16} /> Listeyi İndir
+              </button>
+              <button
+                onClick={() => shareFileRef.current?.click()}
+                className={`${BTN_S} px-4 py-2.5 text-xs sm:text-sm text-ink-200`}
+                style={BTN_S_STYLE}
+              >
+                <Upload size={16} /> Liste Yükle
+              </button>
+              <input ref={shareFileRef} type="file" accept="application/json" onChange={handleShareImportFile} className="hidden" />
+            </div>
+            <p className="text-[11px] text-ink-500 mt-2.5">
+              İndirilen dosya sadece liste verisini taşır (puanlar, izleme durumu, koleksiyonlar) — tam yedekten küçüktür.
+            </p>
+          </CollapsibleSection>
+
+          <CollapsibleSection
+            title="Bulut Eşitleme"
+            icon={<Upload size={18} className="text-sky-400 flex-shrink-0" />}
+            defaultOpen={false}
+            desc="Cihazındaki veriler ile buluttaki kayıt arasında fark varsa buradan bu cihazdakini buluta gönderebilirsin."
+          >
+            <div className="flex flex-col gap-2.5">
+              <button
+                onClick={() => setCloudUploadConfirmOpen(true)}
+                className={`${BTN_P} px-4 py-2.5 text-xs sm:text-sm self-start`}
+                style={BTN_P_STYLE}
+              >
+                <Upload size={16} /> Bu Cihazı Buluta Yükle
+              </button>
+              <button
+                onClick={() => setCloudDownloadConfirmOpen(true)}
+                className={`${BTN_S} px-4 py-2.5 text-xs sm:text-sm self-start text-ink-200`}
+                style={BTN_S_STYLE}
+              >
+                <Download size={16} /> Bulutu Bu Cihaza İndir
+              </button>
+              <p className="text-[11px] text-ink-500 leading-relaxed">
+                Eşitleme normalde otomatik çalışır. İki cihazda farklı ilerleme görüyorsan "Bulutu Bu Cihaza İndir"
+                bu cihazı bulutun birebir aynası yapar. "Bu Cihazı Buluta Yükle" ise bu cihazdaki veriyi buluta gönderir.
+              </p>
+            </div>
+          </CollapsibleSection>
+
+          <CollapsibleSection
+            title="Geçmiş Arşivi"
+            icon={<Archive size={18} className="text-amber-400 flex-shrink-0" />}
+            defaultOpen={false}
+            desc="365 günden eski geçmiş kayıtlarını özet istatistiklere taşır. Ayrıntılı kayıtlar geçmiş listesinden kaldırılır; puanlar, tür dağılımı, Wrapped ve başarımlar korunur."
+          >
+            <div className="flex flex-col gap-3">
+              <div className="rounded-xl border border-white/10 bg-ink-950/50 px-3.5 py-3 text-xs text-ink-300">
+                <div className="flex items-center justify-between gap-3">
+                  <span>Arşivlenecek eski kayıt</span>
+                  <span className="font-black text-white">{archivePreview.count}</span>
+                </div>
+                {archivePreview.oldest && (
+                  <div className="mt-1.5 flex items-center justify-between gap-3">
+                    <span>En eski kayıt</span>
+                    <span className="text-ink-200">
+                      {new Date(archivePreview.oldest).toLocaleDateString('tr-TR')}
+                    </span>
+                  </div>
+                )}
+                <div className="mt-1.5 flex items-center justify-between gap-3">
+                  <span>Son arşiv</span>
+                  <span className="text-ink-200">
+                    {lastHistoryArchiveAt
+                      ? new Date(lastHistoryArchiveAt).toLocaleDateString('tr-TR')
+                      : 'Henüz arşivlenmedi'}
+                  </span>
+                </div>
+                <div className="mt-1.5 flex items-center justify-between gap-3">
+                  <span>Otomatik hatırlatma</span>
+                  <span className={archivePromptDisabled ? 'text-amber-300' : 'text-emerald-300'}>
+                    {archivePromptDisabled ? 'Kapalı' : 'Açık'}
+                  </span>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                <button
+                  onClick={() => openHistoryArchive()}
+                  disabled={archivePreview.count === 0}
+                  className={`${BTN_P} px-4 py-2.5 text-xs sm:text-sm disabled:opacity-50`}
+                  style={BTN_P_STYLE}
+                >
+                  <Archive size={16} /> Geçmişi Arşivle
+                </button>
+                {archivePromptDisabled && (
+                  <button
+                    onClick={() => {
+                      enableHistoryArchivePrompt();
+                      setArchivePromptDisabled(false);
+                      showToast('Geçmiş arşivi hatırlatması yeniden açıldı.', 'success');
+                    }}
+                    className={`${BTN_S} px-4 py-2.5 text-xs sm:text-sm text-ink-200`}
+                    style={BTN_S_STYLE}
+                  >
+                    <BellRing size={16} /> Hatırlatmayı Aç
+                  </button>
+                )}
+              </div>
+              {archivePreview.count === 0 && (
+                <p className="text-[11px] text-ink-500">Arşivlenecek eski kayıt yok.</p>
+              )}
+              <p className="text-[11px] text-ink-500 leading-relaxed">
+                Arşivleme geri alınamaz. İşlem öncesinde tam yedek indirmeniz istenir.
+                {historyArchiveCutoff && (
+                  <> Son kesim tarihi: {new Date(historyArchiveCutoff).toLocaleDateString('tr-TR')}.</>
+                )}
+              </p>
+            </div>
+          </CollapsibleSection>
+
+          <CollapsibleSection
+            title="Tam Yedekle / Geri Yükle"
+            icon={<Download size={18} className="text-emerald-400 flex-shrink-0" />}
+            defaultOpen={false}
+            desc="Kütüphane, görevler, başarımlar, tutorial/akademi ilerlemesi ve ayarlar dahil tüm verilerini çevrimdışı JSON dosyası olarak indir."
+          >
+            <div className="grid grid-cols-2 sm:flex gap-2.5">
+              <button
+                onClick={() => {
+                  exportData();
+                  // Akademi dersi: "Verini Yedekle"
+                  notifyEvent('backup_created');
+                }}
+                className={`${BTN_P} px-4 py-2.5 text-xs sm:text-sm`}
+                style={BTN_P_STYLE}
+              >
+                <Download size={16} /> Yedek Al
+              </button>
+              <button onClick={() => fileRef.current?.click()} className={`${BTN_S} px-4 py-2.5 text-xs sm:text-sm text-ink-200`} style={BTN_S_STYLE}>
+                <Upload size={16} /> Geri Yükle
+              </button>
+              <input ref={fileRef} type="file" accept="application/json" onChange={handleFileImport} className="hidden" />
+            </div>
+          </CollapsibleSection>
+
+          <CollapsibleSection
             title="Geliştirici / Test Ayarları"
             icon={<Wrench size={18} className="text-gold-400 flex-shrink-0" />}
             defaultOpen={false}
@@ -2671,10 +2687,8 @@ export default function SettingsPage() {
               </div>
             </div>
           </CollapsibleSection>
-
         </>
       )}
-
       {/* MODALLAR */}
 
       {deleteCritTarget && (
