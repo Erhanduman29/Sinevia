@@ -194,10 +194,10 @@ function CollapsibleSection({
       <button
         onClick={toggle}
         aria-expanded={open}
-        className="w-full flex items-center justify-between gap-2 p-4 sm:p-5 hover:bg-white/[.04] transition-colors text-left"
+        className="w-full flex items-center justify-between gap-2 p-4 sm:p-5 lg:p-6 hover:bg-white/[.04] transition-colors text-left"
       >
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <h2 className="text-base sm:text-lg font-extrabold uppercase tracking-tight text-ink-100 flex items-center gap-2 truncate">
+          <h2 className="text-base sm:text-lg lg:text-xl font-extrabold uppercase tracking-tight text-ink-100 flex items-center gap-2 truncate">
             {icon}
             <span className="truncate">{title}</span>
           </h2>
@@ -210,10 +210,10 @@ function CollapsibleSection({
       </button>
       {open && (
         <div
-          className="px-4 sm:px-5 pb-4 sm:pb-5 animate-fade-in"
+          className="px-4 sm:px-5 lg:px-6 pb-4 sm:pb-5 lg:pb-6 animate-fade-in"
           style={{ borderTop: `1px solid ${PREMIUM_LINE_SOFT}` }}
         >
-          {desc && <p className="text-xs sm:text-sm text-ink-400 mb-3.5 mt-3.5">{desc}</p>}
+          {desc && <p className="text-xs sm:text-sm lg:text-[15px] text-ink-400 mb-3.5 mt-3.5">{desc}</p>}
           {children}
         </div>
       )}
@@ -1183,7 +1183,7 @@ export default function SettingsPage() {
   );
 
   return (
-    <div className="sv-page max-w-4xl mx-auto animate-fade-in">
+    <div className="sv-page animate-fade-in">
       <PageHeader
         icon={<Settings size={20} />}
         title="Ayarlar"
@@ -1194,22 +1194,22 @@ export default function SettingsPage() {
       {/* TUTORIAL MERKEZİ GİRİŞİ */}
       <button
         onClick={() => setCenterOpen(true)}
-        className="w-full flex items-center gap-4 p-5 rounded-[var(--r-lg,22px)] border text-left transition duration-200 group backdrop-blur-sm hover:-translate-y-0.5"
+        className="w-full flex items-center gap-4 sm:gap-5 p-5 sm:p-6 rounded-[var(--r-lg,22px)] border text-left transition duration-200 group backdrop-blur-sm hover:-translate-y-0.5"
         style={{ ...premiumCardStyle, borderRadius: 'var(--r-lg, 22px)' }}
       >
         <div
-          className="w-12 h-12 flex items-center justify-center flex-shrink-0 text-white group-hover:scale-110 transition-transform"
+          className="w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center flex-shrink-0 text-white group-hover:scale-110 transition-transform"
           style={{ borderRadius: 'var(--r, 16px)', background: PREMIUM_RED_GRAD, boxShadow: '0 8px 22px -8px rgba(232, 56, 79, .75), inset 0 1px 0 rgba(255, 255, 255, .35)' }}
         >
-          <BookOpen size={22} />
+          <BookOpen size={24} />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-black text-white">Tutorial Merkezi</div>
-          <div className="text-xs text-ink-400">Uygulamayı adım adım öğren, istediğin turu tekrar izle.</div>
+          <div className="text-sm sm:text-base font-black text-white">Tutorial Merkezi</div>
+          <div className="text-xs sm:text-sm text-ink-400">Uygulamayı adım adım öğren, istediğin turu tekrar izle.</div>
         </div>
         <div className="text-right flex-shrink-0">
           <div
-            className="text-lg font-black leading-none"
+            className="text-lg sm:text-xl font-black leading-none"
             style={{ background: 'linear-gradient(100deg, var(--red-hi, #ff6b7a), #fff 70%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}
           >
             {progress.completed.length + progress.academyDone.length}
@@ -1221,6 +1221,7 @@ export default function SettingsPage() {
       {/* AYAR SEKMELERİ — içerik ve koruma mantığı aynıdır, yalnızca görsel gruplama. */}
       <TabBar
         accent="red"
+        alignment="start"
         ariaLabel="Ayar sekmeleri"
         active={activeSettingsTab}
         onChange={(id) => setActiveSettingsTab(id as SettingsTabId)}

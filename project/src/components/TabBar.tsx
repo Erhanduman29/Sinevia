@@ -20,6 +20,8 @@ export interface TabBarProps {
   accent?: TabBarAccent;
   /** Sekmelerin yatay hizalaması: 'start', 'center' veya 'end' (varsayılan; sağa yaslı). */
   alignment?: 'start' | 'center' | 'end';
+  /** Görsel sıralama: 'pill' (birincil, varsayılan) veya 'underline' (ikincil bölüm sekmeleri). */
+  variant?: 'pill' | 'underline';
   className?: string;
   dataTutorial?: string;
 }
@@ -35,6 +37,7 @@ export default function TabBar({
   ariaLabel,
   accent = 'gold',
   alignment = 'end',
+  variant = 'pill',
   className = '',
   dataTutorial,
 }: TabBarProps) {
@@ -45,6 +48,7 @@ export default function TabBar({
       role="tablist"
       aria-label={ariaLabel}
       data-accent={accent}
+      data-variant={variant}
       data-tutorial={dataTutorial}
       className={`sv-tabs ${alignClass} ${className}`}
     >

@@ -1587,20 +1587,22 @@ body[data-theme="paper-light"] {
   }
 }
 
-/* Alt sekmeler: kabuksuz, sağa yaslı ince sekme şeridi; aktif renk sayfa vurgusuna bağlı. */
+/* Alt sekmeler: kabuksuz (pencere yok), sağa yaslı ince sekme şeridi;
+   aktif sekme yalnızca renkli bir hap olarak öne çıkar. */
 .sv-tabs {
   --sv-tab-bg: linear-gradient(140deg, #ffe08a 0%, #f5b52e 48%, #d98a14 100%);
   --sv-tab-color: #1a1205;
   --sv-tab-border: rgba(255, 224, 138, 0.55);
   --sv-tab-shadow: 0 8px 22px -12px rgba(245, 181, 46, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   display: flex;
-  align-items: stretch;
+  align-items: center;
   justify-content: flex-start;
   gap: 0.25rem;
   width: 100%;
-  max-width: none;
+  max-width: 100%;
   padding: 0;
   border: 0;
+  border-radius: 0;
   background: transparent;
   box-shadow: none;
   overflow-x: auto;
@@ -1655,14 +1657,15 @@ body[data-theme="paper-light"] {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  min-height: 38px;
-  padding: 0 0.85rem;
+  min-height: 36px;
+  padding: 0 0.8rem;
   border-radius: var(--sv-radius-sm);
   border: 1px solid transparent;
+  background: transparent;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.055em;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
@@ -1717,6 +1720,55 @@ body[data-theme="paper-light"] {
   color: inherit;
   background: rgba(0, 0, 0, 0.18);
   border-color: rgba(0, 0, 0, 0.18);
+}
+
+/* İkincil (alt bölüm) sekmeler: kabuk yok; ince alt çizgi + parlayan aktif çizgi. */
+.sv-tabs[data-variant="underline"] {
+  gap: 0.1rem;
+  border-bottom: 1px solid var(--sv-line);
+  border-radius: 0;
+}
+.sv-tabs[data-variant="underline"] .sv-tab {
+  position: relative;
+  min-height: 38px;
+  padding: 0 0.85rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--sv-text-3);
+}
+.sv-tabs[data-variant="underline"] .sv-tab::after {
+  content: '';
+  position: absolute;
+  left: 0.6rem;
+  right: 0.6rem;
+  bottom: -1px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--sv-tab-bg);
+  box-shadow: 0 0 14px -2px var(--sv-tab-border);
+  opacity: 0;
+  transform: scaleX(0.35);
+  transition: opacity var(--sv-dur-fast) var(--sv-ease), transform var(--sv-dur-fast) var(--sv-ease);
+}
+.sv-tabs[data-variant="underline"] .sv-tab:hover {
+  color: var(--sv-text-1);
+  background: color-mix(in srgb, var(--sv-text-1) 5%, transparent);
+}
+.sv-tabs[data-variant="underline"] .sv-tab[aria-selected="true"] {
+  color: var(--sv-text-1);
+  background: color-mix(in srgb, var(--sv-text-1) 7%, transparent);
+  border-color: transparent;
+  box-shadow: none;
+}
+.sv-tabs[data-variant="underline"] .sv-tab[aria-selected="true"]::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+.sv-tabs[data-variant="underline"] .sv-tab[aria-selected="true"] .sv-tab-badge {
+  color: var(--sv-text-1);
+  background: color-mix(in srgb, var(--sv-text-1) 12%, transparent);
+  border-color: var(--sv-line);
 }
 
 /* Boş durumlar (H4): tüm sayfalarda tek tip, token tabanlı yüzey. */

@@ -1029,20 +1029,22 @@ export default function AchievementsPage() {
         title="Başarımlar"
         subtitle="Kupalarını, görevlerini, unvanlarını ve XP geçmişini tek yerden takip et."
         tone="gold"
-      />
-      <TabBar
-        accent="gold"
-        alignment="end"
-        ariaLabel="Başarım sekmeleri"
-        dataTutorial="ach-tabs"
-        active={activeTab}
-        onChange={(id) => setActiveTab(id as ViewTab)}
-        items={[
-          { id: 'trophies', label: 'Kupalar', icon: <Icons.Medal size={15} />, tone: 'gold' },
-          { id: 'quests', label: 'Görev Panosu', icon: <Icons.Target size={15} />, tone: 'violet' },
-          { id: 'titles', label: 'Unvanlar', icon: <Icons.Crown size={15} />, tone: 'emerald' },
-          { id: 'xp', label: 'XP Geçmişi', icon: <Icons.ScrollText size={15} />, tone: 'emerald' },
-        ]}
+        actions={
+          <TabBar
+            accent="gold"
+            alignment="end"
+            ariaLabel="Başarım sekmeleri"
+            dataTutorial="ach-tabs"
+            active={activeTab}
+            onChange={(id) => setActiveTab(id as ViewTab)}
+            items={[
+              { id: 'trophies', label: 'Kupalar', icon: <Icons.Medal size={15} />, tone: 'gold' },
+              { id: 'quests', label: 'Görev Panosu', icon: <Icons.Target size={15} />, tone: 'violet' },
+              { id: 'titles', label: 'Unvanlar', icon: <Icons.Crown size={15} />, tone: 'emerald' },
+              { id: 'xp', label: 'XP Geçmişi', icon: <Icons.ScrollText size={15} />, tone: 'emerald' },
+            ]}
+          />
+        }
       />
 
       {/* SOY KÜTÜĞÜ (UNVANLAR) SEKME İÇERİĞİ */}

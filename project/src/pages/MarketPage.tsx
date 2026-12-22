@@ -839,6 +839,7 @@ export default function MarketPage() {
       {/* Sekme Navigasyonu — 4 üst sekme: Pazar, Görevler, Envanter, Cüzdan */}
       <TabBar
         accent="gold"
+        alignment="start"
         ariaLabel="Pazar bölümleri"
         dataTutorial="market-tabs"
         active={tab}
@@ -856,9 +857,11 @@ export default function MarketPage() {
 
       {/* PAZAR SEKMESİ — alt bölümler: Vitrin, İşlevsel, Kozmetik, Koleksiyon Kartları */}
       {tab === 'pazar' && (
-        <div data-tutorial="market-items" className="sv-page">
+        <div data-tutorial="market-items" className="flex flex-col gap-4 sm:gap-5">
           <TabBar
             accent="gold"
+            alignment="start"
+            variant="underline"
             ariaLabel="Pazar alt bölümleri"
             active={marketSubTab}
             onChange={(id) => setMarketSubTab(id as MarketSubTab)}
@@ -1567,7 +1570,7 @@ function GridSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="mt-6">
+    <section>
       <h2 className="text-lg font-black uppercase tracking-tight text-white sm:text-xl">{title}</h2>
       {subtitle && <p className="mt-0.5 text-[11px] text-ink-400 sm:text-xs">{subtitle}</p>}
       <div className="mt-3 grid grid-cols-3 gap-2 sm:mt-4 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">

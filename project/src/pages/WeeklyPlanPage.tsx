@@ -397,23 +397,25 @@ export default function WeeklyPlanPage() {
         subtitle="Planlama & takvim"
         tone="gold"
         actions={
-          <button onClick={() => setShowAdd({})} data-tutorial="plan-add" className="sv-btn sv-btn-primary">
-            <Plus size={16} strokeWidth={3} /> Plana Ekle
-          </button>
+          <>
+            <TabBar
+              accent="gold"
+              alignment="end"
+              ariaLabel="Plan görünümleri"
+              dataTutorial="plan-view"
+              className="!w-auto"
+              active={viewMode}
+              onChange={(id) => setViewMode(id as 'list' | 'timeline')}
+              items={[
+                { id: 'list', label: 'Pano', icon: <LayoutList size={15} /> },
+                { id: 'timeline', label: 'Çizelge', icon: <Activity size={15} /> },
+              ]}
+            />
+            <button onClick={() => setShowAdd({})} data-tutorial="plan-add" className="sv-btn sv-btn-primary">
+              <Plus size={16} strokeWidth={3} /> Plana Ekle
+            </button>
+          </>
         }
-      />
-
-      <TabBar
-        accent="gold"
-        alignment="end"
-        ariaLabel="Plan görünümleri"
-        dataTutorial="plan-view"
-        active={viewMode}
-        onChange={(id) => setViewMode(id as 'list' | 'timeline')}
-        items={[
-          { id: 'list', label: 'Pano', icon: <LayoutList size={15} /> },
-          { id: 'timeline', label: 'Çizelge', icon: <Activity size={15} /> },
-        ]}
       />
 
       <div className="wp-hr2 border-t" />

@@ -361,6 +361,7 @@ export default function HistoryPage() {
             <div className="min-w-0 flex-1">
               <TabBar
                 accent="red"
+                alignment="start"
                 ariaLabel="Geçmiş görünümleri"
                 dataTutorial="history-views"
                 active={viewMode}
@@ -522,7 +523,7 @@ export default function HistoryPage() {
       )}
 
       {/* 4. İÇERİK ALANI */}
-      <div id="history-list" className="scroll-mt-24" />
+      <div id="history-list" className="scroll-mt-24">
       {displayItems.length === 0 ? (
         <EmptyState
           className="!mt-0"
@@ -936,6 +937,7 @@ export default function HistoryPage() {
           ))}
         </div>
       )}
+      </div>
 
       <PaginationBar
         page={historyPagination.page}
