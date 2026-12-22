@@ -4,7 +4,7 @@ Sinevia, film ve dizi koleksiyonunu tek bir yerde tutmak; izleme sürecini kayde
 
 Uygulama tamamen tarayıcıda çalışır; veriler önce yerel olarak saklanır, istenirse Supabase üzerinden buluta senkronize edilir. Böylece çevrimdışı kullanım, hızlı açılış ve çoklu cihaz desteği bir arada sunulur.
 
-> **Sürüm:** 5.4
+> **Sürüm:** 5.6.2
 >
 > **Uygulama kökü:** `project/`
 >
