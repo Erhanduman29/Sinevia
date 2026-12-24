@@ -1609,7 +1609,7 @@ archiveHistory, isHistoryArchiveOpen, openHistoryArchive, closeHistoryArchive
 | `achievements.ts` | 89 başarım, 339 kademe, kategori/ikon/illüstrasyon |
 | `actionBridge.ts` | Dış aksiyon URL şablonları, placeholder çözümleme |
 | `appBackup.ts` | Tam yedek oluşturma/okuma, ek veriler |
-| `appVersion.ts` | `APP_VERSION = '5.4'` |
+| `appVersion.ts` | `APP_VERSION = '5.7'` |
 | `calibrationEngine.ts` | Düello eşleşme, Elo, anomali tespiti |
 | `catalogLogic.ts` | Arama, filtreleme, sıralama |
 | `coins.ts` | SineCoin defteri, ödüller, envanter yardımcıları |
