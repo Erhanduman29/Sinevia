@@ -360,6 +360,41 @@ export default function MoviesPage() {
     } catch {}
   }, [libMovies]);
 
+  // GLOBAL ARAMADAN KOLEKSİYON VEYA KİŞİ SONUCUNA GİT
+  useEffect(() => {
+    const applySearchAction = () => {
+      try {
+        const action = sessionStorage.getItem('sinevia_search_action');
+        if (!action) return;
+        if (action.startsWith('movies-collection:')) {
+          sessionStorage.removeItem('sinevia_search_action');
+          const colId = action.slice('movies-collection:'.length);
+          setWatchedFilter('all');
+          setSelectedGenres(new Set());
+          setSearch('');
+          setIsCollectionsSectionOpen(true);
+          setExpandedCollections((prev) => new Set(prev).add(colId));
+          setTimeout(() => {
+            const el = document.getElementById(`movie-collection-${colId}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 250);
+        } else if (action.startsWith('movies-person:')) {
+          sessionStorage.removeItem('sinevia_search_action');
+          const person = action.slice('movies-person:'.length).trim();
+          setWatchedFilter('all');
+          setSelectedGenres(new Set());
+          setSearch(person);
+          setIsFilterPanelOpen(true);
+        }
+      } catch {
+        /* sessionStorage kapalıysa normal açılış */
+      }
+    };
+    applySearchAction();
+    window.addEventListener('sinevia-search-action', applySearchAction);
+    return () => window.removeEventListener('sinevia-search-action', applySearchAction);
+  }, []);
+
   const detailMovie = useMemo(
     () => (detailMovieId ? libMovies.find((m) => m.id === detailMovieId) || null : null),
     [libMovies, detailMovieId]
@@ -434,7 +469,13 @@ export default function MoviesPage() {
   };
 
   const clearGenres = () => setSelectedGenres(new Set());
-  const searchMatches = (m: Movie) => !search.trim() || m.title.toLocaleLowerCase('tr-TR').includes(search.toLocaleLowerCase('tr-TR'));
+  const searchMatches = (m: Movie) => {
+    const q = search.trim().toLocaleLowerCase('tr-TR');
+    if (!q) return true;
+    if (m.title.toLocaleLowerCase('tr-TR').includes(q)) return true;
+    if ((m.directors || []).some((d) => d.toLocaleLowerCase('tr-TR').includes(q))) return true;
+    return (m.cast || []).some((c) => c.toLocaleLowerCase('tr-TR').includes(q));
+  };
 
   const activeFilterCount = (search.trim() !== '' ? 1 : 0) + selectedGenres.size + (sortMode !== 'added' ? 1 : 0);
 
@@ -482,7 +523,7 @@ export default function MoviesPage() {
       if (search.trim() !== '') {
         const q = search.toLocaleLowerCase('tr-TR');
         const matchesName = coll.name.toLocaleLowerCase('tr-TR').includes(q);
-        const matchesMovie = movies.some((m) => m.title.toLocaleLowerCase('tr-TR').includes(q));
+        const matchesMovie = movies.some((m) => searchMatches(m));
         if (!matchesName && !matchesMovie) return false;
       }
       return true;
@@ -1185,6 +1226,7 @@ export default function MoviesPage() {
                 return (
                   <div
                     key={coll.id}
+                    id={`movie-collection-${coll.id}`}
                     className={`mpx-card overflow-hidden transition-all ${
                       isCompletelyWatched ? 'is-done' : 'mpx-card-hover'
                     }`}

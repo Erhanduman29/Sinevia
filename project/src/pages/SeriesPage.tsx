@@ -801,6 +801,28 @@ export default function SeriesPage() {
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
 
+  // GLOBAL ARAMADAN KİŞİ SONUCUNA GİT
+  useEffect(() => {
+    const applySearchAction = () => {
+      try {
+        const action = sessionStorage.getItem('sinevia_search_action');
+        if (!action || !action.startsWith('series-person:')) return;
+        sessionStorage.removeItem('sinevia_search_action');
+        const person = action.slice('series-person:'.length).trim();
+        setGraveyardView(false);
+        setWatchedFilter(null);
+        setSelectedGenres(new Set());
+        setSearch(person);
+        setIsFilterPanelOpen(true);
+      } catch {
+        /* sessionStorage kapalıysa normal açılış */
+      }
+    };
+    applySearchAction();
+    window.addEventListener('sinevia-search-action', applySearchAction);
+    return () => window.removeEventListener('sinevia-search-action', applySearchAction);
+  }, []);
+
   /* Durum sekmesi + kart içi ⋯ menüleri: dışına tıklayınca kapan */
   useEffect(() => {
     if (!watchMenuId) return;
@@ -1456,7 +1478,7 @@ export default function SeriesPage() {
                 const pName = provider.providerName.toLowerCase();
 
                 if (pName.includes('netflix')) finalHref = `https://www.netflix.com/search?q=${encodeURIComponent(s.title)}`;
-                else if (pName.includes('amazon') || pName.includes('prime')) finalHref = `https://www.primevideo.com/search?ref=atv_sr_sug_1?phrase=${encodeURIComponent(s.title)}`;
+                else if (pName.includes('amazon') || pName.includes('prime')) finalHref = `https://www.primevideo.com/search/ref=atv_sr_sug_1?phrase=${encodeURIComponent(s.title)}`;
                 else if (pName.includes('disney')) finalHref = `https://www.disneyplus.com/search?q=${encodeURIComponent(s.title)}`;
                 else if (pName.includes('blutv')) finalHref = `https://www.blutv.com/arama?q=${encodeURIComponent(s.title)}`;
                 else if (pName.includes('mubi')) finalHref = `https://mubi.com/tr/search?query=${encodeURIComponent(s.title)}`;

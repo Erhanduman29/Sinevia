@@ -164,7 +164,12 @@ export function filterAndSortSeries(
   if (selectedGenres.size > 0) list = list.filter((s) => Array.from(selectedGenres).every((g) => s.genres.includes(g)));
   if (search.trim()) {
     const q = search.toLocaleLowerCase('tr-TR');
-    list = list.filter((s) => s.title.toLocaleLowerCase('tr-TR').includes(q));
+    list = list.filter(
+      (s) =>
+        s.title.toLocaleLowerCase('tr-TR').includes(q) ||
+        (s.creators || []).some((c) => c.toLocaleLowerCase('tr-TR').includes(q)) ||
+        (s.cast || []).some((c) => c.toLocaleLowerCase('tr-TR').includes(q))
+    );
   }
   return [...list].sort((a, b) => {
     if (sortMode === 'az') return a.title.localeCompare(b.title, 'tr');

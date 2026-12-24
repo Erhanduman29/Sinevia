@@ -42,7 +42,9 @@ export default function QuestBoard() {
   const { questState, acceptQuest, rejectActiveQuest, equipBadge } = useQuests();
   const { notifyEvent } = useTutorial();
   const { showBadgeDetails } = useSettings();
+  const [boardNotice, setBoardNotice] = useState<string | null>(null);
   const [timeLeft, setTimeLeft] = useState<string>('');
+  const [cooldownExpiredFor, setCooldownExpiredFor] = useState<number | null>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [offeredQuestId, setOfferedQuestId] = useState<string | null>(null);
   const [showRejectConfirm, setShowRejectConfirm] = useState(false);
@@ -53,17 +55,31 @@ export default function QuestBoard() {
   const [rarityFilter, setRarityFilter] = useState<'all' | RarityKey>('all');
 
   useEffect(() => {
-    if (!questState.questCooldownUntil) return;
+    const until = questState.questCooldownUntil;
+    if (!until) {
+      setTimeLeft('');
+      return;
+    }
+    // Süre dolduysa sayfayı yenilemeden yerel olarak kilidi kaldır.
+    if (cooldownExpiredFor === until || Date.now() >= until) {
+      setTimeLeft('');
+      if (cooldownExpiredFor !== until) setCooldownExpiredFor(until);
+      return;
+    }
 
     let interval: ReturnType<typeof setInterval> | undefined;
 
     const tick = () => {
       const now = Date.now();
-      const diff = questState.questCooldownUntil! - now;
+      const diff = until - now;
 
       if (diff <= 0) {
         setTimeLeft('');
-        window.location.reload();
+        setCooldownExpiredFor(until);
+        if (interval !== undefined) {
+          clearInterval(interval);
+          interval = undefined;
+        }
       } else {
         const hours = Math.floor(diff / (1000 * 60 * 60));
         const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
@@ -98,7 +114,7 @@ export default function QuestBoard() {
       stop();
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [questState.questCooldownUntil]);
+  }, [questState.questCooldownUntil, cooldownExpiredFor]);
 
   const getRandomQuest = (availableQuests: QuestDef[]) => {
     const pools: Record<string, QuestDef[]> = {
@@ -132,6 +148,7 @@ export default function QuestBoard() {
   };
 
   const handleDrawQuest = () => {
+    setBoardNotice(null);
     setIsDrawing(true);
     setTimeout(() => {
       const availableQuests = QUEST_DEFS.filter(
@@ -139,7 +156,7 @@ export default function QuestBoard() {
       );
 
       if (availableQuests.length === 0) {
-        alert('Ağdaki tüm görevleri temizledin. Yeni kontratlar bekleniyor...');
+        setBoardNotice('Ağdaki tüm görevleri temizledin. Yeni kontratlar bekleniyor...');
         setIsDrawing(false);
         return;
       }
@@ -172,7 +189,11 @@ export default function QuestBoard() {
     ? QUEST_DEFS.find((q) => q.id === questState.activeBadgeId)
     : null;
 
-  const isCooldown = Boolean(questState.questCooldownUntil && Date.now() < questState.questCooldownUntil);
+  const isCooldown = Boolean(
+    questState.questCooldownUntil &&
+    cooldownExpiredFor !== questState.questCooldownUntil &&
+    Date.now() < questState.questCooldownUntil
+  );
   const remainingRejects = 3 - questState.questRejects;
   const isLastChance = questState.isPenaltyEnabled && remainingRejects === 1;
 
@@ -192,6 +213,14 @@ export default function QuestBoard() {
 
   return (
     <div className="space-y-6 animate-fade-in relative">
+      {boardNotice && (
+        <div
+          role="status"
+          className="rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-xs sm:text-sm font-semibold text-sky-200 text-center"
+        >
+          {boardNotice}
+        </div>
+      )}
       {/* ----------------- ÜST PANEL: OPERASYON TERMİNALİ ----------------- */}
       <div className="bg-ink-950 border border-ink-800 rounded-2xl sm:rounded-[2rem] p-4 sm:p-10 shadow-2xl relative overflow-hidden flex flex-col items-center justify-center min-h-[210px] sm:min-h-[340px]">
         <div

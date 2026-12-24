@@ -18,6 +18,7 @@ import {
   type ParsedImportFile,
 } from '../lib/parsers';
 import type { LegacyImportSource } from '../lib/reducerActions';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 interface MigrationWizardModalProps {
   onClose: () => void;
@@ -203,6 +204,9 @@ export default function MigrationWizardModal({ onClose }: MigrationWizardModalPr
   const [search, setSearch] = useState('');
   const [dragActive, setDragActive] = useState(false);
   const [enriching, setEnriching] = useState(false);
+  const dialogRef = useDialogA11y<HTMLDivElement>(() => {
+    if (!enriching && phase !== 'importing') onClose();
+  });
   const [progress, setProgress] = useState<EnrichmentProgress | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const [summary, setSummary] = useState({ movies: 0, series: 0, watchlist: 0, history: 0 });
@@ -402,7 +406,9 @@ export default function MigrationWizardModal({ onClose }: MigrationWizardModalPr
       aria-label="Dış kaynak veri aktarımı"
     >
       <div
-        className="w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden focus:outline-none"
         style={MODAL_STYLE}
         onClick={(event) => event.stopPropagation()}
       >

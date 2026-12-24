@@ -28,6 +28,7 @@ import TabBar from '../components/TabBar';
 import type { Movie } from '../types';
 import { handleImgFallback } from '../lib/selectors';
 import '../components/network-premium.css';
+import { copyTextToClipboard } from '../lib/clipboard';
 
 // Nadiren açılan ağır modal: yalnızca ilk kez açıldığında indirilir.
 const AgentProfileModal = lazy(() => import('../components/AgentProfileModal'));
@@ -732,7 +733,10 @@ function NetworkPageContent() {
             </button>
             <button
               type="button"
-              onClick={() => { navigator.clipboard.writeText(agentId || ''); showToast('Kod kopyalandı!', 'success'); }}
+              onClick={async () => {
+                const ok = await copyTextToClipboard(agentId || '');
+                showToast(ok ? 'Kod kopyalandı!' : 'Kod kopyalanamadı.', ok ? 'success' : 'error');
+              }}
               className="sv-btn sv-btn-secondary"
               title="Profil kodunu kopyala"
             >

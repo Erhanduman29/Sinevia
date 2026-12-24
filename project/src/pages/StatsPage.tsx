@@ -1157,7 +1157,7 @@ export default function StatsPage() {
       <div className="space-y-2">
         <TabBar
           accent="red"
-          alignment="start"
+          alignment="end"
           ariaLabel="İstatistik kapsamı"
           dataTutorial="stats-modes"
           active={statsMode}
@@ -1593,7 +1593,7 @@ export default function StatsPage() {
           <div className="min-w-0 sm:w-auto">
             <TabBar
               accent="red"
-              alignment="start"
+              alignment="end"
               ariaLabel="Yıldızlar Geçidi sekmeleri"
               active={peopleTab}
               onChange={(id) => setPeopleTab(id as 'directors' | 'cast' | 'studios')}

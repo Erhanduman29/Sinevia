@@ -1,5 +1,7 @@
 # Sinevia v5.1 — Mimari Refactoring, Senkronizasyon ve Performans Raporu
 
+> **Arşiv notu:** Bu belge v5.1 dönemine ait tarihsel bir rapordur. Güncel sürüm, kurulum ve davranışlar için `README.md` dosyasına bakın.
+
 Bu doküman, v5.0 sonrasında tespit edilen performans darboğazları, senkronizasyon davranışları ve Supabase free-plan kota kullanımını ele alır.
 
 Doküman iki bölümden oluşur:

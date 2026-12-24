@@ -47,6 +47,8 @@ import {
 import { ACTION_BRIDGE_PRESETS, newActionId, resolveActionUrl, extractPlaceholders } from '../lib/actionBridge';
 import { clearAllLocalAppData } from '../lib/storageService';
 import { getArchivableHistoryPreview } from '../lib/historyArchive';
+import { copyTextToClipboard } from '../lib/clipboard';
+import { ALL_TUTORIALS, ACADEMY_QUESTS } from '../tutorial/texts';
 import { isHistoryArchivePromptDisabled, enableHistoryArchivePrompt } from '../lib/historyArchivePrompt';
 
 // ---------------------------------------------------------------------------
@@ -921,7 +923,7 @@ export default function SettingsPage() {
     { id: 'default', name: 'Karanlık (Orijinal)', desc: 'Kehribar, Safir & Mor', icon: Moon, previewBg: '#000000', textMode: 'dark', colors: ['#f59e0b', '#0ea5e9', '#8b5cf6'] },
     { id: 'light', name: 'Aydınlık (Ferah)', desc: 'Amber, Mavi & Pembe', icon: Sun, previewBg: '#f1f5f9', textMode: 'light', colors: ['#f59e0b', '#3b82f6', '#ec4899'] },
     { id: 'cyberpunk', name: 'Cyberpunk', desc: 'Neon Pembe, Mavi & Sarı', icon: Sparkles, previewBg: '#070312', textMode: 'dark', colors: ['#ec4899', '#06b6d4', '#eab308'] },
-    { id: 'blood', name: 'Dracula', desc: 'Kızıl, Mor & Turuncu', icon: Moon, previewBg: '#0a0204', textMode: 'dark', colors: ['#e11d48', '#a855f7', '#f97316'] },
+    { id: 'blood', name: 'Kızıl Gece', desc: 'Kızıl, Mor & Turuncu', icon: Moon, previewBg: '#0a0204', textMode: 'dark', colors: ['#e11d48', '#a855f7', '#f97316'] },
     { id: 'matrix', name: 'Matrix Terminal', desc: 'Zümrüt & Camgöbeği', icon: Sparkles, previewBg: '#020804', textMode: 'dark', colors: ['#10b981', '#84cc16', '#14b8a6'] },
     { id: 'ocean', name: 'Aurora', desc: 'Buz Mavisi & İndigo', icon: Sparkles, previewBg: '#020617', textMode: 'dark', colors: ['#38bdf8', '#4f46e5', '#2dd4bf'] },
     { id: 'dracula', name: 'Dracula Klasik', desc: 'Mor, Pembe & Camgöbeği', icon: Ghost, previewBg: '#1b1724', textMode: 'dark', colors: ['#bd93f9', '#ff79c6', '#8be9fd'] },
@@ -1135,9 +1137,9 @@ export default function SettingsPage() {
     }
   };
 
-  const copyToClipboard = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
-    showToast(`${label} kopyalandı!`, 'success');
+  const copyToClipboard = async (text: string, label: string) => {
+    const ok = await copyTextToClipboard(text);
+    showToast(ok ? `${label} kopyalandı!` : `${label} kopyalanamadı.`, ok ? 'success' : 'error');
   };
 
   const renderTagChip = (tag: string) => (
@@ -1159,11 +1161,12 @@ export default function SettingsPage() {
             onClick={() => setEditTagSentiment(editTagSentiment === 'positive' ? 'negative' : 'positive')}
             className={`p-1 rounded-lg transition-colors ${editTagSentiment === 'positive' ? 'text-emerald-400 hover:bg-emerald-500/20' : 'text-red-400 hover:bg-red-500/20'}`}
             title={editTagSentiment === 'positive' ? 'Övgü' : 'Eleştiri'}
+            aria-label={editTagSentiment === 'positive' ? 'Etiketi eleştiri olarak işaretle' : 'Etiketi övgü olarak işaretle'}
           >
             {editTagSentiment === 'positive' ? <ThumbsUp size={13} /> : <ThumbsDown size={13} />}
           </button>
-          <button onClick={() => { if (editReviewTagName.trim()) { applyReviewTagEdit(tag); } }} className="text-green-400 hover:text-green-300 transition-colors p-0.5"><Check size={14} /></button>
-          <button onClick={() => setEditingReviewTag(null)} className="text-ink-400 hover:text-ink-200 transition-colors p-0.5"><X size={14} /></button>
+          <button onClick={() => { if (editReviewTagName.trim()) { applyReviewTagEdit(tag); } }} aria-label="Etiket düzenlemesini kaydet" className="text-green-400 hover:text-green-300 transition-colors p-0.5"><Check size={14} /></button>
+          <button onClick={() => setEditingReviewTag(null)} aria-label="Etiket düzenlemesini iptal et" className="text-ink-400 hover:text-ink-200 transition-colors p-0.5"><X size={14} /></button>
         </>
       ) : (
         <>
@@ -1172,11 +1175,12 @@ export default function SettingsPage() {
             onClick={() => { const newSent = isPositiveTag(tag, tagSentiments) ? 'negative' : 'positive'; setTagSentiment(tag, newSent); }}
             className={`p-0.5 rounded transition-colors ${isPositiveTag(tag, tagSentiments) ? 'text-emerald-500 hover:text-emerald-400' : 'text-red-500 hover:text-red-400'}`}
             title={isPositiveTag(tag, tagSentiments) ? 'Övgü (değiştirmek için tıkla)' : 'Eleştiri (değiştirmek için tıkla)'}
+            aria-label={`${tag} etiketinin duygu durumunu değiştir`}
           >
             {isPositiveTag(tag, tagSentiments) ? <ThumbsUp size={12} /> : <ThumbsDown size={12} />}
           </button>
-          <button onClick={() => { setEditingReviewTag(tag); setEditReviewTagName(tag); setEditTagSentiment(isPositiveTag(tag, tagSentiments) ? 'positive' : 'negative'); }} className="text-ink-400 hover:text-gold-400 transition-colors p-0.5"><Edit2 size={12} /></button>
-          <button onClick={() => setDeleteReviewTagTarget(tag)} className="text-ink-400 hover:text-red-400 transition-colors p-0.5"><X size={13} /></button>
+          <button onClick={() => { setEditingReviewTag(tag); setEditReviewTagName(tag); setEditTagSentiment(isPositiveTag(tag, tagSentiments) ? 'positive' : 'negative'); }} aria-label={`${tag} etiketini düzenle`} className="text-ink-400 hover:text-gold-400 transition-colors p-0.5"><Edit2 size={12} /></button>
+          <button onClick={() => setDeleteReviewTagTarget(tag)} aria-label={`${tag} etiketini sil`} className="text-ink-400 hover:text-red-400 transition-colors p-0.5"><X size={13} /></button>
         </>
       )}
     </div>
@@ -1212,7 +1216,10 @@ export default function SettingsPage() {
             className="text-lg sm:text-xl font-black leading-none"
             style={{ background: 'linear-gradient(100deg, var(--red-hi, #ff6b7a), #fff 70%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}
           >
-            {progress.completed.length + progress.academyDone.length}
+            {Math.min(
+              progress.completed.length + progress.academyDone.length,
+              ALL_TUTORIALS.length + ACADEMY_QUESTS.length
+            )}/{ALL_TUTORIALS.length + ACADEMY_QUESTS.length}
           </div>
           <div className="text-[9px] font-black uppercase tracking-widest text-ink-500">Tamamlanan</div>
         </div>
@@ -1221,7 +1228,7 @@ export default function SettingsPage() {
       {/* AYAR SEKMELERİ — içerik ve koruma mantığı aynıdır, yalnızca görsel gruplama. */}
       <TabBar
         accent="red"
-        alignment="start"
+        alignment="end"
         ariaLabel="Ayar sekmeleri"
         active={activeSettingsTab}
         onChange={(id) => setActiveSettingsTab(id as SettingsTabId)}
@@ -1258,15 +1265,15 @@ export default function SettingsPage() {
                         onKeyDown={(e) => e.key === 'Enter' && handleSaveNickname()}
                         disabled={isCheckingName}
                       />
-                      <button onClick={handleSaveNickname} disabled={isCheckingName} className={`text-emerald-400 hover:text-emerald-300 p-1 ${isCheckingName ? 'opacity-50' : ''}`}>
+                      <button onClick={handleSaveNickname} disabled={isCheckingName} aria-label="Takma adı kaydet" className={`text-emerald-400 hover:text-emerald-300 p-1 ${isCheckingName ? 'opacity-50' : ''}`}>
                         {isCheckingName ? <span className="animate-spin inline-block w-4 h-4 border-2 border-emerald-400 border-t-transparent rounded-full" /> : <Check size={18} />}
                       </button>
-                      <button onClick={() => { setEditingNickname(false); setTempNickname(nickname || ''); }} disabled={isCheckingName} className="text-ink-400 hover:text-ink-200 p-1"><X size={18} /></button>
+                      <button onClick={() => { setEditingNickname(false); setTempNickname(nickname || ''); }} disabled={isCheckingName} aria-label="Takma ad düzenlemesini iptal et" className="text-ink-400 hover:text-ink-200 p-1"><X size={18} /></button>
                     </div>
                   ) : (
                     <div className="flex items-center gap-3">
                       <span className="text-lg font-black text-white">{nickname}</span>
-                      <button onClick={() => setEditingNickname(true)} className="text-ink-500 hover:text-emerald-400 transition-colors p-1" title="İsmini Değiştir"><Edit2 size={16} /></button>
+                      <button onClick={() => setEditingNickname(true)} className="text-ink-500 hover:text-emerald-400 transition-colors p-1" title="İsmini Değiştir" aria-label="Takma adı değiştir"><Edit2 size={16} /></button>
                     </div>
                   )}
                 </div>
@@ -1577,11 +1584,11 @@ export default function SettingsPage() {
                 onClick={() => {
                   const next = sharePastWatchedInFeed === false;
                   toggleSharePastWatched(next);
-                  showToast(next ? '?nceden izlenenlerin yeniden akışta görünüyor.' : '?nceden izlenenlerin akıştan gizlendi.', 'info');
+                  showToast(next ? 'Önceden izlenenlerin yeniden akışta görünüyor.' : 'Önceden izlenenlerin akıştan gizlendi.', 'info');
                 }}
                 role="switch"
                 aria-checked={sharePastWatchedInFeed !== false}
-                aria-label="?nceden izlenenlerin akışta görünmesi"
+                aria-label="Önceden izlenenlerin akışta görünmesi"
                 className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-all duration-300 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--red-hi,#ff6b7a)] focus-visible:ring-offset-2"
                 style={switchTrackStyle(sharePastWatchedInFeed !== false)}
               >

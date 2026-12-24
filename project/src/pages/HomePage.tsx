@@ -18,6 +18,7 @@ import { levelFromXp } from '../lib/xp';
 import { ACHIEVEMENT_DEFS, AchievementIcon } from '../lib/achievements';
 import { getNextUnwatchedEpisode, formatDateShort, todayStr, normalize, ratingBgClass } from '../lib/utils';
 import { APP_VERSION, APP_VERSION_LABEL } from '../lib/appVersion';
+import { copyTextToClipboard } from '../lib/clipboard';
 import {
   supabase,
   PROFILE_PUBLIC_COLUMNS, FRIENDSHIP_COLUMNS, NETWORK_LOG_COLUMNS,
@@ -1614,9 +1615,9 @@ export default function HomePage() {
                     type="button"
                     className="snv-code-btn"
                     title="Profil kodunu kopyala"
-                    onClick={() => {
-                      navigator.clipboard.writeText(agentId || '');
-                      showToast('Kod kopyalandı!', 'success');
+                    onClick={async () => {
+                      const ok = await copyTextToClipboard(agentId || '');
+                      showToast(ok ? 'Kod kopyalandı!' : 'Kod kopyalanamadı.', ok ? 'success' : 'error');
                     }}
                   >
                     {agentId} <Copy size={11} />
@@ -1857,7 +1858,7 @@ export default function HomePage() {
           <Shuffle size={13} /> Ne İzlesem
         </button>
         <button type="button" className="hn-btn hn-btn-s hn-action" onClick={() => setShowDnaModal(true)}>
-          <Dna size={13} /> Zevkine G?re ?ner
+          <Dna size={13} /> Zevkine Göre Öner
         </button>
         <button type="button" className="hn-btn hn-btn-s hn-action" onClick={() => setShowBulkAdd('movie')}>
           <Clapperboard size={13} /> Katalog

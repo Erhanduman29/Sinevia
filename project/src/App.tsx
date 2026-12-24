@@ -40,6 +40,7 @@ import HistoryArchiveModal from './components/HistoryArchiveModal';
 import { shouldPromptHistoryArchive, countArchivableHistory } from './lib/historyArchive';
 import { isHistoryArchivePromptDisabled } from './lib/historyArchivePrompt';
 import { isFeatureEnabled } from './lib/featureFlags';
+import { getThemeColor } from './lib/themeColor';
 
 const ACTIVE_TAB_STORAGE_KEY = 'sinevia_active_tab';
 const VALID_TABS: TabId[] = [
@@ -105,7 +106,7 @@ function AppContent() {
     openHistoryArchive,
     closeHistoryArchive,
   } = useApp();
-  const { reducedMotion, fastCelebrations } = useSettings();
+  const { reducedMotion, fastCelebrations, theme } = useSettings();
   // Tutorial Merkezi kısayolla açılıp kapatılabilsin (Esc / F1).
   const { centerOpen, setCenterOpen } = useTutorial();
 
@@ -221,6 +222,12 @@ function AppContent() {
     document.body.classList.toggle('reduce-motion', !!reducedMotion);
     document.body.classList.toggle('fast-celebrations', !!fastCelebrations);
   }, [reducedMotion, fastCelebrations]);
+
+  // Kurulu PWA/tarayıcı çubuğu aktif temanın zemin rengini takip etsin.
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', getThemeColor(theme));
+  }, [theme]);
 
   // PREMIUM MİKRO-ETKİLEŞİM: global buton tık sesi (stereo, 60ms).
   // Yakalama fazında + 40ms throttle; ses terbiyesi sound.ts içindeki

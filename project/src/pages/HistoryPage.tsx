@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   ChevronRight,
   ChevronDown,
@@ -128,6 +128,26 @@ export default function HistoryPage() {
     setSelectedTagFilter(null);
     setSortMode('newest');
   };
+
+  // GLOBAL ARAMADAN GEÇMİŞ KAYDINA GİT
+  useEffect(() => {
+    const applySearchAction = () => {
+      try {
+        const action = sessionStorage.getItem('sinevia_search_action');
+        if (!action || !action.startsWith('history:')) return;
+        sessionStorage.removeItem('sinevia_search_action');
+        const title = action.slice('history:'.length).trim();
+        setViewMode('timeline');
+        resetAllFilters();
+        if (title) setSearch(title);
+      } catch {
+        /* sessionStorage kapalıysa normal açılış */
+      }
+    };
+    applySearchAction();
+    window.addEventListener('sinevia-search-action', applySearchAction);
+    return () => window.removeEventListener('sinevia-search-action', applySearchAction);
+  }, []);
 
   // İstatistik hücresine tıklanınca ilgili görünümü/filtreyi uygular.
   const applyStatFilter = (type: 'movie' | 'series') => {
@@ -361,7 +381,7 @@ export default function HistoryPage() {
             <div className="min-w-0 flex-1">
               <TabBar
                 accent="red"
-                alignment="start"
+                alignment="end"
                 ariaLabel="Geçmiş görünümleri"
                 dataTutorial="history-views"
                 active={viewMode}

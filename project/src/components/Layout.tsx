@@ -19,6 +19,7 @@ import Sini from '../tutorial/Sini';
 import { describeCombo, loadBindings } from '../lib/shortcuts';
 import { ACHIEVEMENT_DEFS } from '../lib/achievements';
 import { useLazyImageActivator } from '../hooks/useLazyImageActivator';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import CoinPill from './CoinPill';
 import ConnectionStatusStrip from './ConnectionStatusStrip';
 
@@ -316,6 +317,7 @@ function buildSearchGroups(query: string, data: any): SearchGroup[] {
       sub: 'Koleksiyon',
       icon: Film,
       tab: 'movies' as TabId,
+      action: `movies-collection:${c.id}`,
     }));
   if (collectionHits.length) {
     groups.push({ id: 'collections', label: 'Koleksiyonlar', icon: Film, entries: collectionHits });
@@ -344,6 +346,7 @@ function buildSearchGroups(query: string, data: any): SearchGroup[] {
         .join(' · '),
       icon: History,
       tab: 'history' as TabId,
+      action: `history:${h.title || ''}`,
     }));
   if (historyHits.length) groups.push({ id: 'history', label: 'Geçmiş', icon: History, entries: historyHits });
 
@@ -367,6 +370,7 @@ function buildSearchGroups(query: string, data: any): SearchGroup[] {
       sub: tab === 'movies' ? 'Film kadrosu' : 'Dizi kadrosu',
       icon: Users,
       tab,
+      action: `${tab}-person:${name}`,
     }));
   if (peopleHits.length) {
     groups.push({ id: 'people', label: 'Kişiler & Oyuncular', icon: Users, entries: peopleHits });
@@ -394,6 +398,7 @@ function buildSearchGroups(query: string, data: any): SearchGroup[] {
         sub: [def.category, unlocked > 0 ? `${unlocked} rozet açıldı` : 'Henüz açılmadı'].filter(Boolean).join(' · '),
         icon: Trophy,
         tab: 'achievements' as TabId,
+        action: `achievement:${def.id}`,
       };
     });
   if (achHits.length) {
@@ -401,7 +406,7 @@ function buildSearchGroups(query: string, data: any): SearchGroup[] {
   }
 
   const pageHits = pageEntries().filter((p) => matchesAllTokens(q, p.label));
-  if (pageHits.length) groups.push({ id: 'pages', label: 'Bölümler', icon: LayoutDashboard, entries: pageHits });
+  if (pageHits.length) groups.push({ id: 'pages', label: 'Sayfalar', icon: LayoutDashboard, entries: pageHits });
 
   return groups;
 }
@@ -423,12 +428,13 @@ function GlobalSearch({
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
+  const dialogRef = useDialogA11y<HTMLDivElement>(onClose);
 
   const groups: SearchGroup[] = useMemo(
     () =>
       query.trim()
         ? buildSearchGroups(query, data)
-        : [{ id: 'pages', label: 'Bölümler', icon: LayoutDashboard, entries: pageEntries() }],
+        : [{ id: 'pages', label: 'Sayfalar', icon: LayoutDashboard, entries: pageEntries() }],
     [query, data]
   );
   const flat: SearchEntry[] = useMemo(() => groups.flatMap((g) => g.entries), [groups]);
@@ -517,7 +523,12 @@ function GlobalSearch({
         onClick={onClose}
       />
 
-      <div className="relative w-full max-w-xl overflow-hidden border backdrop-blur-2xl" style={searchPanelStyle}>
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="relative w-full max-w-xl overflow-hidden border backdrop-blur-2xl"
+        style={searchPanelStyle}
+      >
         <span
           aria-hidden
           className="absolute inset-x-0 top-0 h-px pointer-events-none"
@@ -768,16 +779,16 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
   const lastScrollY = useRef(0);
 
   const navItems = [
-    { id: 'home', icon: LayoutDashboard, label: 'Ana Sayfa', shortLabel: 'Ana Sayfa' },
-    { id: 'movies', icon: Film, label: 'Filmler', shortLabel: 'Filmler' },
-    { id: 'series', icon: Tv, label: 'Diziler', shortLabel: 'Diziler' },
-    { id: 'network', icon: Users, label: 'Sinevia Ağı', shortLabel: 'Ağ' },
-    { id: 'plan', icon: CalendarClock, label: 'Haftalık Plan', shortLabel: 'Plan' },
-    { id: 'history', icon: History, label: 'Geçmiş', shortLabel: 'Geçmiş' },
-    { id: 'achievements', icon: Trophy, label: 'Başarımlar', shortLabel: 'Kupalar' },
-    { id: 'market', icon: ShoppingBag, label: 'Pazar', shortLabel: 'Pazar' },
-    { id: 'stats', icon: BarChart3, label: 'İstatistik', shortLabel: 'İstatistik' },
-    { id: 'ai', icon: Bot, label: 'AI Asistan', shortLabel: 'AI' },
+    { id: 'home', icon: LayoutDashboard, label: 'Ana Sayfa' },
+    { id: 'movies', icon: Film, label: 'Filmler' },
+    { id: 'series', icon: Tv, label: 'Diziler' },
+    { id: 'network', icon: Users, label: 'Sinevia Ağı' },
+    { id: 'plan', icon: CalendarClock, label: 'Haftalık Plan' },
+    { id: 'history', icon: History, label: 'Geçmiş' },
+    { id: 'achievements', icon: Trophy, label: 'Başarımlar' },
+    { id: 'market', icon: ShoppingBag, label: 'Pazar' },
+    { id: 'stats', icon: BarChart3, label: 'İstatistik' },
+    { id: 'ai', icon: Bot, label: 'AI Asistan' },
   ] as const;
 
   // Navigasyon grupları — masaüstü sidebar ve mobil menü aynı düzeni paylaşır.
@@ -879,58 +890,101 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
   }, [activeTab]);
 
   // MOBİL: yukarıdan aşağıya çekince sayfayı yenile (pull-to-refresh).
+  // Yalnızca belirgin biçimde dikey hareketlerde devreye girer; sekmeler gibi
+  // yatay kaydırılabilir alanlarda ve touchcancel durumunda sayfa yenilenmez.
   useEffect(() => {
     const el = mainScrollRef.current;
     if (!el) return;
+    let startX = 0;
     let startY = 0;
     let distance = 0;
-    let active = false;
+    let tracking = false;
+    let locked = false;
+
+    const reset = () => {
+      tracking = false;
+      locked = false;
+      distance = 0;
+      setPullDistance(0);
+    };
 
     const onStart = (e: TouchEvent) => {
       if (isRefreshing || isModalOpen || activeTutorial || e.touches.length !== 1) return;
-      if (el.scrollTop <= 0) {
-        startY = e.touches[0].clientY;
-        distance = 0;
-        active = true;
+      const target = e.target as Element | null;
+      if (target?.closest?.('.sv-tabs, .overflow-x-auto, .overflow-x-scroll, [data-horizontal-scroll], input, textarea, select')) {
+        return;
       }
+      if (el.scrollTop > 0) return;
+      const touch = e.touches[0];
+      startX = touch.clientX;
+      startY = touch.clientY;
+      distance = 0;
+      tracking = true;
+      locked = false;
     };
     const onMove = (e: TouchEvent) => {
-      if (!active) return;
-      const dy = e.touches[0].clientY - startY;
+      if (!tracking) return;
+      const touch = e.touches[0];
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+      if (!locked) {
+        // Yatay hareket baskınsa veya yukarı kaydırma başladıysa vazgeç.
+        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+          reset();
+          return;
+        }
+        if (dy < -8 && Math.abs(dy) > Math.abs(dx)) {
+          reset();
+          return;
+        }
+        if (dy > 10 && dy > Math.abs(dx) * 1.5 && el.scrollTop <= 0) {
+          locked = true;
+        } else {
+          return;
+        }
+      }
       if (dy <= 0 || el.scrollTop > 0) {
-        active = false;
-        distance = 0;
-        setPullDistance(0);
+        reset();
         return;
       }
       e.preventDefault();
       distance = Math.min(110, dy * 0.5);
       setPullDistance(distance);
     };
-    const onEnd = () => {
-      if (!active) return;
-      active = false;
-      if (distance >= 72) {
+    const onEnd = (cancelled: boolean) => {
+      if (!tracking) return;
+      const shouldRefresh = locked && !cancelled && distance >= 72;
+      tracking = false;
+      locked = false;
+      distance = 0;
+      if (shouldRefresh) {
         setIsRefreshing(true);
         setPullDistance(56);
-        window.setTimeout(() => window.location.reload(), 260);
       } else {
         setPullDistance(0);
       }
-      distance = 0;
     };
+    const onTouchEnd = () => onEnd(false);
+    const onTouchCancel = () => onEnd(true);
 
     el.addEventListener('touchstart', onStart, { passive: true });
     el.addEventListener('touchmove', onMove, { passive: false });
-    el.addEventListener('touchend', onEnd);
-    el.addEventListener('touchcancel', onEnd);
+    el.addEventListener('touchend', onTouchEnd);
+    el.addEventListener('touchcancel', onTouchCancel);
     return () => {
       el.removeEventListener('touchstart', onStart);
       el.removeEventListener('touchmove', onMove);
-      el.removeEventListener('touchend', onEnd);
-      el.removeEventListener('touchcancel', onEnd);
+      el.removeEventListener('touchend', onTouchEnd);
+      el.removeEventListener('touchcancel', onTouchCancel);
     };
   }, [isRefreshing, isModalOpen, activeTutorial]);
+
+  // Yenileme tetiklendiğinde kısa geri bildirimden sonra sayfayı yeniden yükle.
+  useEffect(() => {
+    if (!isRefreshing) return;
+    const timer = window.setTimeout(() => window.location.reload(), 260);
+    return () => window.clearTimeout(timer);
+  }, [isRefreshing]);
 
   const handleMobileMenuClick = (id: TabId) => {
     onTabChange(id);
@@ -944,6 +998,7 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
     } catch {
       // Depolama kapalıysa Pazar yine varsayılan sekmede açılır.
     }
+    window.dispatchEvent(new CustomEvent('sinevia-open-market-tab', { detail: 'cuzdan' }));
     onTabChange('market');
   };
 
@@ -1025,6 +1080,9 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
             data-tutorial="nav-tabs"
             className="sv-tap w-9 h-9 flex items-center justify-center rounded-xl text-white bg-ink-900 border border-ink-800 hover:bg-ink-800 transition-colors shrink-0"
             title="Menü"
+            aria-label={isMobileMenuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-main-menu"
           >
             {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -1033,6 +1091,7 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
             onClick={() => handleMobileMenuClick('home')}
             className="flex items-center gap-1 transition-transform active:scale-95 shrink-0"
             title="Ana Sayfa"
+            aria-label="Ana Sayfa"
           >
             <div className="w-7 h-7 flex items-center justify-center flex-shrink-0">
               <Sini size={26} mood="idle" showGlow={false} />
@@ -1051,7 +1110,7 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
           className="flex-1 min-w-0 h-9 px-2.5 rounded-xl bg-ink-900/75 border border-ink-800/80 flex items-center gap-1.5 text-left transition-colors hover:border-ink-700"
         >
           <Search size={14} className="text-ink-400 shrink-0" />
-          <span className="text-[11.5px] text-ink-400 truncate">Ara…</span>
+          <span className="text-[11.5px] text-ink-400 truncate">Film, dizi, kişi veya sayfa ara…</span>
         </button>
 
         {/* Sağ: Coin + Katalog + Bulut Durumu */}
@@ -1069,6 +1128,7 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
             className="h-9 px-2.5 rounded-xl text-ink-50 font-extrabold text-[10px] tracking-[0.06em] uppercase flex items-center gap-1 border shrink-0 transition-transform active:scale-95"
             style={btnSecondaryStyle}
             title="Katalog Ekle"
+            aria-label="Katalog Ekle"
           >
             <Clapperboard size={13} />
             <span className="hidden min-[360px]:inline">Katalog</span>
@@ -1091,7 +1151,7 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
 
       {/* MOBİL: AÇILIR TAM MENÜ EKRANI */}
       {isMobileMenuOpen && (
-        <div className="md:hidden fixed top-[calc(3.5rem+env(safe-area-inset-top))] inset-x-0 bottom-0 bg-ink-900/80 backdrop-blur-3xl z-[55] animate-fade-in flex flex-col p-3 pb-[calc(4.5rem+env(safe-area-inset-bottom))] overflow-y-auto" style={glassSurface}>
+        <div id="mobile-main-menu" className="md:hidden fixed top-[calc(3.5rem+env(safe-area-inset-top))] inset-x-0 bottom-0 bg-ink-900/80 backdrop-blur-3xl z-[55] animate-fade-in flex flex-col p-3 pb-[calc(4.5rem+env(safe-area-inset-bottom))] overflow-y-auto" style={glassSurface}>
           <div className="flex flex-col gap-1.5">
             <button
               onClick={() => { setIsMobileMenuOpen(false); setShowWrapped(true); }}
@@ -1309,11 +1369,11 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
             style={glassSurface}
           >
             <Search size={15} className="text-ink-400 group-hover:text-ink-200 transition-colors shrink-0" />
-            <span className="flex-1 text-[13px] text-ink-400 whitespace-nowrap overflow-hidden text-ellipsis">Film, dizi, oyuncu ara…</span>
+            <span className="flex-1 text-[13px] text-ink-400 whitespace-nowrap overflow-hidden text-ellipsis">Film, dizi, kişi veya sayfa ara…</span>
             <kbd className="text-[10px] px-1.5 py-0.5 rounded-md border border-ink-800/60 bg-ink-800/40 text-ink-400 shrink-0" style={{ fontFamily: MONO }}>{searchCombo}</kbd>
           </button>
 
-          <CoinPill amount={Number(profileData.coins) || 0} onClick={() => onTabChange('market')} />
+          <CoinPill amount={Number(profileData.coins) || 0} onClick={openMarketWallet} />
 
           <button
             onClick={() => setShowBulkAdd('movie')}
@@ -1422,13 +1482,15 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
       </nav>
 
       {/* GLOBAL ARAMA */}
-      <GlobalSearch
-        open={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        onNavigate={onTabChange}
-        onSelectMedia={handleSearchSelectMedia}
-        data={profileData}
-      />
+      {isSearchOpen && (
+        <GlobalSearch
+          open={isSearchOpen}
+          onClose={() => setIsSearchOpen(false)}
+          onNavigate={onTabChange}
+          onSelectMedia={handleSearchSelectMedia}
+          data={profileData}
+        />
+      )}
       {searchDetail && (
         <MediaDetailModal target={searchDetail} onClose={() => setSearchDetail(null)} />
       )}

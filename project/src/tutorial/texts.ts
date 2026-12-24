@@ -56,7 +56,7 @@ export const WELCOME_TUTORIAL: TutorialDef = {
       type: 'spotlight',
       target: 'home-actions',
       title: 'Hızlı erişim butonları',
-      desc: 'Kararsız kaldığında "Ne İzlesem?" çarkı, zevkine özel öneri için Zevkine G?re ?ner, hazır listeler için Katalog Ekle ve plan kurmak için Haftalığa Ekle — hepsi tek dokunuş uzağında.',
+      desc: 'Kararsız kaldığında "Ne İzlesem?" çarkı, zevkine özel öneri için Zevkine Göre Öner, hazır listeler için Katalog Ekle ve plan kurmak için Haftalığa Ekle — hepsi tek dokunuş uzağında.',
     },
     {
       type: 'spotlight',
@@ -123,7 +123,7 @@ export const PAGE_TUTORIALS: TutorialDef[] = [
         type: 'spotlight',
         target: 'movies-pick',
         title: 'Kararsız kaldıysan?',
-        desc: '"Ne İzlesem" çarkı rastgele seçer, Zevkine G?re ?neryici zevkine göre öneri üretir. Eğlenmek burada.',
+        desc: '"Ne İzlesem" çarkı rastgele seçer, Zevkine Göre Öneryici zevkine göre öneri üretir. Eğlenmek burada.',
       },
       {
         type: 'slide',
@@ -442,7 +442,7 @@ export const ACADEMY_QUESTS: AcademyQuestDef[] = [
   { id: 'ac_quest', title: 'Bir Görev Kabul Et', desc: 'Görev panosundan sıradaki iki görevini kabul et.', trigger: 'quest_accepted', count: 2 },
   { id: 'ac_plan', title: 'Haftalık Planla', desc: 'İki filmi haftalık plana ekle, disiplinli kal.', trigger: 'plan_added', count: 2 },
   { id: 'ac_stats', title: 'İstatistik Kapsamını Değiştir', desc: 'İstatistiklerde Güncel/Önceden/Tümü üç kapsamı da sırayla dene; verini farklı gözlerden gör.', trigger: 'stats_mode_changed', count: 3 },
-  { id: 'ac_dna', title: 'Zevkine G?re ?neryiciyi Dene', desc: 'Zevkine G?re ?neryici ile zevkine göre bir öneri üret.', trigger: 'dna_used' },
+  { id: 'ac_dna', title: 'Zevkine Göre Öneryiciyi Dene', desc: 'Zevkine Göre Öneryici ile zevkine göre bir öneri üret.', trigger: 'dna_used' },
   { id: 'ac_network', title: 'Vitrinini Düzenle', desc: "Sinevia Ağı'nda profil vitrinini birkaç kez güncelle — film veya dizi ekleyip çıkar; arkadaşların seni buradan tanır.", trigger: 'showcase_updated', count: 2 },
   { id: 'ac_series', title: 'Bir Dizi Ekle', desc: 'Sıra dizilerde: Katalogdan iki dizi ekle, sezonlarını takibe al.', trigger: 'series_added', count: 2 },
   { id: 'ac_history', title: 'Geçmişte Puanı Düzenle', desc: "Geçmişinde iki puanı düzenle (ör. 10'dan 8'e) — kayıtların anında güncellensin.", trigger: 'history_rating_edited', count: 2 },

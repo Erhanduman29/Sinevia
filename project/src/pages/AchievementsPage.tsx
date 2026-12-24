@@ -12,6 +12,7 @@ import TitleGallery from '../components/TitleGallery';
 import XpLedgerTab from '../components/XpLedgerTab';
 import PageHeader from '../components/PageHeader';
 import TabBar from '../components/TabBar';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 // ============================================================
 // CANLI GERÇEK METAL & MÜCEVHER KADEME PALETİ
@@ -645,6 +646,7 @@ function AchievementDetailModal({
   showLockedNames: boolean;
   onClose: () => void;
 }) {
+  const dialogRef = useDialogA11y<HTMLDivElement>(onClose);
   const tierKey = String(ach.tier.tier);
   const vis = TIER_VISUALS[tierKey] || TIER_VISUALS.bronze;
   const isLocked = !ach.isUnlocked;
@@ -670,7 +672,9 @@ function AchievementDetailModal({
       aria-label="Başarım detayı"
     >
       <div
-        className="relative w-full max-w-md sm:max-w-lg max-h-[88svh] overflow-y-auto custom-scrollbar"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="relative w-full max-w-md sm:max-w-lg max-h-[88svh] overflow-y-auto custom-scrollbar focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -817,6 +821,7 @@ export default function AchievementsPage() {
   const [mobileSortOpen, setMobileSortOpen] = useState(false);
   // Detay penceresi (modal) — seçili başarım
   const [selectedAch, setSelectedAch] = useState<AchievementDisplayItem | null>(null);
+  const [pendingAchId, setPendingAchId] = useState<string | null>(null);
 
   // Sekme/filtre tercihlerini hatırla (cihaz bazlı).
   useEffect(() => {
@@ -826,20 +831,12 @@ export default function AchievementsPage() {
     writeStoredChoice(ACHV_VIEW_STORAGE.tier, activeTier ?? '');
   }, [activeTab, sortMode, filterMode, activeTier]);
 
-  // MODAL: Escape ile kapatma + arka plan kaydırmasını kilitle
+  // MODAL: arka plan kaydırmasını kilitle (Escape/odak tuzağı AchievementDetailModal'da)
   useEffect(() => {
     if (!selectedAch) return;
-
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedAch(null);
-    };
-    window.addEventListener('keydown', handleKey);
-
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-
     return () => {
-      window.removeEventListener('keydown', handleKey);
       document.body.style.overflow = previousOverflow;
     };
   }, [selectedAch]);
@@ -855,6 +852,13 @@ export default function AchievementsPage() {
         else if (action === 'trophies') setActiveTab('trophies');
         else if (action === 'titles') setActiveTab('titles');
         else if (action === 'xp') setActiveTab('xp');
+        else if (action.startsWith('achievement:')) {
+          setActiveTab('trophies');
+          setActiveTier(null);
+          setFilterMode('all');
+          setSearch('');
+          setPendingAchId(action.slice('achievement:'.length));
+        }
       } catch {
         /* sessionStorage kapalıysa normal açılış */
       }
@@ -923,6 +927,16 @@ export default function AchievementsPage() {
       }
     });
   });
+
+  // Global aramadan gelen başarımı detay penceresinde aç.
+  useEffect(() => {
+    if (!pendingAchId) return;
+    const found =
+      displayAchievements.find((a) => a.def.id === pendingAchId && a.isUnlocked) ||
+      displayAchievements.find((a) => a.def.id === pendingAchId);
+    if (found) setSelectedAch(found);
+    setPendingAchId(null);
+  }, [pendingAchId, achievements, showLockedNames]);
 
   // Kupalar İstatistikleri
   const trophyVaultInsights = useMemo((): {

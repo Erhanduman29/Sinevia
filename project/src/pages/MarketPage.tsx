@@ -201,11 +201,23 @@ export default function MarketPage() {
 
   useEffect(() => {
     const handleOpenTab = (e: Event) => {
-      const detail = String((e as CustomEvent).detail || '');
+      let detail = String((e as CustomEvent).detail || '');
+      if (!detail) {
+        try {
+          detail = sessionStorage.getItem('sinevia-market-tab') || '';
+        } catch {
+          // Depolama kapalıysa aşağıdaki çözümleme boş kalır.
+        }
+      }
       const next = resolveMarketLocation(detail);
       if (next) {
         setTab(next.tab);
         if (next.sub) setMarketSubTab(next.sub);
+      }
+      try {
+        sessionStorage.removeItem('sinevia-market-tab');
+      } catch {
+        // yoksay
       }
     };
     window.addEventListener('sinevia-open-market-tab', handleOpenTab);
@@ -760,6 +772,24 @@ export default function MarketPage() {
                   Yeni fırsatlar: <span className="font-bold">{nextWeek}</span>
                 </span>
               )}
+              <TabBar
+                accent="gold"
+                alignment="end"
+                className="!w-auto max-w-full"
+                ariaLabel="Pazar bölümleri"
+                dataTutorial="market-tabs"
+                active={tab}
+                onChange={(id) => setTab(id as Tab)}
+                items={TABS.map((entry) => {
+                  const Icon = entry.icon;
+                  return {
+                    id: entry.id,
+                    label: entry.label,
+                    icon: <Icon size={15} aria-hidden="true" />,
+                    tutorial: `market-tab-${entry.id}`,
+                  };
+                })}
+              />
             </>
           }
         />
@@ -836,31 +866,12 @@ export default function MarketPage() {
         </div>
       )}
 
-      {/* Sekme Navigasyonu — 4 üst sekme: Pazar, Görevler, Envanter, Cüzdan */}
-      <TabBar
-        accent="gold"
-        alignment="start"
-        ariaLabel="Pazar bölümleri"
-        dataTutorial="market-tabs"
-        active={tab}
-        onChange={(id) => setTab(id as Tab)}
-        items={TABS.map((entry) => {
-          const Icon = entry.icon;
-          return {
-            id: entry.id,
-            label: entry.label,
-            icon: <Icon size={15} aria-hidden="true" />,
-            tutorial: `market-tab-${entry.id}`,
-          };
-        })}
-      />
-
       {/* PAZAR SEKMESİ — alt bölümler: Vitrin, İşlevsel, Kozmetik, Koleksiyon Kartları */}
       {tab === 'pazar' && (
         <div data-tutorial="market-items" className="flex flex-col gap-4 sm:gap-5">
           <TabBar
             accent="gold"
-            alignment="start"
+            alignment="end"
             variant="underline"
             ariaLabel="Pazar alt bölümleri"
             active={marketSubTab}

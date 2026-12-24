@@ -37,7 +37,7 @@ export default function PickModal({
   const { data: appData } = useApp();
   const dialogRef = useDialogA11y<HTMLDivElement>(onClose);
 
-  // ?nceden izlenenler sırasındaki filmler çark aday havuzuna girmez
+  // Önceden izlenenler sırasındaki filmler çark aday havuzuna girmez
   const cleanUnwatchedMovies = useMemo(
     () => unwatchedMovies.filter((m) => !m.inPastQueue),
     [unwatchedMovies]

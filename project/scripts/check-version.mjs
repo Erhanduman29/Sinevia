@@ -13,10 +13,13 @@ const appVersionMatch = appVersionSource.match(/APP_VERSION\s*=\s*['"]([^'"]+)['
 const readme = readFileSync(join(root, 'README.md'), 'utf8');
 const readmeMatch = readme.match(/^>\s*\*\*Sürüm:\*\*\s*([^\s]+)/m);
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'));
 
 const appVersion = appVersionMatch?.[1];
 const readmeVersion = readmeMatch?.[1];
 const packageVersion = pkg.version;
+const lockfileVersion = lock.version;
+const lockfileRootVersion = lock.packages?.['']?.version;
 
 if (!appVersion || !readmeVersion) {
   console.error('Sürüm bulunamadı: appVersion veya README "> **Sürüm:**" satırı eksik.');
@@ -26,6 +29,8 @@ if (!appVersion || !readmeVersion) {
 const mismatches = [];
 if (appVersion !== readmeVersion) mismatches.push(`README=${readmeVersion}`);
 if (appVersion !== packageVersion) mismatches.push(`package.json=${packageVersion}`);
+if (appVersion !== lockfileVersion) mismatches.push(`package-lock.json=${lockfileVersion}`);
+if (appVersion !== lockfileRootVersion) mismatches.push(`package-lock.json(packages[""])=${lockfileRootVersion}`);
 
 if (mismatches.length > 0) {
   console.error(`Sürüm uyuşmuyor: appVersion=${appVersion}, ${mismatches.join(', ')}`);

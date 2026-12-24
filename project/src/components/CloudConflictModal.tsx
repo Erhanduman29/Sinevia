@@ -16,6 +16,7 @@ import type {
   SyncConflictReason,
   SyncSnapshotSummary,
 } from '../types/sync';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 /* =========================================================================
    BULUT ÇAKIŞMA MODALI — SADECE SUNUM
@@ -196,6 +197,9 @@ const SUMMARY_ROWS: SummaryRow[] = [
 
 export default function CloudConflictModal({ conflict, busy = false, onChoose }: CloudConflictModalProps) {
   const [pending, setPending] = useState<PendingChoice | null>(null);
+  const dialogRef = useDialogA11y<HTMLDivElement>(() => {
+    if (!busy) onChoose('later');
+  });
   const titleId = useId();
   const descriptionId = useId();
   const copy = conflictCopy(conflict.reason);
@@ -239,6 +243,8 @@ export default function CloudConflictModal({ conflict, busy = false, onChoose }:
       onClick={() => choose('later')}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

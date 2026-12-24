@@ -1,4 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap');
+/* Archivo (değişken ağırlık 400–900) yerel olarak barındırılır: çevrimdışı PWA ve ilk boyama için dış istek yok. */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 400 900;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url('/fonts/archivo-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 400 900;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url('/fonts/archivo-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 @tailwind base;
 @tailwind components;
@@ -1330,7 +1348,7 @@ body[data-theme="premium-dark"] #main-scroll {
 .fixed.inset-0 { margin: 0 !important; }
 
 
-/* Arka plan durgunlu�u (onayl�): sekme gizlenince animasyonlar duraklar */
+/* Arka plan durgunluğu (onaylı): sekme gizlenince animasyonlar duraklar */
 body.anim-paused *, body.anim-paused *::before, body.anim-paused *::after { animation-play-state: paused !important; }
 
 /* Kullanıcı tercihi: "Animasyonları azalt" (Ayarlar → Görsel).
@@ -1599,6 +1617,7 @@ body[data-theme="paper-light"] {
   justify-content: flex-start;
   gap: 0.25rem;
   width: 100%;
+  min-width: 0;
   max-width: 100%;
   padding: 0;
   border: 0;
@@ -1606,6 +1625,15 @@ body[data-theme="paper-light"] {
   background: transparent;
   box-shadow: none;
   overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: contain;
+  touch-action: pan-x;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 0.35rem;
+  -webkit-user-select: none;
+  user-select: none;
   scrollbar-width: none;
 }
 /* Hizalama varyantları. Sağa yaslarken flex-end yerine ilk öğeye auto margin
@@ -1656,22 +1684,29 @@ body[data-theme="paper-light"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  min-height: 36px;
-  padding: 0 0.8rem;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0 0.95rem;
   border-radius: var(--sv-radius-sm);
   border: 1px solid transparent;
   background: transparent;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.055em;
+  letter-spacing: 0.05em;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--sv-text-3);
   cursor: pointer;
+  scroll-snap-align: start;
+  -webkit-tap-highlight-color: transparent;
   transition: color var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease), border-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease);
+}
+/* Yatay sekme şeridi: mobilde parmak başlangıcı sekme üzerindeyken de
+   yalnızca yatay kaydırma yapılsın; sayfa yenileme / geri jesti tetiklenmesin. */
+.sv-tabs .sv-tab {
+  touch-action: pan-x;
 }
 .sv-tab:hover {
   color: var(--sv-text-1);
@@ -1694,8 +1729,8 @@ body[data-theme="paper-light"] {
   flex-shrink: 0;
 }
 .sv-tab-icon svg {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
 }
 .sv-tab-label {
   overflow: hidden;
@@ -1725,13 +1760,16 @@ body[data-theme="paper-light"] {
 /* İkincil (alt bölüm) sekmeler: kabuk yok; ince alt çizgi + parlayan aktif çizgi. */
 .sv-tabs[data-variant="underline"] {
   gap: 0.1rem;
+  width: fit-content;
+  max-width: 100%;
+  margin-left: auto;
   border-bottom: 1px solid var(--sv-line);
   border-radius: 0;
 }
 .sv-tabs[data-variant="underline"] .sv-tab {
   position: relative;
-  min-height: 38px;
-  padding: 0 0.85rem;
+  min-height: 42px;
+  padding: 0 1rem;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -1769,6 +1807,18 @@ body[data-theme="paper-light"] {
   color: var(--sv-text-1);
   background: color-mix(in srgb, var(--sv-text-1) 12%, transparent);
   border-color: var(--sv-line);
+}
+
+@media (max-width: 767px) {
+  .sv-tabs {
+    min-height: 44px;
+    gap: 0.15rem;
+    scroll-padding-inline: 0.5rem;
+  }
+  .sv-tabs .sv-tab {
+    min-height: 44px;
+    padding: 0 0.9rem;
+  }
 }
 
 /* Boş durumlar (H4): tüm sayfalarda tek tip, token tabanlı yüzey. */

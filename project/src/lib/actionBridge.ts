@@ -52,7 +52,7 @@ export function resolveActionUrl(
   const values: Record<string, string | null> = {
     title: title ? encodeURIComponent(title) : null,
     title_slug: title ? slugifyPart(title) : null,
-    title_plus: title ? title.replace(/\s+/g, '+') : null,
+    title_plus: title ? title.trim().split(/\s+/).map((part) => encodeURIComponent(part)).join('+') : null,
     year: year || null,
     imdbId: imdbId || null,
     tmdbId: tmdbId || null,
@@ -88,7 +88,7 @@ export function normalizeActionLabel(label?: string | null): string {
 
 /** Hazır şablonlar — SettingsPage "şablon ekle" menüsü ve ilk kurulum için. */
 export const ACTION_BRIDGE_PRESETS: Array<Omit<ExternalActionTemplate, 'id'>> = [
-  { label: 'YouTube Fragman', urlTemplate: 'https://www.youtube.com/results?search_query={title_slug}+{year}+trailer', icon: 'Play', targetScope: 'all', isPrimary: false },
+  { label: 'YouTube Fragman', urlTemplate: 'https://www.youtube.com/results?search_query={title_plus}+{year}+trailer', icon: 'Play', targetScope: 'all', isPrimary: false },
   { label: 'Google Arama', urlTemplate: 'https://www.google.com/search?q={title}+{year}', icon: 'Search', targetScope: 'all', isPrimary: false },
   { label: 'IMDb', urlTemplate: 'https://www.imdb.com/title/{imdbId}/', icon: 'Info', targetScope: 'all', isPrimary: true },
   { label: 'Letterboxd', urlTemplate: 'https://letterboxd.com/search/films/{title_slug}/', icon: 'Film', targetScope: 'movie', isPrimary: false },
