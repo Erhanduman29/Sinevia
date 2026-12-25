@@ -1333,8 +1333,9 @@ Kriter silme, bu tarayıcıdan çıkış, etiket silme, ağdan çıkış, cihaz 
 
 ### Güncelleme
 
-- `version.json` üzerinden çalışan sürüm ile sunucu sürümü karşılaştırılır.
-- Yeni sürüm algılanınca kullanıcıya bildirim gösterilir.
+- `version.json` üzerinden çalışan sürüm ile sunucu sürümü karşılaştırılır; istek zaman damgalı ve `no-store` ile önbelleği atlar.
+- Yeni sürüm algılanınca service worker/önbellek temizlenir ve sayfa otomatik yenilenir.
+- Ayarlar → “Güncellemeyi Denetle” manuel kontrolü oturum içi tekrar korumasını atlar (`checkForUpdate({ force: true })`) ve farklı sürümü hemen uygular.
 - `initPwaUpdates` ve `getRunningVersion` bu akışı yönetir.
 
 ### Kurulum

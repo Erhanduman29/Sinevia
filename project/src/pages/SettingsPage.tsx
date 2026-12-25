@@ -797,7 +797,7 @@ export default function SettingsPage() {
     if (isCheckingVersion) return;
     setIsCheckingVersion(true);
     try {
-      const result = await checkForUpdate();
+      const result = await checkForUpdate({ force: true });
       if (result.updateApplied) return;
       if (!result.deployedVersion) {
         showToast('Sunucu sürümü okunamadı. İnternet bağlantını kontrol et.', 'error');

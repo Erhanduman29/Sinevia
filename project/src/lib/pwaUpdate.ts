@@ -28,13 +28,21 @@ const FETCH_MAX_RETRIES = 3;
 
 let swRegistration: ServiceWorkerRegistration | null = null;
 let listenersBound = false;
-let versionCheckInFlight = false;
+let inFlightCheck: Promise<UpdateCheckResult> | null = null;
 
 export interface UpdateCheckResult {
   /** Sunucuda yayında olan sürüm (ulaşılamazsa null). */
   deployedVersion: string | null;
   /** true ise sayfa yeniden yükleniyor; çağıran taraf başka işlem yapmamalı. */
   updateApplied: boolean;
+}
+
+export interface UpdateCheckOptions {
+  /**
+   * Kullanıcı elle "Güncellemeyi Denetle" dediğinde true: aynı hedef sürüm
+   * için oturum içi tekrar korumasını atlar ve farklı sürümü hemen uygular.
+   */
+  force?: boolean;
 }
 
 /** Yüklü (çalışan) uygulama sürümü. */
@@ -53,8 +61,12 @@ export async function fetchDeployedVersion(): Promise<string | null> {
 
   const attempt = async (tryNo: number): Promise<string | null> => {
     try {
-      const response = await fetch(VERSION_ENDPOINT, {
+      // Zaman damgası: tarayıcı, CDN veya ağ ara katmanındaki eski
+      // version.json yanıtını kesin olarak atlat.
+      const url = `${VERSION_ENDPOINT}?_=${Date.now().toString(36)}${tryNo ? `&r=${tryNo}` : ''}`;
+      const response = await fetch(url, {
         cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache' },
         signal: abortController.signal,
       });
       if (!response.ok) return null;
@@ -110,30 +122,49 @@ export async function forceAppUpdate(): Promise<void> {
  * sayfayı yeniler. Aynı hedef sürüm için oturum başına yalnızca bir kez
  * zorlar; böylece hatalı/eski bir `version.json` yüzünden sonsuz döngü olmaz.
  */
-export async function checkForUpdate(): Promise<UpdateCheckResult> {
-  if (versionCheckInFlight) return { deployedVersion: null, updateApplied: false };
-  versionCheckInFlight = true;
+async function runUpdateCheck(force: boolean): Promise<UpdateCheckResult> {
+  const deployedVersion = await fetchDeployedVersion();
+  if (!deployedVersion || deployedVersion === APP_VERSION) {
+    return { deployedVersion, updateApplied: false };
+  }
 
   try {
-    const deployedVersion = await fetchDeployedVersion();
-    if (!deployedVersion || deployedVersion === APP_VERSION) {
+    if (!force && window.sessionStorage.getItem(FORCED_UPDATE_KEY) === deployedVersion) {
+      // Bu oturumda aynı sürüm için zaten zorladık; otomatik döngüye girme.
       return { deployedVersion, updateApplied: false };
     }
+    window.sessionStorage.setItem(FORCED_UPDATE_KEY, deployedVersion);
+  } catch {
+    /* private mode: yine de devam et */
+  }
 
-    try {
-      if (window.sessionStorage.getItem(FORCED_UPDATE_KEY) === deployedVersion) {
-        // Bu oturumda aynı sürüm için zaten zorladık; döngüye girme.
-        return { deployedVersion, updateApplied: false };
-      }
-      window.sessionStorage.setItem(FORCED_UPDATE_KEY, deployedVersion);
-    } catch {
-      /* private mode: yine de devam et */
+  await forceAppUpdate();
+  return { deployedVersion, updateApplied: true };
+}
+
+export async function checkForUpdate(options: UpdateCheckOptions = {}): Promise<UpdateCheckResult> {
+  const force = Boolean(options.force);
+
+  if (inFlightCheck) {
+    const result = await inFlightCheck.catch<UpdateCheckResult>(() => ({
+      deployedVersion: null,
+      updateApplied: false,
+    }));
+    if (!force || result.updateApplied) return result;
+    // Otomatik kontrol oturum korumasına takıldıysa elle istenen kontrol
+    // aynı hedef sürümü yine de uygulasın.
+    if (result.deployedVersion && result.deployedVersion !== APP_VERSION) {
+      return runUpdateCheck(true);
     }
+    if (result.deployedVersion !== null) return result;
+  }
 
-    await forceAppUpdate();
-    return { deployedVersion, updateApplied: true };
+  const run = runUpdateCheck(force);
+  inFlightCheck = run;
+  try {
+    return await run;
   } finally {
-    versionCheckInFlight = false;
+    if (inFlightCheck === run) inFlightCheck = null;
   }
 }
 
