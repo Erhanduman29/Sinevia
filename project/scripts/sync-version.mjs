@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Sürüm tek kaynağı `src/lib/appVersion.ts` içindeki `APP_VERSION` değerini
- * README, package.json ve package-lock.json dosyalarına otomatik yazar.
+ * README (başlık, doğrulama satırı, APP_VERSION referansları, kapanış sürümü),
+ * package.json ve package-lock.json dosyalarına otomatik yazar.
  * `dev` ve `build` öncesinde çalışır; böylece yalnızca appVersion.ts
  * güncellenerek sürüm tutarlılığı korunur.
  */
@@ -18,6 +19,7 @@ if (!appVersion) {
   process.exit(1);
 }
 
+const label = `v${appVersion}`;
 const changed = [];
 
 function writeIfChanged(relativePath, before, after) {
@@ -31,15 +33,27 @@ function withPreservedEol(raw, content) {
   return `${content.replace(/\n/g, eol)}${eol}`;
 }
 
-// README: sürüm başlığı ve appVersion tablosundaki örnek değer.
+// README: sürüm başlığı, doğrulama satırı, APP_VERSION örnekleri ve kapanış sürümü.
 const readmePath = 'README.md';
 const readme = readFileSync(join(root, readmePath), 'utf8');
 if (!/^>\s*\*\*Sürüm:\*\*\s*\S+/m.test(readme)) {
   console.error('Sürüm bulunamadı: README.md içinde "> **Sürüm:**" satırı eksik.');
   process.exit(1);
 }
+if (!/^>\s*\*\*Son doğrulama \([^)]+\):\*\*/m.test(readme)) {
+  console.error('Sürüm bulunamadı: README.md içinde "> **Son doğrulama (x):**" satırı eksik.');
+  process.exit(1);
+}
 let nextReadme = readme.replace(/^>\s*\*\*Sürüm:\*\*\s*\S+/m, `> **Sürüm:** ${appVersion}`);
+nextReadme = nextReadme.replace(
+  /^>\s*\*\*Son doğrulama \([^)]+\):\*\*/m,
+  `> **Son doğrulama (${appVersion}):**`,
+);
 nextReadme = nextReadme.replace(/`APP_VERSION\s*=\s*'[^']*'`/g, `\`APP_VERSION = '${appVersion}'\``);
+nextReadme = nextReadme.replace(
+  /(Bu README, Sinevia )([^\s]+)( kaynak koduna göre hazırlanmıştır\.)/,
+  `$1${appVersion}$3`,
+);
 writeIfChanged(readmePath, readme, nextReadme);
 
 // package.json
@@ -71,7 +85,7 @@ if (lockChanged) {
 }
 
 if (changed.length > 0) {
-  console.log(`Sürüm senkronize edildi: ${appVersion} (${changed.join(', ')})`);
+  console.log(`[${label}] Sürüm senkronize edildi: ${appVersion} (${changed.join(', ')})`);
 } else {
-  console.log(`Sürüm zaten güncel: ${appVersion}`);
+  console.log(`[${label}] Sürüm zaten güncel: ${appVersion}`);
 }

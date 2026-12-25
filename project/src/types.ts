@@ -1,3 +1,46 @@
+/** Yil degeri her zaman metindir (v5.8). Eski sayisal yillar migrasyonda cevrilir. */
+export type YearValue = string;
+
+/** Puan kaydinin kapsami. */
+export type RatingScope = 'episode' | 'season' | 'series';
+
+/** Toplu puanlamada izin verilen kapsamlar. */
+export type BulkRatingScope = Exclude<RatingScope, 'episode'>;
+
+/** Sezon toplu puan kaydi (Series.seasonRatings degeri). */
+export interface SeasonRating {
+  rating: number;
+  originalRating?: number;
+  note: string;
+  ratedAt: string;
+  detailedRating?: Record<string, number>;
+  reviewTags?: string[];
+}
+
+/** Gecmis kaydi ve arsiv ozetinin ortak kimlik/baslik alanlari. */
+export interface HistoryEntryCore {
+  id: string;
+  itemId?: string;
+  seriesId?: string;
+  kind: 'movie' | 'series';
+  type?: 'movie' | 'series';
+  title: string;
+  rating: number | null;
+  watchedAt: string;
+  year?: YearValue;
+  genres?: string[];
+  isPastWatch?: boolean;
+}
+
+/** Geri alinan DNF (Sinematik Otopsi) kaydinin korunan izi. */
+export interface RevivedAutopsy {
+  reasons?: string[];
+  note?: string;
+  progress?: AbandonedProgress;
+  abandonedAt?: string | null;
+  revivedAt: string;
+}
+
 export interface WatchProvider {
   logoUrl: string;
   providerName: string;
@@ -34,7 +77,7 @@ export interface ExternalActionTemplate {
 export interface Movie {
   id: string;
   title: string;
-  year: string;
+  year: YearValue;
   genres: string[];
   collectionId: string | null;
   inPastQueue?: boolean;
@@ -47,6 +90,8 @@ export interface Movie {
   abandonedProgress?: AbandonedProgress;
   autopsyReasons?: string[];
   autopsyNote?: string;
+  /** Geri alınan DNF otopsisi: aktif alanlar temizlense de bilgi kaybolmaz. */
+  lastRevivedAutopsy?: RevivedAutopsy;
   /** Kör kalibrasyon: düello ile düzeltilen puan (rating'ten bağımsız sapma korunur). */
   calibratedScore?: number;
   duelCount?: number;
@@ -111,7 +156,7 @@ export interface Episode {
 export interface Series {
   id: string;
   title: string;
-  year?: string;
+  year?: YearValue;
   genres: string[];
   episodes: Episode[];
   /** Yanlışlıkla silinen bölümler — Eksikleri Bul ile puanı/notu korunarak geri gelir. */
@@ -136,6 +181,8 @@ export interface Series {
   abandonedProgress?: AbandonedProgress;
   autopsyReasons?: string[];
   autopsyNote?: string;
+  /** Geri alınan DNF otopsisi (aktif alanlar temizlenir, bilgi burada korunur). */
+  lastRevivedAutopsy?: RevivedAutopsy;
   /** Kör kalibrasyon (dizilerde film gibi puanlanabilir ep yok — alan opsiyonel). */
   calibratedScore?: number;
   duelCount?: number;
@@ -161,15 +208,7 @@ export interface Series {
   overallDetailedRating?: Record<string, number>;
   overallReviewTags?: string[];
   /** Sezon bazlı toptan puanlar. */
-  seasonRatings?: Record<number, {
-    rating: number;
-    /** İlk kez verilen sezon puanı. */
-    originalRating?: number;
-    note: string;
-    ratedAt: string;
-    detailedRating?: Record<string, number>;
-    reviewTags?: string[];
-  }>;
+  seasonRatings?: Record<number, SeasonRating>;
   /** Son değişiklik zamanı (ISO) — senkron birleştirmede "daha yeni kazanır". */
   updatedAt?: string;
 }
@@ -181,26 +220,17 @@ export interface Collection {
   updatedAt?: string;
 }
 
-export interface WatchHistoryItem {
-  id: string;
-  itemId?: string;
-  seriesId?: string;
-  kind: 'movie' | 'series';
-  type?: 'movie' | 'series';
-  title: string;
-  rating: number | null;
+export interface WatchHistoryItem extends HistoryEntryCore {
   detailedRating?: Record<string, number>;
   reviewTags?: string[];
   note: string;
-  watchedAt: string;
-  isPastWatch?: boolean;
   /** Harici CSV aktarımıyla oluşturulduysa aktarım zamanı (ISO). */
   importedAt?: string;
   startedAt?: string | null;
   actualRuntime?: number | null;
   originalRuntime?: number | null;
   genres: string[];
-  year?: string;
+  year?: YearValue;
   season?: number;
   episode?: number;
   /** DNF işareti: bu kayıt "yarım bırakma" otopsisinden geliyorsa true. */
@@ -216,7 +246,7 @@ export interface WatchHistoryItem {
   /** Kayıtta herhangi bir düzenlemenin yapıldığı son an. */
   editedAt?: string;
   /** Toptan puan kaydı: bölüm / sezon / tüm dizi. */
-  ratingScope?: 'episode' | 'season' | 'series';
+  ratingScope?: RatingScope;
   /** Toptan puanlama kaydı mı? (bölüm sayısı/süre hesaplarına girmez) */
   bulkRating?: boolean;
   /** Toptan puanlamada istatistiğe eklenen %25 süre (dakika). */

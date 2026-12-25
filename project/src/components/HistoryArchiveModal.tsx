@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, Archive, Download, X } from 'lucide-react';
+import { AlertTriangle, Archive, Download, Star, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { getArchivableHistoryPreview } from '../lib/historyArchive';
+import { ratingBgClass } from '../lib/utils';
 
 interface HistoryArchiveModalProps {
   /** 'snooze' = kullanıcı erteledi; 'done' = arşivleme tamamlandı. */
@@ -16,6 +18,7 @@ export default function HistoryArchiveModal({ onClose }: HistoryArchiveModalProp
   const { data, exportData, archiveHistory } = useApp();
   const [backedUp, setBackedUp] = useState(false);
   const [busy, setBusy] = useState(false);
+  const dialogRef = useDialogA11y<HTMLDivElement>(() => onClose('snooze'));
 
   const preview = useMemo(
     () => getArchivableHistoryPreview(data.history),
@@ -32,14 +35,21 @@ export default function HistoryArchiveModal({ onClose }: HistoryArchiveModalProp
 
   return (
     <div className="fixed inset-0 z-[450] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#12141c] p-6 shadow-2xl">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="history-archive-title"
+        tabIndex={-1}
+        className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#12141c] p-6 shadow-2xl outline-none max-h-[90vh] overflow-y-auto"
+      >
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300">
               <Archive size={22} />
             </span>
             <div>
-              <h2 className="text-lg font-semibold text-white">Geçmişi arşivle</h2>
+              <h2 id="history-archive-title" className="text-lg font-semibold text-white">Geçmişi arşivle</h2>
               <p className="text-xs text-ink-400">Yıllık bakım · özet istatistikler korunur</p>
             </div>
           </div>
@@ -64,6 +74,50 @@ export default function HistoryArchiveModal({ onClose }: HistoryArchiveModalProp
             <p className="mt-2 text-xs text-ink-400">
               En eski kayıt: {new Date(preview.oldest).toLocaleDateString('tr-TR')}
             </p>
+          )}
+
+          {preview.years.length > 0 && (
+            <div className="mt-3 border-t border-white/10 pt-3">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-ink-500">
+                Yıllara göre kayıtlar
+              </p>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {preview.years.map((entry) => (
+                  <span
+                    key={entry.year}
+                    className="rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[11px] font-medium text-ink-200"
+                  >
+                    {entry.year} · {entry.count} kayıt
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {preview.topRated.length > 0 && (
+            <div className="mt-3 border-t border-white/10 pt-3">
+              <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-ink-500">
+                <Star size={10} /> En yüksek puanlılar
+              </p>
+              <ul className="mt-1.5 space-y-1.5">
+                {preview.topRated.map((item) => (
+                  <li key={item.id} className="flex items-center justify-between gap-2 text-xs">
+                    <span className="truncate text-ink-200">{item.title}</span>
+                    <span className="flex shrink-0 items-center gap-2">
+                      <span className="text-[10px] text-ink-500">
+                        {new Date(item.watchedAt).toLocaleDateString('tr-TR')}
+                      </span>
+                      <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-black ${ratingBgClass(item.rating)}`}>
+                        {item.rating}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-[10px] text-ink-500">
+                Toplam {preview.count} kayıt arşive taşınacak; {preview.topRated.length} yüksek puanlı kayıt önizlemede.
+              </p>
+            </div>
           )}
         </div>
 

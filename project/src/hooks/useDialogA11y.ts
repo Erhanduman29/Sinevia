@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { registerOverlay } from '../context/UiOverlayContext';
 
 const FOCUSABLE = [
   'a[href]',
@@ -22,6 +23,7 @@ export function useDialogA11y<T extends HTMLElement = HTMLDivElement>(onClose: (
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
+    const unregister = registerOverlay();
     const previouslyFocused = document.activeElement as HTMLElement | null;
 
     const focusFirst = () => {
@@ -62,6 +64,7 @@ export function useDialogA11y<T extends HTMLElement = HTMLDivElement>(onClose: (
 
     document.addEventListener('keydown', onKeyDown, true);
     return () => {
+      unregister();
       window.cancelAnimationFrame(raf);
       document.removeEventListener('keydown', onKeyDown, true);
       if (previouslyFocused && typeof previouslyFocused.focus === 'function' && document.contains(previouslyFocused)) {

@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useState } from 'react';
 import { X, Plus, Trash2, ChevronUp, ChevronDown, Search, Loader2, Image as ImageIcon, Users, User } from 'lucide-react';
 import { useApp, resolveTMDBGenres } from '../context/AppContext';
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export default function AddSeriesModal({ onClose }: Props) {
+  useOverlayRegistration();
   const { addSeries, data } = useApp();
   const [title, setTitle] = useState('');
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);

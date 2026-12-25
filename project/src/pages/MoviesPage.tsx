@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useState, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
 import {
   Plus, Projector, Trash2, Boxes, ChevronDown, ChevronLeft, ChevronRight, Star, Calendar, Filter,
@@ -18,6 +19,7 @@ import { searchTMDB } from '../lib/tmdb';
 import { countWatchedCurrentMovies, countPastMovies, handleImgFallback } from '../lib/selectors';
 import { useFilteredMovies } from '../lib/selectorHooks';
 import { openPlatform, listLibraryPlatforms } from '../lib/platformLinks';
+import { MAX_FILTER_PRESETS, loadFilterPresets, saveFilterPreset, deleteFilterPreset, type FilterPreset } from '../lib/filterPresets';
 import AddMovieModal from '../components/AddMovieModal';
 import SendRecommendationModal from '../components/SendRecommendationModal';
 import RatingModal from '../components/RatingModal';
@@ -36,6 +38,13 @@ const DnaSynthesizerModal = lazy(() => import('../components/DnaSynthesizerModal
 
 type SortMode = 'az' | 'year' | 'rating' | 'added' | 'calibrated';
 type WatchedFilterMode = 'all' | 'unwatched' | 'watched' | 'past' | 'graveyard';
+interface MovieFilterPreset {
+  search: string;
+  watchedFilter: WatchedFilterMode;
+  platformFilter: string;
+  genres: string[];
+  sortMode: SortMode;
+}
 const PAST_QUEUE_MODAL_ID = '__PAST_QUEUE__';
 
 /**
@@ -315,6 +324,42 @@ export default function MoviesPage() {
   const [sortMode, setSortMode] = useState<SortMode>('added');
   const [search, setSearch] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
+  const [filterPresets, setFilterPresets] = useState<FilterPreset<MovieFilterPreset>[]>(() => loadFilterPresets<MovieFilterPreset>('movies'));
+  const [presetName, setPresetName] = useState('');
+  const [presetError, setPresetError] = useState('');
+
+  const saveCurrentMoviePreset = () => {
+    const result = saveFilterPreset<MovieFilterPreset>('movies', presetName, {
+      search,
+      watchedFilter,
+      platformFilter,
+      genres: Array.from(selectedGenres),
+      sortMode,
+    });
+    if (result.ok) {
+      setFilterPresets(result.presets);
+      setPresetName('');
+      setPresetError('');
+    } else if (result.reason === 'empty') {
+      setPresetError('Ön ayar adı girin.');
+    } else if (result.reason === 'limit') {
+      setPresetError(`En fazla ${MAX_FILTER_PRESETS} ön ayar kaydedilebilir.`);
+    } else {
+      setPresetError('Ön ayar kaydedilemedi.');
+    }
+  };
+
+  const applyMoviePreset = (preset: FilterPreset<MovieFilterPreset>) => {
+    setSearch(preset.value.search || '');
+    setWatchedFilter(preset.value.watchedFilter || 'unwatched');
+    setPlatformFilter(preset.value.platformFilter || '');
+    setSelectedGenres(new Set(preset.value.genres || []));
+    setSortMode(preset.value.sortMode || 'added');
+  };
+
+  const removeMoviePreset = (id: string) => {
+    setFilterPresets(deleteFilterPreset<MovieFilterPreset>('movies', id));
+  };
 
   const activeTimerMovie = useMemo(() => libMovies.find((m) => !m.watched && m.startedAt) || null, [libMovies]);
 
@@ -1030,6 +1075,50 @@ export default function MoviesPage() {
                 })}
               </div>
             )}
+
+            <div className="pt-2 border-t border-ink-800/70 space-y-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] font-black uppercase tracking-wider text-ink-500">Filtre ön ayarları</span>
+                {filterPresets.map((preset) => (
+                  <span key={preset.id} className="inline-flex items-center gap-1 rounded-lg border border-ink-700 bg-ink-800/70 pl-2 pr-1 py-1">
+                    <button
+                      type="button"
+                      onClick={() => applyMoviePreset(preset)}
+                      className="text-[11px] font-bold text-ink-200 hover:text-white"
+                    >
+                      {preset.name}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeMoviePreset(preset.id)}
+                      aria-label={`${preset.name} ön ayarını sil`}
+                      className="rounded p-0.5 text-ink-500 hover:text-red-400"
+                    >
+                      <X size={11} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <input
+                  type="text"
+                  value={presetName}
+                  onChange={(e) => { setPresetName(e.target.value); setPresetError(''); }}
+                  placeholder="Ön ayar adı..."
+                  maxLength={30}
+                  className="sv-input !w-auto flex-1 min-w-[140px] h-8 text-[11px] px-2.5"
+                />
+                <button
+                  type="button"
+                  onClick={saveCurrentMoviePreset}
+                  disabled={filterPresets.length >= MAX_FILTER_PRESETS && !filterPresets.some((p) => p.name.toLocaleLowerCase('tr-TR') === presetName.trim().toLocaleLowerCase('tr-TR'))}
+                  className="mpx-chip on disabled:opacity-40"
+                >
+                  Kaydet ({filterPresets.length}/{MAX_FILTER_PRESETS})
+                </button>
+              </div>
+              {presetError && <p className="text-[10px] text-red-400">{presetError}</p>}
+            </div>
           </div>
         )}
       </div>

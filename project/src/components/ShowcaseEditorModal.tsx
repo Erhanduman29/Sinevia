@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useState, useMemo, useEffect } from 'react';
 import { X, Crown, Search, Star, Film, Tv, Check, ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
 import type { ShowcaseItem } from '../context/AppContext';
@@ -24,6 +25,7 @@ export default function ShowcaseEditorModal({
   showToast,
   maxItems = 4,
 }: ShowcaseEditorModalProps) {
+  useOverlayRegistration();
   const [draft, setDraft] = useState<ShowcaseItem[]>(initialShowcase || []);
   const [search, setSearch] = useState('');
   const [minRatingFilter, setMinRatingFilter] = useState<number>(0);

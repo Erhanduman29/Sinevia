@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useState } from 'react';
 import { Skull, Scissors, X, Check, Activity, Stethoscope, FileText } from 'lucide-react';
 import type { AbandonedProgress } from '../types';
@@ -63,6 +64,7 @@ export default function AbandonModal({
   onClose,
   onSubmit,
 }: AbandonModalProps) {
+  useOverlayRegistration();
   const [minutes, setMinutes] = useState('');
   const [season, setSeason] = useState(
     defaultSeason && defaultSeason >= 1 ? String(Math.floor(defaultSeason)) : '1'

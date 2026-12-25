@@ -167,6 +167,9 @@ export function conflictingSummaryKeys(
     'series',
     'achievements',
     'quests',
+    'history',
+    'coins',
+    'inventory',
   ];
   const out = new Set<keyof SyncSnapshotSummary>();
   for (const key of keys) {
@@ -188,6 +191,9 @@ const SUMMARY_ROWS: SummaryRow[] = [
   { key: 'series', label: 'Dizi', format: (s) => Number(s.series || 0).toLocaleString('tr-TR') },
   { key: 'achievements', label: 'Başarım', format: (s) => Number(s.achievements || 0).toLocaleString('tr-TR') },
   { key: 'quests', label: 'Görev', format: (s) => Number(s.quests || 0).toLocaleString('tr-TR') },
+  { key: 'history', label: 'Geçmiş', format: (s) => Number(s.history || 0).toLocaleString('tr-TR') },
+  { key: 'coins', label: 'SineCoin', format: (s) => Number(s.coins || 0).toLocaleString('tr-TR') },
+  { key: 'inventory', label: 'Envanter', format: (s) => Number(s.inventory || 0).toLocaleString('tr-TR') },
   { key: 'updatedAt', label: 'Son güncelleme', format: (s) => formatConflictDate(s.updatedAt) },
 ];
 
@@ -326,6 +332,10 @@ export default function CloudConflictModal({ conflict, busy = false, onChoose }:
             </p>
             {causeRows.length > 0 ? (
               <div className="space-y-1 pt-0.5">
+                <p className="text-[10.5px] sm:text-[11px] leading-relaxed text-ink-200">
+                  Kısaca: bu cihazda {causeRows.map((row) => `${row.label} ${row.format(conflict.local)}`).join(', ')};
+                  bulutta {causeRows.map((row) => `${row.label} ${row.format(conflict.cloud)}`).join(', ')}.
+                </p>
                 <p className="text-[10px] sm:text-[11px] font-bold text-ink-400">Farklı görünen veriler:</p>
                 <ul className="space-y-0.5">
                   {causeRows.map((row) => (
@@ -536,7 +546,8 @@ export function ConflictConfirmPanel({
               <span className="font-bold" style={{ color: tone.heading }}>
                 Birleştirme geri alınamaz ve yeni bir revizyon oluşturur.
               </span>{' '}
-              Kütüphane kayıtları birleştirilir; XP defteri{' '}
+              Bu cihazdaki ve buluttaki film, dizi, geçmiş, SineCoin ve envanter kayıtları
+              birleştirilir; hiçbir kayıt silinmez. XP defteri{' '}
               <span className="font-mono text-ink-200">(source, sourceId)</span> çiftine göre tekilleştirilir. Aynı
               anahtar iki tarafta farklı tutardaysa bulut kopyası kazanır ve aradaki fark bir{' '}
               <span className="font-mono text-ink-200">adjustment</span> kaydıyla kapatılır. Bu işlem önerilen

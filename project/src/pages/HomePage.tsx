@@ -938,24 +938,24 @@ body[data-theme="sepia"] .snv-title-pill svg{
   /* 01 · SİNEVİA KARTI — MOBİLDE TÜM VERİLER TAM VE OKUNAKLI */
   .snv-id-card{border-radius:18px}
   .snv-hero-top{
-    padding:16px 14px 14px;
-    gap:14px;
+    padding:12px 12px 10px;
+    gap:10px;
   }
   .snv-hero-identity{
-    gap:14px;
+    gap:10px;
     flex:1 1 100%;
   }
-  .snv-crest-orb{width:76px;height:76px}
-  .snv-crest-ring{width:76px;height:76px}
-  .snv-crest-core{width:62px;height:62px}
+  .snv-crest-orb{width:68px;height:68px}
+  .snv-crest-ring{width:68px;height:68px}
+  .snv-crest-core{width:56px;height:56px}
   .snv-crest-lv{font-size:9px;padding:2px 9px;bottom:-4px}
 
   .snv-hero-titles{gap:4px}
   .snv-hero-badges{gap:6px}
   .snv-title-pill{font-size:9.5px;padding:3.5px 8px;border-radius:7px}
   .snv-code-btn{font-size:9.5px;padding:3.5px 8px;border-radius:7px}
-  .snv-hero-name{font-size:24px;line-height:1.1}
-  .snv-hero-sub{font-size:11.5px;line-height:1.35}
+  .snv-hero-name{font-size:21px;line-height:1.1}
+  .snv-hero-sub{font-size:11px;line-height:1.35}
 
   .snv-hero-readouts{
     width:100%;
@@ -971,7 +971,7 @@ body[data-theme="sepia"] .snv-title-pill svg{
   }
   .snv-readout-box.is-coin{grid-column:auto}
   .snv-readout-top{font-size:9px;letter-spacing:.08em}
-  .snv-readout-num b{font-size:20px}
+  .snv-readout-num b{font-size:18px}
   .snv-readout-num em{font-size:9px}
   .snv-readout-foot{font-size:9px}
 
@@ -1204,7 +1204,7 @@ export default function HomePage() {
   const { achievements, totalXp, dailyStreak } = useGamification();
   const { agentId, nickname, showLockedNames, altWatchTemplate, weeklyPlan } = useSettings();
   const { coins, equipped } = useMarket();
-  const { startWatchingMovie, togglePauseWatchingMovie, cancelWatchingMovie, canRateMovieWithTimer, watchMovie, watchEpisode, showToast } = useActions();
+  const { startWatchingMovie, togglePauseWatchingMovie, cancelWatchingMovie, canRateMovieWithTimer, watchMovie, watchEpisode, restoreEpisodes, showToast } = useActions();
 
   const { networkUser } = useNetworkAuth();
 
@@ -1325,9 +1325,58 @@ export default function HomePage() {
       .filter((x): x is { series: Series; episode: Episode; watchedCount: number; totalCount: number; pct: number } => x !== null);
   }, [series]);
 
+  // İzlemeye Devam Et: en son izlenen en solda olacak şekilde sıralanır.
+  const lastWatchedBySeries = useMemo(() => {
+    const map = new Map<string, number>();
+    const bump = (seriesId: string | null | undefined, iso: string | null | undefined) => {
+      if (!seriesId || !iso) return;
+      const ts = new Date(iso).getTime();
+      if (!Number.isFinite(ts)) return;
+      map.set(seriesId, Math.max(map.get(seriesId) || 0, ts));
+    };
+    history.forEach((h) => {
+      const sid = h.seriesId || (h.kind === 'series' || h.type === 'series' ? h.itemId : undefined);
+      bump(sid, h.watchedAt);
+    });
+    series.forEach((s) => {
+      s.episodes.forEach((e) => {
+        if (e.watched) bump(s.id, e.watchedAt);
+      });
+    });
+    return map;
+  }, [history, series]);
+
   const ongoingSeries = useMemo(() => {
-    return allNextEpisodes.filter((x) => x.watchedCount > 0);
-  }, [allNextEpisodes]);
+    return series
+      .map((s) => {
+        const watchedCount = s.episodes.filter((e) => e.watched).length;
+        const totalCount = s.episodes.length;
+        const deletedCount = (s.deletedEpisodes || []).length;
+        const next = getNextUnwatchedEpisode(s.episodes);
+        if (watchedCount === 0 && deletedCount === 0) return null;
+        if (!next && deletedCount === 0) return null;
+        const pct = totalCount > 0 ? Math.round((watchedCount / totalCount) * 100) : 0;
+        return {
+          series: s,
+          episode: next,
+          watchedCount,
+          totalCount,
+          deletedCount,
+          pct,
+          lastWatchedMs: lastWatchedBySeries.get(s.id) || 0,
+        };
+      })
+      .filter((x): x is {
+        series: Series;
+        episode: Episode | null;
+        watchedCount: number;
+        totalCount: number;
+        deletedCount: number;
+        pct: number;
+        lastWatchedMs: number;
+      } => x !== null)
+      .sort((a, b) => b.lastWatchedMs - a.lastWatchedMs || a.series.title.localeCompare(b.series.title, 'tr'));
+  }, [series, lastWatchedBySeries]);
 
   const spotlightMovie = useMemo(() => {
     if (eligibleMovies.length === 0) return null;
@@ -2029,13 +2078,13 @@ export default function HomePage() {
       {ongoingSeries.length > 0 && (
         <section className="hn-sec">
           <div className="hn-sec-t">
-            <h2>İzlemeye Devam Et — {Math.min(ongoingSeries.length, 5)} Dizi</h2>
+            <h2>İzlemeye Devam Et — {Math.min(ongoingSeries.length, 3)} Dizi</h2>
             <span className="ln" />
             <button type="button" className="hn-more" onClick={() => navigateTo('series')}>Tüm Diziler <ChevronRight size={13} /></button>
           </div>
 
           <div className="hn-series-grid">
-            {ongoingSeries.slice(0, 5).map(({ series, episode, watchedCount, totalCount, pct }) => (
+            {ongoingSeries.slice(0, 3).map(({ series, episode, watchedCount, totalCount, deletedCount, pct }) => (
               <div key={series.id} className="hn-scard">
                 <button
                   type="button"
@@ -2045,17 +2094,36 @@ export default function HomePage() {
                 >
                   {series.posterUrl && <img src={series.posterUrl} alt={series.title} />}
                   <span className="hn-sl" aria-hidden="true">{(series.title || 'S').charAt(0).toUpperCase()}</span>
-                  <span className="hn-ep">S{episode.season} B{episode.episode}</span>
+                  {episode && <span className="hn-ep">S{episode.season} B{episode.episode}</span>}
                 </button>
 
                 <div className="hn-sinfo">
                   <h4>{series.title}</h4>
-                  <span className="hn-next-ep">Sıradaki: <b>S{episode.season} B{episode.episode}</b></span>
+                  {episode ? (
+                    <span className="hn-next-ep">Sıradaki: <b>S{episode.season} B{episode.episode}</b></span>
+                  ) : (
+                    <span className="hn-next-ep">Tüm bölümler tamamlandı</span>
+                  )}
                   <div className="hn-prog-lab"><span>{watchedCount} / {totalCount} Bölüm</span><i>%{pct}</i></div>
                   <div className="hn-prog"><i style={{ width: `${Math.max(4, pct)}%` }} /></div>
-                  <button type="button" className="hn-rate-btn" onClick={() => setPickedItem({ kind: 'series', series, episode })}>
-                    <Star size={11} className="hn-btn-ic" /> Bölümü Puanla
-                  </button>
+                  {deletedCount > 0 && (
+                    <button
+                      type="button"
+                      className="hn-rate-btn"
+                      title="Eksik bölümleri geri yükle"
+                      onClick={() => {
+                        restoreEpisodes(series.id, series.deletedEpisodes || []);
+                        showToast(`${deletedCount} eksik bölüm geri yüklendi.`, 'success');
+                      }}
+                    >
+                      <RefreshCw size={11} className="hn-btn-ic" /> {deletedCount} eksik bölüm · Eksikleri Bul
+                    </button>
+                  )}
+                  {episode && (
+                    <button type="button" className="hn-rate-btn" onClick={() => setPickedItem({ kind: 'series', series, episode })}>
+                      <Star size={11} className="hn-btn-ic" /> Bölümü Puanla
+                    </button>
+                  )}
                 </div>
               </div>
             ))}

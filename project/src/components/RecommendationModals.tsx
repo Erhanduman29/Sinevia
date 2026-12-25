@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useState } from 'react';
 import {
   X, Gift, Check, Plus, Trash2, Film, Tv, Star,
@@ -42,6 +43,7 @@ export default function RecommendationModals({
   setListToDelete,
   onTriggerSync,
 }: RecommendationModalsProps) {
+  useOverlayRegistration();
   const {
     data,
     addMovie,

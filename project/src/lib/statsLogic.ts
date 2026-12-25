@@ -592,7 +592,7 @@ export function calculateStats(data: ExtendedAppData, statsMode: StatsScopeMode)
     uniqueSeriesCount: uniqueSeries, collectionStats, dayOfWeekMap, maxDayOfWeek, thisMonthCount,
     remainingMovies, remainingMoviesHours, movieCompletionPct, ongoingSeriesCount, remainingEpisodes,
     remainingEpisodesHours, seriesCompletionPct,
-    totalActualMinutes, totalCatalogMinutes, actualMovieRuntimeMinutes, catalogMovieRuntimeMinutes, seriesRuntimeMinutes,
+    totalActualMinutes, totalCatalogMinutes, actualMovieRuntimeMinutes, catalogMovieRuntimeMinutes, seriesRuntimeMinutes, bulkRuntimeMinutes,
     runtimeDays, runtimeHours, runtimeMins, catalogDays, catalogHours, catalogMins,
     earlyFinishedCount, totalSavedMinutes, savedHours, savedMins, avgSpeedMultiplier, fastestMovieRecord,
     timeBuckets, totalTimeTracked, last14Days, max14DayCount,

@@ -1304,11 +1304,30 @@ body[data-theme="premium-dark"] #main-scroll {
   .text-6xl { font-size: 2.25rem; line-height: 1.1; }
   .text-5xl { font-size: 1.875rem; line-height: 1.15; }
   .text-4xl { font-size: 1.75rem; line-height: 1.2; }
+  .text-3xl { font-size: 1.5rem; line-height: 1.25; }
+  .text-2xl { font-size: 1.25rem; line-height: 1.3; }
+  .text-xl { font-size: 1.125rem; line-height: 1.3; }
 
   /* Mobilde büyük kalan iç boşluklar */
   .p-8 { padding: 1.25rem; }
+  .p-6 { padding: 1rem; }
+  .p-5 { padding: 0.875rem; }
+  .p-4 { padding: 0.75rem; }
   .px-8 { padding-left: 1.25rem; padding-right: 1.25rem; }
+  .px-6 { padding-left: 1rem; padding-right: 1rem; }
+  .px-5 { padding-left: 0.9rem; padding-right: 0.9rem; }
+  .px-4 { padding-left: 0.75rem; padding-right: 0.75rem; }
   .py-10 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+  .py-6 { padding-top: 1rem; padding-bottom: 1rem; }
+  .py-4 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+  .py-3\.5 { padding-top: 0.6rem; padding-bottom: 0.6rem; }
+
+  /* Mobilde 44px'e zorlanan dokunma hedefleri: biraz daha kompakt */
+  .min-h-11 { min-height: 2.25rem; }
+  .min-w-11 { min-width: 2.25rem; }
+  .min-h-12 { min-height: 2.5rem; }
+  .min-h-11.py-3 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  .min-h-11.py-2\.5 { padding-top: 0.45rem; padding-bottom: 0.45rem; }
 
   /* Global arama paneli: klavye açıkken sonuç satırları daha yüksek
      kalsın, üst boşluk daralsın (masaüstü 12vh/52vh olarak kalır) */
@@ -1810,14 +1829,86 @@ body[data-theme="paper-light"] {
 }
 
 @media (max-width: 767px) {
+  /* Mobil: sekmeler, butonlar, input ve sayfa ritmi daha kompakt.
+     Masaüstü (>=768px) taban değerleri yukarıda aynen korunur. */
   .sv-tabs {
-    min-height: 44px;
-    gap: 0.15rem;
-    scroll-padding-inline: 0.5rem;
+    min-height: 36px;
+    gap: 0.1rem;
+    scroll-padding-inline: 0.25rem;
   }
   .sv-tabs .sv-tab {
-    min-height: 44px;
+    min-height: 36px;
+    padding: 0 0.65rem;
+    gap: 0.35rem;
+    font-size: 11px;
+  }
+  .sv-tabs[data-variant="underline"] .sv-tab {
+    min-height: 34px;
+    padding: 0 0.7rem;
+  }
+  .sv-tabs[data-variant="underline"] .sv-tab::after {
+    left: 0.4rem;
+    right: 0.4rem;
+    height: 2px;
+  }
+  .sv-tab-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+  .sv-tab-badge {
+    min-width: 16px;
+    height: 16px;
+    padding: 0 0.25rem;
+    font-size: 9px;
+  }
+
+  .sv-btn {
+    min-height: 36px;
+    padding: 0 0.8rem;
+    gap: 0.4rem;
+    font-size: 11px;
+  }
+  .sv-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+  .sv-btn-sm {
+    min-height: 30px;
+    padding: 0 0.6rem;
+    font-size: 10px;
+  }
+  .sv-btn-lg {
+    min-height: 38px;
     padding: 0 0.9rem;
+    font-size: 12px;
+  }
+  .sv-btn-icon {
+    width: 36px;
+    min-height: 36px;
+  }
+  .sv-btn-icon.sv-btn-sm {
+    width: 30px;
+    min-height: 30px;
+  }
+  .sv-input {
+    min-height: 38px;
+    font-size: 13px;
+  }
+
+  .sv-page {
+    gap: 0.75rem;
+    padding-bottom: 1.5rem;
+  }
+  .sv-empty {
+    margin-top: 1rem;
+    padding: 2.25rem 1rem;
+  }
+  .sv-empty-compact {
+    margin-top: 0;
+    padding: 1.5rem 1rem;
+  }
+  .sv-empty-desc {
+    font-size: 11px;
   }
 }
 

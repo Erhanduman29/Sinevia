@@ -36,11 +36,11 @@ export default function PageHeader({
 }: PageHeaderProps) {
   const t = TONES[tone];
   return (
-    <header className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 ${className}`}>
-      <div className="flex items-center gap-3 min-w-0">
+    <header className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 ${className}`}>
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <div
           aria-hidden="true"
-          className="w-10 h-10 sm:w-11 sm:h-11 rounded-[var(--sv-radius-md)] flex items-center justify-center shrink-0 [&>svg]:w-5 [&>svg]:h-5"
+          className="w-8 h-8 sm:w-11 sm:h-11 rounded-[var(--sv-radius-md)] flex items-center justify-center shrink-0 [&>svg]:w-4 [&>svg]:h-4 sm:[&>svg]:w-5 sm:[&>svg]:h-5"
           style={{
             background: t.bg,
             border: `1px solid ${t.border}`,
@@ -52,11 +52,11 @@ export default function PageHeader({
         </div>
         <div className="min-w-0">
           {eyebrow && <div className="sv-eyebrow mb-0.5">{eyebrow}</div>}
-          <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-ink-100 leading-tight truncate">
+          <h1 className="text-xl sm:text-3xl font-black uppercase tracking-tight text-ink-100 leading-tight truncate">
             {title}
           </h1>
           {subtitle && (
-            <p className="mt-0.5 text-[11px] sm:text-xs font-medium text-ink-400 leading-snug line-clamp-1 sm:line-clamp-none">
+            <p className="mt-0.5 text-[10.5px] sm:text-xs font-medium text-ink-400 leading-snug line-clamp-1 sm:line-clamp-none">
               {subtitle}
             </p>
           )}

@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { CheckCircle2, Zap } from 'lucide-react';
@@ -33,6 +34,7 @@ const RAY_ANGLES = Array.from({ length: 28 }, (_, i) => i);
 const PARTICLE_SEEDS = Array.from({ length: 52 }, (_, i) => i);
 
 export function ContractCelebrationOverlay({ contractId, xp, coins, onClose }: Props) {
+  useOverlayRegistration();
   const def = CONTRACT_MAP.get(contractId);
   const visual = TIER_VISUALS[def?.rarity || 'common'] || TIER_VISUALS.common;
   const rays = RAY_ANGLES.slice(0, visual.rays);

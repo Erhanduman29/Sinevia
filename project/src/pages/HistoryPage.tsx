@@ -31,6 +31,7 @@ import { ratingBgClass, formatDateTime, formatDateShort, localDayKey } from '../
 import { getRewatchCooldown, formatRewatchRemaining, resolvePreviousWatch } from '../lib/rewatch';
 import type { PreviousWatchInfo } from '../lib/rewatch';
 import { roundHalfRating } from '../lib/rating';
+import { MAX_FILTER_PRESETS, loadFilterPresets, saveFilterPreset, deleteFilterPreset, type FilterPreset } from '../lib/filterPresets';
 import RatingModal from '../components/RatingModal';
 import MediaDetailModal from '../components/MediaDetailModal';
 import PaginationBar from '../components/PaginationBar';
@@ -38,7 +39,7 @@ import EmptyState from '../components/EmptyState';
 import PageHeader from '../components/PageHeader';
 import TabBar from '../components/TabBar';
 import type { DetailModalTarget } from '../components/MediaDetailModal';
-import type { WatchHistoryItem, Movie, Series } from '../types';
+import type { WatchHistoryItem, Movie, Series, RevivedAutopsy } from '../types';
 import type { ArchivedStats } from '../types/appState';
 import { handleImgFallback } from '../lib/selectors';
 import { useFilteredHistory } from '../lib/selectorHooks';
@@ -48,6 +49,16 @@ import { useTutorial } from '../context/TutorialContext';
 type SortMode = 'newest' | 'oldest' | 'rating';
 type FilterType = 'all' | 'movie' | 'series';
 type ViewMode = 'timeline' | 'grid' | 'past';
+interface HistoryFilterPreset {
+  search: string;
+  sortMode: SortMode;
+  filterType: FilterType;
+  onlyWithNotes: boolean;
+  onlyHighRated: boolean;
+  onlyRewatches: boolean;
+  selectedTagFilter: string | null;
+  viewMode: ViewMode;
+}
 
 /* Premium tokenlar yalnızca premium-dark temasında tanımlı; plain-dark gibi
    diğer temalarda fallback taban değişkenlere düşer (var(--r, 16px), var(--red, var(--color-1, #e8384f)), var(--glass, var(--bg-card))). */
@@ -77,6 +88,49 @@ export default function HistoryPage() {
   const [onlyRewatches, setOnlyRewatches] = useState(false);
   const [selectedTagFilter, setSelectedTagFilter] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('timeline');
+  const [filterPresets, setFilterPresets] = useState<FilterPreset<HistoryFilterPreset>[]>(() => loadFilterPresets<HistoryFilterPreset>('history'));
+  const [presetName, setPresetName] = useState('');
+  const [presetError, setPresetError] = useState('');
+
+  const saveCurrentHistoryPreset = () => {
+    const result = saveFilterPreset<HistoryFilterPreset>('history', presetName, {
+      search,
+      sortMode,
+      filterType,
+      onlyWithNotes,
+      onlyHighRated,
+      onlyRewatches,
+      selectedTagFilter,
+      viewMode,
+    });
+    if (result.ok) {
+      setFilterPresets(result.presets);
+      setPresetName('');
+      setPresetError('');
+    } else if (result.reason === 'empty') {
+      setPresetError('Ön ayar adı girin.');
+    } else if (result.reason === 'limit') {
+      setPresetError(`En fazla ${MAX_FILTER_PRESETS} ön ayar kaydedilebilir.`);
+    } else {
+      setPresetError('Ön ayar kaydedilemedi.');
+    }
+  };
+
+  const applyHistoryPreset = (preset: FilterPreset<HistoryFilterPreset>) => {
+    const value = preset.value;
+    setSearch(value.search || '');
+    setSortMode(value.sortMode || 'newest');
+    setFilterType(value.filterType || 'all');
+    setOnlyWithNotes(Boolean(value.onlyWithNotes));
+    setOnlyHighRated(Boolean(value.onlyHighRated));
+    setOnlyRewatches(Boolean(value.onlyRewatches));
+    setSelectedTagFilter(value.selectedTagFilter ?? null);
+    if (value.viewMode) setViewMode(value.viewMode);
+  };
+
+  const removeHistoryPreset = (id: string) => {
+    setFilterPresets(deleteFilterPreset<HistoryFilterPreset>('history', id));
+  };
 
   const isItemPastWatch = (h: WatchHistoryItem): boolean => {
     if (h.isPastWatch) return true;
@@ -502,6 +556,50 @@ export default function HistoryPage() {
                 </div>
               </div>
 
+              <div className="pt-2 border-t border-[color:var(--line,var(--border-dim))] space-y-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-ink-500">Filtre ön ayarları</span>
+                  {filterPresets.map((preset) => (
+                    <span key={preset.id} className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--line-2,var(--border-dim))] bg-[color:var(--surface,var(--bg-surface))] pl-2 pr-1 py-1">
+                      <button
+                        type="button"
+                        onClick={() => applyHistoryPreset(preset)}
+                        className="text-[11px] font-bold text-ink-200 hover:text-white"
+                      >
+                        {preset.name}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeHistoryPreset(preset.id)}
+                        aria-label={`${preset.name} ön ayarını sil`}
+                        className="rounded p-0.5 text-ink-500 hover:text-red-400"
+                      >
+                        <X size={11} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <input
+                    type="text"
+                    value={presetName}
+                    onChange={(e) => { setPresetName(e.target.value); setPresetError(''); }}
+                    placeholder="Ön ayar adı..."
+                    maxLength={30}
+                    className="sv-input !w-auto flex-1 min-w-[140px] h-9 text-[11px] px-2.5"
+                  />
+                  <button
+                    type="button"
+                    onClick={saveCurrentHistoryPreset}
+                    disabled={filterPresets.length >= MAX_FILTER_PRESETS && !filterPresets.some((p) => p.name.toLocaleLowerCase('tr-TR') === presetName.trim().toLocaleLowerCase('tr-TR'))}
+                    className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded-lg border border-[color:var(--red,var(--color-1))] bg-[color:var(--red,var(--color-1))] text-white disabled:opacity-40"
+                  >
+                    Kaydet ({filterPresets.length}/{MAX_FILTER_PRESETS})
+                  </button>
+                </div>
+                {presetError && <p className="text-[10px] text-red-400">{presetError}</p>}
+              </div>
+
               {usedReviewTags.length > 0 && (
                 <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pt-2 border-t border-[color:var(--line,var(--border-dim))]">
                   <span className={`${monoLabel} text-ink-400 flex items-center gap-1 mr-1 flex-shrink-0`}>
@@ -624,6 +722,7 @@ export default function HistoryPage() {
             const epsCount = !isMovie && seriesId ? (seriesGroups.get(seriesId) || []).length : 0;
             // Yarım Bırakma: item.abandoned yoksa itemId/seriesId lookup ile türetilir.
             const isDnf = Boolean(item.abandoned ?? (isMovie ? movieData?.abandoned : seriesData?.abandoned));
+            const revivedAutopsy = isMovie ? movieData?.lastRevivedAutopsy : seriesData?.lastRevivedAutopsy;
             const prevWatch = isMovie ? resolvePreviousWatch(item, history, movieData, archivedStats) : null;
 
             return (
@@ -687,9 +786,10 @@ export default function HistoryPage() {
                         Önceki ★ {roundHalfRating(prevWatch.rating).toFixed(1)}
                       </div>
                     )}
-                    {isDnf && (
-                      <div className="mt-1 flex">
-                        <DnfBadge />
+                    {(isDnf || revivedAutopsy) && (
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {isDnf && <DnfBadge />}
+                        {revivedAutopsy && <RevivedDnfBadge autopsy={revivedAutopsy} />}
                       </div>
                     )}
                     {item.reviewTags && item.reviewTags.length > 0 && (
@@ -762,8 +862,8 @@ export default function HistoryPage() {
                         rewatch={
                           movieData
                             ? (() => {
-                                const c = getRewatchCooldown(history, movieData.id);
-                                return { canRewatch: c.canRewatch, remainingMs: c.remainingMs };
+                                const c = getRewatchCooldown(history, movieData.id, Date.now(), archivedStats);
+                                return { canRewatch: c.canRewatch, remainingMs: c.remainingMs, lastWatchedAt: c.lastWatchedAt, fromArchive: c.fromArchive };
                               })()
                             : undefined
                         }
@@ -783,6 +883,7 @@ export default function HistoryPage() {
                     const seriesData = series.find((s) => s.id === sid);
                     // Yarım Bırakma: item.abandoned yoksa seriesId lookup ile türetilir.
                     const isDnf = Boolean(item.abandoned ?? seriesData?.abandoned);
+                    const revivedAutopsy = seriesData?.lastRevivedAutopsy;
                     const eps = (seriesGroups.get(sid) || []).sort((a, b) => {
                       if (sortMode === 'oldest')
                         return new Date(a.watchedAt).getTime() - new Date(b.watchedAt).getTime();
@@ -841,6 +942,7 @@ export default function HistoryPage() {
                                   Son: S{item.season} B{item.episode}
                                 </span>
                                 {isDnf && <DnfBadge />}
+                                {revivedAutopsy && <RevivedDnfBadge autopsy={revivedAutopsy} />}
                               </div>
 
                               <h3 className="text-base sm:text-xl font-bold text-ink-50 truncate mt-1 uppercase tracking-tight">
@@ -1182,6 +1284,22 @@ function DnfBadge() {
   );
 }
 
+/** v5.8 (D1): Geri alınan DNF kaydının korunan otopsi bilgisi. */
+function RevivedDnfBadge({ autopsy }: { autopsy: RevivedAutopsy }) {
+  const note = autopsy.note?.trim();
+  const reasons = (autopsy.reasons || []).filter(Boolean);
+  const detail = [reasons.join(', '), note].filter(Boolean).join(' — ');
+  return (
+    <span
+      title={detail || 'Yarım bırakma geri alındı'}
+      className={`${monoLabel} inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30`}
+    >
+      <History size={10} className="flex-shrink-0" />
+      <span className="truncate">İptal edilen DNF</span>
+    </span>
+  );
+}
+
 /** Puan değişim göstergesi — ayrı eski/yeni çipler (her biri kendi puan renginde),
  *  ok çiplerin DIŞINDA; ek olarak "Puan değişti" rozeti gösterilir. */
 const CHIP_SIZE = {
@@ -1254,7 +1372,7 @@ function MovieHistoryCard({
   onEdit: () => void;
   onSelectDetail: () => void;
   onRewatch?: () => void;
-  rewatch?: { canRewatch: boolean; remainingMs: number };
+  rewatch?: { canRewatch: boolean; remainingMs: number; lastWatchedAt?: string | null; fromArchive?: boolean };
   previousWatch?: PreviousWatchInfo | null;
   watchHistory?: WatchHistoryItem[];
 }) {
@@ -1274,6 +1392,7 @@ function MovieHistoryCard({
     ? roundHalfRating(movieData.calibratedScore)
     : null;
   const isRewatch = Boolean(item.isRewatch);
+  const revivedAutopsy = movieData?.lastRevivedAutopsy ?? seriesData?.lastRevivedAutopsy;
 
   return (
     <div className="relative bg-[color:var(--glass, var(--bg-card))] backdrop-blur-md border border-[color:var(--line-2,var(--border-dim))] hover:border-[color:var(--red, var(--color-1, #e8384f))]/40 hover:shadow-[var(--glow)] rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-[var(--shadow,0_1px_3px_rgba(0,0,0,0.25))] transition-all overflow-hidden group">
@@ -1338,9 +1457,14 @@ function MovieHistoryCard({
                           </div>
                         ))}
                         {previousWatch?.fromArchive && (
-                          <div className="flex items-center justify-between gap-2 text-[11px] text-ink-500 pt-1 border-t border-[color:var(--line-2,var(--border-dim))]">
-                            <span className="truncate">Arşivdeki önceki izleme</span>
-                            <span className="font-mono font-bold shrink-0">★ {roundHalfRating(previousWatch.rating).toFixed(1)}</span>
+                          <div className="text-[11px] text-ink-500 pt-1 border-t border-[color:var(--line-2,var(--border-dim))]">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="truncate">Arşivdeki önceki izleme{previousWatch.watchedAt ? ` · ${formatDateShort(previousWatch.watchedAt)}` : ''}</span>
+                              <span className="font-mono font-bold shrink-0">★ {roundHalfRating(previousWatch.rating).toFixed(1)}</span>
+                            </div>
+                            {!previousWatch.note && !(previousWatch.reviewTags?.length) && (
+                              <div className="mt-0.5 text-[10px] italic text-ink-600">Arşivde ayrıntı yok</div>
+                            )}
                           </div>
                         )}
                       </div>
@@ -1367,6 +1491,7 @@ function MovieHistoryCard({
                 </span>
               )}
               {isDnf && <DnfBadge />}
+              {revivedAutopsy && <RevivedDnfBadge autopsy={revivedAutopsy} />}
             </div>
 
             <button
@@ -1376,6 +1501,11 @@ function MovieHistoryCard({
             >
               {item.title}
             </button>
+            {revivedAutopsy && (revivedAutopsy.note || (revivedAutopsy.reasons && revivedAutopsy.reasons.length > 0)) && (
+              <p className="mt-1 text-[10px] sm:text-[11px] text-amber-200/70 italic line-clamp-1">
+                İptal edilen DNF notu: {[revivedAutopsy.reasons?.join(', '), revivedAutopsy.note].filter(Boolean).join(' — ')}
+              </p>
+            )}
 
             <div className="text-[11px] sm:text-xs text-ink-300 mt-1 flex items-center gap-1.5 flex-wrap font-medium">
               {(seriesData?.year || movieData?.year || item.year) && (
@@ -1538,6 +1668,11 @@ function MovieHistoryCard({
               >
                 <Repeat size={13} /> <span>Tekrar İzle</span>
               </button>
+            )}
+            {!isSeries && movieData && rewatch && !rewatch.canRewatch && rewatch.lastWatchedAt && (
+              <span className="text-[10px] font-semibold text-ink-400 basis-full text-right">
+                Son izleme {formatDateTime(rewatch.lastWatchedAt)}{rewatch.fromArchive ? ' (arşiv)' : ''}
+              </span>
             )}
             <button
               type="button"

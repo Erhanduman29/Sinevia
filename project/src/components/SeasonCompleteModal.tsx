@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useEffect, useState } from 'react';
 import { Trophy, PartyPopper } from 'lucide-react';
 import { useSettings } from '../context/slices';
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export default function SeasonCompleteModal({ seriesTitle, season, onDismiss }: Props) {
+  useOverlayRegistration();
   const [phase, setPhase] = useState<'enter' | 'show' | 'exit'>('enter');
   const { fastCelebrations } = useSettings();
 

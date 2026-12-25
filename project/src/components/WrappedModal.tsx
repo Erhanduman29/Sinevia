@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import {
   X,
@@ -45,6 +46,7 @@ const SLIDE_DURATION_MS = 7000;
 const TOTAL_SLIDES = 10;
 
 export default function WrappedModal({ onClose }: WrappedModalProps) {
+  useOverlayRegistration();
   const { data, showToast } = useApp();
   const { movies, series, history, collections } = useLibrary();
   const { achievements, totalXp } = useGamification();

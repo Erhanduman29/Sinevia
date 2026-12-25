@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import React, { useEffect, useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronRight, Crown, Sparkles, ArrowRight } from 'lucide-react';
@@ -14,6 +15,7 @@ export default function LevelUpModal({
   newLevel: number;
   onDismiss: () => void;
 }) {
+  useOverlayRegistration();
   const [mounted, setMounted] = useState(false);
   const [phase, setPhase] = useState(0);
   const { fastCelebrations } = useSettings();

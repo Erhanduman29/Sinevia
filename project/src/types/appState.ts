@@ -1,5 +1,6 @@
 import type {
   AchievementProgress,
+  HistoryEntryCore,
   ActiveContract,
   ActiveEffect,
   CoinTx,
@@ -58,19 +59,7 @@ export interface ArchivedScopeStats {
 }
 
 /** Wrapped'te eski yılların boş kalmaması için yılın öne çıkan kayıtları. */
-export interface ArchivedTopItem {
-  id: string;
-  itemId?: string;
-  seriesId?: string;
-  kind: 'movie' | 'series';
-  type?: 'movie' | 'series';
-  title: string;
-  rating: number | null;
-  watchedAt: string;
-  year?: string;
-  genres?: string[];
-  isPastWatch?: boolean;
-}
+export interface ArchivedTopItem extends HistoryEntryCore {}
 
 export interface ArchivedYearStats {
   year: number;
@@ -138,6 +127,12 @@ export interface ArchivedStats {
    * aynı kaydı ikinci kez özetlemesin diye tutulur. Eski arşivlerde yoktur.
    */
   archivedIds?: string[];
+  /** Arşiv sürüm sayacı; eski epoch'un cutoff öncesi kayıtları birleştirmede reddedilir. */
+  archiveEpoch?: number;
+  /** Arşivdeki en son normal (past olmayan) izleme tarihi. */
+  lastNormalWatchAt?: string;
+  /** Film bazında arşivdeki son normal izleme tarihi (tekrar izleme beklemesi için). */
+  lastNormalWatchByMovie?: Record<string, string>;
 }
 
 /* =========================================================================

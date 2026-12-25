@@ -10,7 +10,7 @@ import { useLibrary, useGamification, useSettings, useActions } from '../context
 import { useTutorial } from '../context/TutorialContext';
 import { useComputedStats } from '../lib/selectorHooks';
 import { ratingBgClass } from '../lib/utils';
-import { roundHalfRating } from '../lib/rating';
+import { roundHalfRating, getRatingBand, RATED_RATING_BANDS } from '../lib/rating';
 import { countWatchedCurrentMovies, countPastMovies, handleImgFallback } from '../lib/selectors';
 import MediaDetailModal from '../components/MediaDetailModal';
 const WrappedModal = lazy(() => import('../components/WrappedModal'));
@@ -788,9 +788,22 @@ export default function StatsPage() {
   const stats = useComputedStats(movies, series, criteria, history, collections, statsMode, data.archivedStats);
 
   // GELİŞMİŞ PUAN DAĞILIMI & SPEKTRUM ANALİZİ
+  // A5: Tek standart puan bandı tablosu (Geçmiş sekmesiyle aynı isim ve renkler).
   const ratingAnalytics = useMemo(() => {
     const entries = stats.ratings; // [rating, count][]
     const totalRated = entries.reduce((acc, [, c]) => acc + c, 0);
+    const buildTiers = (counts: Record<string, number>, pctOf: (n: number) => number) =>
+      RATED_RATING_BANDS.map((band) => ({
+        id: band.id,
+        label: band.label,
+        range: band.range,
+        count: counts[band.id] ?? 0,
+        pct: pctOf(counts[band.id] ?? 0),
+        color: band.colorClass,
+        bar: band.barClass,
+        border: band.borderTintClass,
+      }));
+
     if (totalRated === 0) {
       return {
         totalRated: 0,
@@ -799,12 +812,7 @@ export default function StatsPage() {
         modeCount: 0,
         stdDev: 0,
         masterpieceRate: 0,
-        tiers: [
-          { id: 'masterpiece', label: 'Başyapıt Bandı', range: '10', count: 0, pct: 0, color: 'text-amber-300', bar: 'from-amber-400 to-yellow-500', border: 'border-amber-500/30' },
-          { id: 'great', label: 'Güçlü Yapımlar', range: '7.0 – 9.9', count: 0, pct: 0, color: 'text-emerald-300', bar: 'from-emerald-500 to-teal-400', border: 'border-emerald-500/30' },
-          { id: 'decent', label: 'Ortalama / Çerezlik', range: '5.0 – 6.9', count: 0, pct: 0, color: 'text-sky-300', bar: 'from-sky-500 to-blue-400', border: 'border-sky-500/30' },
-          { id: 'poor', label: 'Hayal Kırıklığı', range: '1.0 – 4.9', count: 0, pct: 0, color: 'text-rose-400', bar: 'from-red-600 to-rose-500', border: 'border-red-500/30' },
-        ],
+        tiers: buildTiers({}, () => 0),
         sortedDesc: [] as [number, number][],
       };
     }
@@ -818,19 +826,11 @@ export default function StatsPage() {
       entries.reduce((acc, [r, c]) => acc + c * Math.pow(Number(r) - mean, 2), 0) / totalRated;
     const stdDev = Math.sqrt(variance);
 
-    let masterpiece = 0;
-    let great = 0;
-    let decent = 0;
-    let poor = 0;
-
+    const bandCounts: Record<string, number> = {};
     entries.forEach(([r, c]) => {
-      const num = Number(r);
-      if (num >= 10) masterpiece += c;
-      else if (num >= 7) great += c;
-      else if (num >= 5) decent += c;
-      else poor += c;
+      const band = getRatingBand(Number(r));
+      bandCounts[band.id] = (bandCounts[band.id] ?? 0) + c;
     });
-
     const pctOf = (n: number) => Math.round((n / totalRated) * 100);
 
     return {
@@ -839,13 +839,8 @@ export default function StatsPage() {
       modeRating: Number(bestEntry[0]),
       modeCount: bestEntry[1],
       stdDev,
-      masterpieceRate: pctOf(masterpiece),
-      tiers: [
-        { id: 'masterpiece', label: 'Başyapıt Bandı', range: '10', count: masterpiece, pct: pctOf(masterpiece), color: 'text-amber-300', bar: 'from-amber-400 to-yellow-500', border: 'border-amber-500/30' },
-        { id: 'great', label: 'Güçlü Yapımlar', range: '7.0 – 9.9', count: great, pct: pctOf(great), color: 'text-emerald-300', bar: 'from-emerald-500 to-teal-400', border: 'border-emerald-500/30' },
-        { id: 'decent', label: 'Ortalama / Çerezlik', range: '5.0 – 6.9', count: decent, pct: pctOf(decent), color: 'text-sky-300', bar: 'from-sky-500 to-blue-400', border: 'border-sky-500/30' },
-        { id: 'poor', label: 'Hayal Kırıklığı', range: '1.0 – 4.9', count: poor, pct: pctOf(poor), color: 'text-rose-400', bar: 'from-red-600 to-rose-500', border: 'border-red-500/30' },
-      ],
+      masterpieceRate: pctOf(bandCounts.masterpiece ?? 0),
+      tiers: buildTiers(bandCounts, pctOf),
       sortedDesc: [...entries].sort((a, b) => Number(b[0]) - Number(a[0])),
     };
   }, [stats.ratings]);
@@ -1227,6 +1222,11 @@ export default function StatsPage() {
                   {stats.catalogDays > 0 ? `${stats.catalogDays}G ` : ''}{stats.catalogHours}Sa {stats.catalogMins}Dk
                 </strong>
               </p>
+              {stats.bulkRuntimeMinutes > 0 && (
+                <p className="text-[10px] text-ink-500 flex items-center gap-1.5">
+                  <span>Toplu puanlama tahmini süresi: ~{Math.round(stats.bulkRuntimeMinutes / 6) / 10} saat (bilgi amaçlı, resmi süreye dahil değil).</span>
+                </p>
+              )}
             </div>
           </div>
 
@@ -2382,7 +2382,7 @@ export default function StatsPage() {
 
                 <div className={`${PREMIUM_CELL} p-3`}>
                   <div className="text-[10px] font-black uppercase tracking-wider text-ink-500">Başyapıt Oranı</div>
-                  <div className={`${PREMIUM_NUM} text-xl sm:text-2xl text-amber-300 mt-1`}>
+                  <div className={`${PREMIUM_NUM} text-xl sm:text-2xl text-blue-300 mt-1`}>
                     %{ratingAnalytics.masterpieceRate}
                   </div>
                   <div className="text-[10px] text-ink-500 mt-0.5">10 tam puan verilenler</div>
@@ -2399,7 +2399,7 @@ export default function StatsPage() {
                 </div>
               </div>
 
-              {/* 4 Kademeli Kalite Segmentasyonu + Yığılmış Spektrum Barı */}
+              {/* 5 Kademeli Kalite Segmentasyonu + Yığılmış Spektrum Barı */}
               <div className="bg-ink-950/55 border border-ink-800/70 rounded-2xl p-3.5 sm:p-4 space-y-3">
                 <div className="flex items-center justify-between text-xs font-bold text-ink-300">
                   <span>Kalite Kademeleri Dağılımı</span>
@@ -2419,7 +2419,7 @@ export default function StatsPage() {
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
                   {ratingAnalytics.tiers.map((t) => (
                     <div
                       key={t.id}
@@ -2460,13 +2460,7 @@ export default function StatsPage() {
                       </span>
                       <div className="flex-1 h-4 bg-ink-900 rounded-md overflow-hidden border border-ink-800/80">
                         <div
-                          className={`h-full rounded-md transition-all duration-700 ${
-                            Number(rating) >= 10
-                              ? 'bg-gradient-to-r from-amber-500 to-yellow-400 shadow-[0_0_10px_rgba(251,191,36,0.45)]'
-                              : Number(rating) >= 7
-                              ? 'bg-gradient-to-r from-red-600 to-rose-400 shadow-[0_0_10px_rgba(232,56,79,0.4)]'
-                              : 'bg-gradient-to-r from-ink-600 to-ink-400'
-                          }`}
+                          className={`h-full rounded-md transition-all duration-700 bg-gradient-to-r ${getRatingBand(Number(rating)).barClass}`}
                           style={{ width: `${widthPct}%` }}
                         />
                       </div>

@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useState, useMemo, useEffect } from 'react';
 import {
   X, ShieldAlert, Sparkles, Film, Tv, Activity, Medal, CheckSquare,
@@ -91,6 +92,7 @@ export default function AgentProfileModal({
   onClose,
   chatScrollRef,
 }: AgentProfileModalProps) {
+  useOverlayRegistration();
   const {
     data,
     startWatchingMovie,

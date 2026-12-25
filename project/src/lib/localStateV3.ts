@@ -20,6 +20,7 @@
 
 import { levelFromXp } from './xp';
 import { stableStringify } from './syncContract';
+import { normalizeYearFields } from './year';
 import { LEGACY_MIGRATION_ID, migrateLegacyXp, normalizeXpEvents, sumXpEvents } from './xpLedger';
 import type {
   AcademyProgressV3,
@@ -703,10 +704,10 @@ function mapContentFromCore(
   const settings = normalizeSettings(core, extras, fallback.settings);
 
   const content: ContentFields = {
-    movies: pickArray<Movie>(core.movies, fallback.movies),
-    series: pickArray<Series>(core.series, fallback.series),
+    movies: normalizeYearFields(pickArray<Movie>(core.movies, fallback.movies)),
+    series: normalizeYearFields(pickArray<Series>(core.series, fallback.series)),
     collections: pickArray<Collection>(core.collections, fallback.collections),
-    history: pickArray<WatchHistoryItem>(core.history, fallback.history),
+    history: normalizeYearFields(pickArray<WatchHistoryItem>(core.history, fallback.history)),
     archivedStats: isRecord(core.archivedStats)
       ? (core.archivedStats as unknown as ArchivedStats)
       : fallback.archivedStats,

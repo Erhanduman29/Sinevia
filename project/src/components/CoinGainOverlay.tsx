@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { SineCoinIcon } from './CoinPill';
 import { formatCoins } from '../lib/coins';
@@ -20,6 +21,7 @@ const BURST_COINS = [
 const SPARKS = Array.from({ length: 12 }, (_, i) => i);
 
 export default function CoinGainOverlay({ amount, label }: Props) {
+  useOverlayRegistration();
   const [displayAmount, setDisplayAmount] = useState(0);
 
   // Sayaç: 100ms'de başlar, 700ms'de jet hızıyla hedefe ulaşır

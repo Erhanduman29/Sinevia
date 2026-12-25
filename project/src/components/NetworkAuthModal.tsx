@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useState, useEffect, useCallback } from 'react';
 import {
   Mail, Lock, Eye, EyeOff, ArrowLeft, LogOut, ShieldAlert, Users,
@@ -20,6 +21,7 @@ import {
 // ---------------------------------------------------------------------------
 
 export default function NetworkAuthModal({ onClose }: { onClose: () => void }) {
+  useOverlayRegistration();
   const { networkUser, isNetworkLoading, refreshNetworkUser } = useNetworkAuth();
   const { data, adoptNetworkIdentity } = useApp();
 

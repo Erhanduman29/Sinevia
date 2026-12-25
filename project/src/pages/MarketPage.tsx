@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useEffect, useMemo, useState } from 'react';
 import {
   BadgeCheck,
@@ -718,8 +719,8 @@ export default function MarketPage() {
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
           <div className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-gold-400/40 bg-gradient-to-b from-ink-900 via-ink-950 to-ink-950 p-8 text-center shadow-[0_25px_70px_-15px_rgba(245,158,11,0.35)]">
             <div className="pointer-events-none absolute -top-24 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-gold-500/25 blur-3xl" />
-            <div className="relative mx-auto mb-5 flex h-20 w-20 items-center justify-center">
-              <SineCoinIcon className="h-16 w-16 drop-shadow-[0_0_25px_rgba(245,158,11,0.7)]" />
+            <div className="relative mx-auto mb-4 flex h-16 w-16 items-center justify-center sm:mb-5 sm:h-20 sm:w-20">
+              <SineCoinIcon className="h-12 w-12 drop-shadow-[0_0_25px_rgba(245,158,11,0.7)] sm:h-16 sm:w-16" />
             </div>
             <p className="text-[11px] font-black uppercase tracking-[0.35em] text-gold-300">
               Sinevia Mağazası Açıldı
@@ -1096,7 +1097,7 @@ export default function MarketPage() {
                     <span className="text-base font-black text-[#FCD34D] sm:text-lg">SC</span>
                   </p>
                 </div>
-                <SineCoinIcon className="h-12 w-12 shrink-0 drop-shadow-[0_0_24px_rgba(245,158,11,0.65)] sm:h-16 sm:w-16" />
+                <SineCoinIcon className="h-10 w-10 shrink-0 drop-shadow-[0_0_24px_rgba(245,158,11,0.65)] sm:h-16 sm:w-16" />
               </div>
               <p className="mt-3 text-xs text-ink-300">
                 Başarımlar, koleksiyon hedefleri ve zamanlı pazar kontratlarıyla kazanılır.

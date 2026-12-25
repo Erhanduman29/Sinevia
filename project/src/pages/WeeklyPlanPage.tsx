@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useState, useMemo, useEffect } from 'react';
 import {
   CalendarClock, Plus, X, Search, Clock, Star, Trash2, Image as ImageIcon,

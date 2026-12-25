@@ -289,6 +289,9 @@ export function buildSyncSummary(state: AppStateV3): SyncSnapshotSummary {
     series: Array.isArray(state.series) ? state.series.length : 0,
     achievements: achievements.filter((item) => Array.isArray(item?.unlockedTiers) && item.unlockedTiers.length > 0).length,
     quests: completedQuests.length,
+    history: Array.isArray(state.history) ? state.history.length : 0,
+    coins: typeof state.coins === 'number' && Number.isFinite(state.coins) ? state.coins : 0,
+    inventory: Array.isArray(state.inventory) ? state.inventory.length : 0,
     updatedAt: typeof state.updatedAt === 'string' ? state.updatedAt : '',
   };
 }

@@ -19,6 +19,7 @@ import {
   migrateLegacyToV3,
 } from './localStateV3';
 import { BACKUP_EXTRA_KEYS } from './appBackup';
+import { LOCAL_WRITE_DEBOUNCE_MS } from './timingPolicy';
 import type { AppStateV3 } from '../types/appState';
 
 const DB_NAME = 'sinevia-db';
@@ -315,7 +316,7 @@ export function saveStateV3(state: AppStateV3, options: SaveStateV3Options = {})
     reportStorageError('idb');
     return;
   }
-  const delay = options.delayMs ?? 600;
+  const delay = options.delayMs ?? LOCAL_WRITE_DEBOUNCE_MS;
   writeQueue.set(STATE_STORAGE_KEY, state, delay);
   writeBootSnapshotFromState(state);
   if (options.backup && shouldWriteDailyBackup()) {

@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   Users, UserPlus, Check, X, Star, Plus, Trash2, Film, Tv, Send,
@@ -413,6 +414,7 @@ export default function ChatHubModal({
   onSendProfileMediaCard,
   onMessagesRead,
 }: ChatHubModalProps) {
+  useOverlayRegistration();
   const [hubTab, setHubTab] = useState<'direct' | 'group'>('direct');
   const [hubActiveChat, setHubActiveChat] = useState<{
     id: string;
@@ -1507,17 +1509,17 @@ export default function ChatHubModal({
                 </div>
               ) : (
                 <>
-                  <div className="h-16 border-b border-ink-800 bg-ink-900/40 flex items-center justify-between pl-3 sm:pl-5 pr-14 sm:pr-16 shrink-0 relative">
+                  <div className="h-12 sm:h-16 border-b border-ink-800 bg-ink-900/40 flex items-center justify-between pl-3 sm:pl-5 pr-14 sm:pr-16 shrink-0 relative">
                     <button
                       onClick={() => setHubActiveChat(null)}
-                      className="md:hidden p-2.5 min-h-11 min-w-11 mr-1 rounded-xl bg-ink-950/80 border border-ink-800 text-ink-300 flex items-center justify-center shrink-0"
+                      className="md:hidden p-2 min-h-11 min-w-11 mr-1 rounded-lg bg-ink-950/80 border border-ink-800 text-ink-300 flex items-center justify-center shrink-0"
                       title="Sohbet listesine dön"
                     >
-                      <ArrowLeft size={18} />
+                      <ArrowLeft size={16} />
                     </button>
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center font-black shrink-0 ${
+                        className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center font-black shrink-0 ${
                           hubActiveChat.type === 'group'
                             ? 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30'
                             : 'bg-ink-800 text-emerald-400'

@@ -4,7 +4,7 @@ Sinevia, film ve dizi koleksiyonunu tek bir yerde tutmak; izleme sürecini kayde
 
 Uygulama tamamen tarayıcıda çalışır; veriler önce yerel olarak saklanır, istenirse Supabase üzerinden buluta senkronize edilir. Böylece çevrimdışı kullanım, hızlı açılış ve çoklu cihaz desteği bir arada sunulur.
 
-> **Sürüm:** 5.7
+> **Sürüm:** 5.8
 >
 > **Uygulama kökü:** `project/`
 >
@@ -14,7 +14,9 @@ Uygulama tamamen tarayıcıda çalışır; veriler önce yerel olarak saklanır,
 
 > **İlk 5 dakika:** 1) **Filmler → Ekle** ile bir yapım ekleyin. 2) İzlerken **başlatın**, bitirince **puanlayın** (0,5 adım). 3) **Ayarlar → Tam Yedekle / Geri Yükle** ile JSON yedeği indirin. 4) **Ayarlar → Geçmiş Arşivi** ile 365 günden eski kayıtları özetleyerek arşivleyin.
 
-> **Son doğrulama (5.4):** `npm run typecheck` 0 hata · 48 test dosyası / 690 testin tamamı geçti · `npm run build` başarılı.
+> **Son doğrulama (5.8):** `npm run verify` başarılı — sürüm ve doküman envanteri tutarlı · `npm run typecheck` 0 hata · 53 test dosyası / 715 testin tamamı geçti · `npm run build` başarılı.
+
+> **5.8 yenilikleri:** Standart 5 kademeli puan bantları (`rating.ts`: Başyapıt / Çok İyi / İyi / Orta / Düşük + Puanlanmadı; renkler Geçmiş sekmesiyle aynı) · tek toplu puanlama kredi politikası (`bulkCreditPolicy.ts`) · arşiv son normal izleme ve epoch koruması (`archiveEpoch`, `mergeForks`) · yıl alanı daima metin (`normalizeYear`) · merkezi zamanlama sabitleri (`timingPolicy.ts`) · `UiOverlayContext` ile modal/overlay sayacı · Ana Sayfa “İzlemeye Devam Et” (en fazla 3 dizi, en son izlenen solda; eksik bölüm geri yükleme) · Rewatch önceki izleme özeti · arşiv yıl/topRated önizlemesi · seçici yedek geri yükleme · Filmler/Geçmiş isimli filtre ön ayarları (en fazla 5) · çakışma modalında insan okur fark cümlesi + geçmiş/coin/envanter sayıları · geri alınan DNF otopsisi (`lastRevivedAutopsy`).
 
 ---
 
@@ -88,14 +90,14 @@ Kullanıcı deneyimi; XP, seviye, rütbe, başarımlar, SineCoin ekonomisi, paza
 | Katman | Teknoloji / Sürüm |
 |---|---|
 | Arayüz | React `18.3.1` + TypeScript `5.5.3` |
-| Build | Vite `5.4.2` |
+| Build | Vite `5.4.8` |
 | Stil | Tailwind CSS `3.4.1`, PostCSS `8.4.35`, Autoprefixer `10.4.18` |
 | Durum | React Context + `useReducer` |
 | Yerel depolama | IndexedDB (`sinevia-db`) + localStorage |
 | Bulut | Supabase (`@supabase/supabase-js` `2.57.4`) — PostgreSQL, RPC, Storage |
 | PWA | `vite-plugin-pwa` `1.3.0`, Workbox, `push-sw.js`, `update-sw.js` |
 | İkonlar | `lucide-react` `0.446.0` |
-| Test | Vitest `2.1.9` — 48 dosya / 690 test |
+| Test | Vitest `2.1.9` - 53 dosya / 715 test |
 | Lint | ESLint `9.9.1`, `typescript-eslint` `8.3.0` |
 | AI | Google Gemini API (`gemini-3.6-flash`) |
 | Medya verisi | TMDB API |
@@ -115,25 +117,38 @@ npm run build        # Üretim derlemesi (dist/)
 npm run preview      # Üretim derlemesini önizleme
 npm run typecheck    # TypeScript kontrolü (tsc --noEmit)
 npm run lint         # ESLint
-npx vitest run       # Tüm testler (48 dosya / 690 test)
+npm test             # Tüm testler (53 dosya / 715 test)
+npm run test:watch   # Watch modunda testler
+npm run check:docs   # README modül/envanter doğrulaması
+npm run verify       # Tüm doğrulamalar (tek sürüm etiketiyle)
 npm run push:setup   # VAPID anahtarlarını üretir (scripts/push-setup.mjs)
 ```
 
 ### Build Notları
 
-- `npm run build`, önce `npm run check:version` (sürüm tutarlılığı) ardından Vite derlemesini çalıştırır. Tip kontrolü için ayrıca `npm run typecheck` çalıştırılmalıdır.
+- `npm run build`, önce `npm run sync:version` ve `npm run check:version` (sürüm tutarlılığı) ardından Vite derlemesini çalıştırır. Tip kontrolü için ayrıca `npm run typecheck` çalıştırılmalıdır.
 - Vite `manualChunks` ile `vendor-react`, `vendor-supabase`, `vendor-icons` ve `vendor` paketleri ayrılır.
 - Build sırasında `src/lib/appVersion.ts` içindeki `APP_VERSION` okunarak `dist/version.json` üretilir. Uygulama güncelleme kontrolü bu dosyayı kullanır.
 
 ### Test Komutları
 
 ```bash
-npx vitest run                              # Tüm testler
+npm test                                    # Tüm testler (vitest run)
+npm run test:watch                          # Watch modu (vitest)
 npx vitest run src/test/syncEngine.test.ts  # Tek dosya
 npx vitest run src/test/rewatch.test.ts     # Rewatch testleri
 ```
 
-> Not: `package.json` içinde ayrı bir `test` script'i yoktur; Vitest doğrudan `npx vitest` ile çalıştırılır.
+> Not: `package.json` içinde standart `test` (`vitest run`) ve `test:watch` (`vitest`) kısayolları tanımlıdır; CI ve yerel doğrulama için `npm run verify` kullanılabilir.
+
+### Sürüm ve Doküman Kontrolü
+
+- Tek sürüm kaynağı `src/lib/appVersion.ts` içindeki `APP_VERSION` değeridir.
+- `npm run sync:version`, README sürüm başlığı, doğrulama satırı, `APP_VERSION` örnekleri ve kapanış sürümü ile `package.json` / `package-lock.json` sürümlerini yazar.
+- `npm run check:version`, bu konumların tamamını tek sürüm kaynağıyla karşılaştırır; README başlığı, doğrulama satırı, `APP_VERSION` referansı, kapanış sürümü veya paket sürümlerinden biri farklıysa hata verir.
+- `npm run check:docs`, `src/lib` modül sayısını ve modül tablosundaki dosya listesini gerçek dosyalarla; ayrıca README’deki sayfa, bileşen (TSX/CSS), hook ve test dosyası sayılarını doğrular.
+- `npm run verify`, `check:version → check:docs → typecheck → test → build` adımlarını `[v5.7]` gibi tek sürüm etiketiyle çalıştırır; herhangi bir adım başarısız olursa çıkış kodu 1 döner.
+- Doğrulama çıktıları aynı etiketi kullanır (`[v5.7] Sürüm tutarlı`, `[v5.7] Doküman envanteri tutarlı`, `[v5.7] Doğrulama tamamlandı`).
 
 ---
 
@@ -259,8 +274,9 @@ Alt navigasyon/sidebar üzerinden erişilen 11 sekme:
 
 ### Layout ve Global Arama
 
-- Masaüstünde sabit sidebar, mobilde alt navigasyon ve tam menü birlikte kullanılır.
-- Mobil alt barda 6 ana sekme bulunur: Filmler, Diziler, Sinevia Ağı, Pazar, Başarımlar, Ayarlar. Geçmiş gibi diğer sekmeler tam menüden açılır.
+- Masaüstünde sabit sidebar, mobilde kompakt üst bar (3rem), alt navigasyon ve tam menü birlikte kullanılır.
+- Mobil alt barda 5 sekme bulunur: Ana Sayfa, Filmler, Diziler, Pazar ve Menü. Diğer sekmeler (Sinevia Ağı, Haftalık Plan, Geçmiş, Başarımlar, İstatistik, AI Asistan, Ayarlar) tam menüden açılır.
+- Mobil kompakt görünüm: alt bar 52px yüksekliğinde ve 16px ikon / 9px etiket kullanır; üst bar kontrolleri 32px, menü öğeleri 12px yazı ve 16px ikonla gösterilir. `index.css` içindeki `max-width: 639px` kuralları sekmeleri (36px), butonları (36px; küçük 30px, büyük 38px), girişleri (38px), başlıkları, kart boşluklarını ve dokunma hedeflerini (36px) kompaktlaştırır; `sm:` / `md:` masaüstü ölçüleri korunur. Ana sayfa hero, ayarlar tutorial kartı, pazar tanıtım modalı, ağ profil avatarı ve sohbet başlığı da mobilde küçültülmüştür.
 - `Layout.tsx`, ekranı kaplayan bir modal açıldığında alt barı `MutationObserver` ile algılayıp gizler.
 - Global arama (`/` kısayolu veya arama butonu) şu gruplarda sonuç üretir:
   - **Sayfa İçi:** `SEARCH_ACTIONS` ile tanımlı hızlı aksiyonlar.
@@ -293,7 +309,8 @@ Alt navigasyon/sidebar üzerinden erişilen 11 sekme:
 - **Hızlı izleme:** Orijinal süreden kısa bitirme `actualRuntime < runtime` olarak kaydedilir.
 - **Duraklatma/iptal:** `startedAt` temizlenir; süre kaydı oluşmaz.
 - **Yeniden izleme:** `rewatchStartedAt`, `rewatchCount` ve geçmiş kayıtları ile yönetilir.
-- **DNF:** `abandoned`, `abandonedAt`, `abandonedProgress`, `autopsyReasons`, `autopsyNote`.
+- **DNF:** `abandoned`, `abandonedAt`, `abandonedProgress`, `autopsyReasons`, `autopsyNote`. Geri alınınca (`reviveMedia`) aktif alanlar temizlenir, otopsi bilgisi `lastRevivedAutopsy` alanına taşınır; Geçmiş/Detay'da “İptal edilen DNF” etiketi ve notu gösterilir.
+- **Ana Sayfa “İzlemeye Devam Et”:** En fazla 3 dizi gösterir; en son izlenen en solda olacak şekilde yeniden eskiye sıralanır. Kartlarda sıradaki bölüm, ilerleme yüzdesi ve `deletedEpisodes` için “X eksik bölüm · Eksikleri Bul” (`restoreEpisodes`) bulunur; uygun dizi yoksa bölüm gizlenir.
 - **Kalibrasyon:** `calibratedScore`, `duelCount`, `duelWins`, `duelLosses`, `duelOpponents`, `calibrationChanges`.
 
 ### Filtreleme ve Sıralama
@@ -302,6 +319,7 @@ Alt navigasyon/sidebar üzerinden erişilen 11 sekme:
 - Tür, koleksiyon ve izlenme durumu filtreleri.
 - İzlenme durumu modları: tümü, izlenenler, izlenmeyenler, geçmiş izlemeler.
 - Sıralama modları: eklenme, başlık, yıl, puan, süre, izlenme tarihi.
+- **İsimli filtre ön ayarları (5.8):** Filmler ve Geçmiş sayfalarında mevcut filtre kombinasyonu adlandırılarak `localStorage`'a kaydedilir (kapsam başına en fazla 5), uygulanır ve silinir (`filterPresets.ts`).
 - “En İyi 6” ve “En Kötü 6” listeleri istatistik sayfasında ayrıca hesaplanır.
 
 ### Önemli Alanlar
@@ -310,7 +328,7 @@ Alt navigasyon/sidebar üzerinden erişilen 11 sekme:
 interface Movie {
   id: string;
   title: string;
-  year: number;
+  year: string; // YearValue; sayısal eski yıllar migrasyonda normalizeYear ile metne çevrilir
   genres: string[];
   collectionId?: string;
   runtime?: number;
@@ -366,9 +384,11 @@ interface Movie {
 ### Toplu Puanlama Kuralları
 
 - Toplu puanlama bölümleri **izlenmiş** olarak işaretler; hücreler dolar ve sonraki sezonun ilk bölümü açılır.
+- Toplu puanlama **tek bir değerlendirme** sayılır (`totalWatch` satırı = 1); `bulkCreditPolicy.ts` tek kaynaktır.
+- Kapsam kredisi: sezon = `1`, dizi = `min(sezon sayısı, 5)` (`getBulkScopeCredit`).
 - Pazar sözleşmelerinde toplu puanlama **0 kredi** sayılır.
-- İzleme süresi başarımlarında toplu puanlama **0 dakika** sayılır.
-- İzleme sayısı başarımlarında her toplu puanlama **1 izleme** sayılır.
+- Bölüm ve resmi süre metriklerine katkı **0**'dır (`getBulkEpisodeCredit`, `getBulkOfficialMinutesCredit`).
+- Tahmini süre katalog süresinin `%25`'i (`estimateBulkRuntimeMinutes`) yalnızca bilgi amaçlıdır; istatistikte “tahmini” etiketiyle gösterilir, resmi süreye dahil değildir.
 - Puanlama tabanlı başarımlarda (10 puan, 9+ puan vb.) her toplu puanlama **1 kez** sayılır.
 - Geçmiş kaydı `ratingScope: 'season' | 'series'`, `bulkRating: true` ve `bulkRuntimeMinutes` ile işaretlenir.
 
@@ -401,6 +421,7 @@ Davranış kuralları:
 ### Temel Puanlama
 
 - Ölçek: **0,5 – 10**, 0,5 adımlarla. (Uygulama: `src/lib/rating.ts`'teki `roundHalfRating` JSDoc'u.)
+- **Standart puan bantları (5.8, tek kaynak `RATING_BANDS`):** `10` → **Başyapıt** (mavi) · `8.0–9.9` → **Çok İyi** (yeşil) · `5.5–7.9` → **İyi** (sarı) · `3.5–5.4` → **Orta** (turuncu) · `1.0–3.4` → **Düşük** (kırmızı) · `<1` / tanımsız → **Puanlanmadı** (ink). Renkler Geçmiş sekmesindeki `ratingBgClass` paletiyle birebirdir; `utils.ratingBgClass` / `ratingBorderClass` ve istatistik/Ağ etiketleri (`8+ Yüksek Puanlılar`) bu tablodan üretilir.
 
 ### Detaylı Kriter Puanlama
 
@@ -445,8 +466,9 @@ Davranış kuralları:
 ### Cooldown
 
 - Sabit: `REWATCH_COOLDOWN_MS = 30 gün`.
-- `getRewatchCooldown(history, movieId, now)` yalnızca **normal** izleme kayıtlarına bakar; `isRewatch` ve `isPastWatch` kayıtları cooldown başlatmaz.
-- Son normal izlemenin `watchedAt` tarihinden itibaren 30 gün beklenir. Son normal izleme arşivlenmişse canlı listede görünmediğinden bekleme uygulanmaz.
+- `getRewatchCooldown(history, movieId, now, archivedStats)` yalnızca **normal** izleme kayıtlarına bakar; `isRewatch` ve `isPastWatch` kayıtları cooldown başlatmaz.
+- Son normal izlemenin `watchedAt` tarihinden itibaren 30 gün beklenir. Arşivlenmiş son normal izleme (`ArchivedStats.lastNormalWatchAt` / `lastNormalWatchByMovie`) da hesaba katılır; sonuç `fromArchive: true` döner.
+- Arayüzde bekleme nedeni ve “Son izleme X gün önce (arşiv kaydı)” bilgisi gösterilir.
 - Film yalnızca past watch olarak kaydedilmişse (normal izleme yoksa) beklemeden tekrar izlenebilir.
 
 ### Kayıt Modeli
@@ -483,7 +505,8 @@ Davranış kuralları:
 - Rewatch kartındaki `N. izleme` düğmesine tıklanınca canlı izleme geçmişi (tarih + puan) açılır; orijinal arşivdeyse özet satırı eklenir.
 - `HistoryPage` filtre panelinde `Tekrar izlemeler · N` çipi yalnızca rewatch kayıtlarını gösterir.
 - `MediaDetailModal` rewatch bağlamında önceki puanı yeni puanın altında gösterir; orijinal kayıt arşivde olsa bile bulur.
-- Çözümleme sırası (`resolvePreviousWatch`): `previousWatchRating` → `rewatchOfId` bağlı kayıt → aynı filmin önceki canlı kaydı → arşiv `topRated` → `movie.originalRating`.
+- Çözümleme sırası (`resolvePreviousWatch`): `previousWatchRating` → `rewatchOfId` bağlı kayıt → aynı filmin önceki canlı kaydı → arşiv `topRated` → `movie.originalRating`. Sonuç puan, tarih, not ve `reviewTags` taşır.
+- Rewatch bağlamında “Önceki İzleme Özeti” kartı puan/tarih/not/etiketleri gösterir; arşiv kaydında ayrıntı yoksa “Arşivde ayrıntı yok” yazılır.
 
 ### Başarım
 
@@ -565,7 +588,9 @@ interface WatchHistoryItem {
 - **Ne tutulur:** Yıl bazında `current` / `past` toplamları (kayıt sayıları, puan histogramı/ortalamaları, türler, gün/saat dağılımı, not/etiket/kriter özetleri), yılın en yüksek puanlı en fazla 6 kaydı (`topRated`) ve başarım sayaçları (`ArchivedActivity`). `ArchivedStats` içinde `archivedIds` tekrar saymayı önler.
 - **Ne kaybolur:** Arşivlenen ham kayıtlar (tek tek not metni, ayrıntılı kriter puanları, tam zaman damgası, tekrar izleme satırları) Geçmiş listesinden çıkar. Film/dizi kütüphanesindeki güncel puan, not, etiket ve detaylar korunur. Ham kayıtların geri dönüşü için tek yol arşiv öncesi JSON yedeğidir.
 - **Korunan kenar durumlar:** Geçersiz tarihli ve 2010 öncesi kayıtlar korunur. Kalan bir kaydın `rewatchOfId` ile bağlı olduğu eski kayıt arşivlenmez. `buildHistoryArchive` aynı `cutoff` ve `archivedIds` ile ikinci kez çalıştırıldığında toplamları çift saymaz.
-- **Bulut birleştirme:** Arşivli hesaplarda `mergeForks`, geçmişi cutoff öncesi elemeden birleştirir; cihaza özgü eski kayıtlar ve rewatch zincirleri kaybolmaz. Eski sürümdeki istemciler arşivlenmiş kayıtları geri gönderebileceği için tüm cihazlar güncel olmalıdır.
+- **Bulut birleştirme:** Arşivli hesaplarda `mergeForks`, geçmişi cutoff öncesi elemeden birleştirir; cihaza özgü eski kayıtlar ve rewatch zincirleri kaybolmaz. `archiveEpoch` daha eski olan cihazdan gelen cutoff öncesi kayıtlar kabul edilmez; tombstone'lar korunur.
+- **Önizleme:** Arşiv modalı yıl bazlı kayıt sayıları (`years`) ve en yüksek puanlı `topRated` kayıtları gösterir.
+- **DNF otopsisi:** Geri alınan DNF bilgisi (`lastRevivedAutopsy`) film/dizi üzerinde korunur; Geçmiş ve Detay'da “İptal edilen DNF” etiketi/notu görünür.
 - **Başarımlar:** `applyAchievements`, arşiv `activity` sayaçlarını canlı geçmişe ekler; böylece eski kayıtlar silindiğinde kazanılmış kademeler geri alınmaz. Arşivlenmiş kayıtlar `archivedStats` + `historyArchiveCutoff` + `lastHistoryArchiveAt` alanlarıyla senkronize edilir.
 
 ---
@@ -1098,6 +1123,8 @@ Kategoriler: `xp`, `level`, `movies`, `past_movies`, `episodes`, `achievements`,
 - Saat, cihaz kimliği, tema, eğitim durumu, market sayaçları çakışma nedeni değildir.
 - `CloudConflictModal` seçenekleri: `cloud`, `local`, `merge`, `later`.
 - Aynı cihazdan gelen çakışmalarda daha yeni taraf otomatik kazanır.
+- Çakışma modalı üstte insan okur fark cümlesi gösterir; özet modeli film, dizi, geçmiş, SineCoin, envanter, XP, seviye, başarım ve görev sayılarını içerir (`SyncSnapshotSummary` / `buildSyncSummary`). Birleştirme seçeneği kayıtların silinmediğini açıklar.
+- `UiOverlayContext` açık modal/overlay sayısını tutar; `useDialogA11y` otomatik kayıt yapar, kısayollar ve alt bar bu sayacı kullanır (DOM `MutationObserver` yok).
 
 ### Birleştirme Kuralları
 
@@ -1194,7 +1221,7 @@ Kategoriler: `xp`, `level`, `movies`, `past_movies`, `episodes`, `achievements`,
 - `notifyFriendRequests`
 - `notifyLists`
 - Sunucu kopyası `network_notification_prefs` tablosunda tutulur.
-- Görünür sekmede 45 saniyede bir mesaj/arkadaşlık/öneri yoklaması yapılır (`Notification.permission === 'granted'` şartıyla).
+- Görünür sekmede 5 dakikada bir (`NOTIFICATIONS_POLL_MS = 300000`; `src/lib/timingPolicy.ts`) mesaj/arkadaşlık/öneri yoklaması yapılır (`Notification.permission === 'granted'` şartıyla).
 - Uygulama kapalı/arka plandayken Web Push devreye girer.
 
 ---
@@ -1287,11 +1314,11 @@ Kriter silme, bu tarayıcıdan çıkış, etiket silme, ağdan çıkış, cihaz 
 
 - `name`: “Sinevia - Sinema Takip”
 - `short_name`: “Sinevia”
-- `description`: “Kişisel ve yerel sinema kütüphaneniz”
+- `description`: “Film ve dizi günlüğün; izleme geçmişin, puanların, görevlerin ve koleksiyonların tek yerde.”
 - `lang`: `tr`
 - `theme_color` / `background_color`: `#090a0f`
 - `display`: `standalone`
-- `orientation`: `portrait`
+- `orientation`: `any`
 - `start_url` / `scope` / `id`: `/`
 - İkonlar: `sini.svg` (any + maskable), `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`.
 
@@ -1329,6 +1356,7 @@ Kriter silme, bu tarayıcıdan çıkış, etiket silme, ağdan çıkış, cihaz 
 - Yedek `history` (son 365 gün) ile birlikte `archivedStats`, `historyArchiveCutoff`, `lastHistoryArchiveAt` alanlarını da taşır; arşiv öncesi alınan yedek ham eski kayıtları geri getirebilir.
 - `buildBackupPayload` / `parseBackupPayload` doğrulama yapar.
 - Geri yükleme `importData` ile yapılır; geçersiz şema reddedilir.
+- **Seçici geri yükleme (5.8):** Dosya seçildiğinde `previewBackupSections` ile Filmler / Diziler / Geçmiş / Ayarlar bölüm sayıları önizlenir; kullanıcı bölüm seçer ve `mergeSelectiveBackupCore` mevcut kayıtları silmeden yalnızca eksik kimlikleri ekler (aynı kimlikte yerel kopya korunur, ayarlar seçildiyse bilinen ayar alanları uygulanır).
 
 ### Otomatik Yedek
 
@@ -1602,23 +1630,26 @@ archiveHistory, isHistoryArchiveOpen, openHistoryArchive, closeHistoryArchive
 
 ## Modül Referansı
 
-`src/lib` altındaki 47 modül:
+`src/lib` altındaki 53 modül (sayı ve tablo `npm run check:docs` ile doğrulanır):
 
 | Modül | Sorumluluk |
 |---|---|
 | `achievements.ts` | 89 başarım, 339 kademe, kategori/ikon/illüstrasyon |
 | `actionBridge.ts` | Dış aksiyon URL şablonları, placeholder çözümleme |
-| `appBackup.ts` | Tam yedek oluşturma/okuma, ek veriler |
-| `appVersion.ts` | `APP_VERSION = '5.7'` |
+| `appBackup.ts` | Tam yedek oluşturma/okuma, ek veriler, seçici geri yükleme önizleme/birleştirme |
+| `appVersion.ts` | `APP_VERSION = '5.8'` |
+| `bulkCreditPolicy.ts` | Toplu puanlama kredi politikası: kapsam kredisi, 0 bölüm/süre katkısı, %25 tahmini süre |
 | `calibrationEngine.ts` | Düello eşleşme, Elo, anomali tespiti |
 | `catalogLogic.ts` | Arama, filtreleme, sıralama |
+| `clipboard.ts` | Pano kopyalama (`copyTextToClipboard`) ve fallback |
 | `coins.ts` | SineCoin defteri, ödüller, envanter yardımcıları |
 | `contractLogic.ts` | Pazar sözleşmesi ilerleme/süre hesabı |
 | `contracts.ts` | 67 sözleşme tanımı, metrikler, nadirlik |
 | `dnaLogic.ts` | DNA sentezleme algoritması |
 | `edgeApi.ts` | `tmdbGet` / `geminiGenerate`; Edge Function proxy çağrıları |
 | `featureFlags.ts` | `syncMergeV2`, `historyArchive` gibi özellik bayrakları |
-| `historyArchive.ts` | 365 günlük arşiv oluşturma, yıllık özet, kapsam seçimi ve kesim filtresi |
+| `filterPresets.ts` | Filmler/Geçmiş isimli filtre ön ayarları (`localStorage`, en fazla 5) |
+| `historyArchive.ts` | 365 günlük arşiv oluşturma, yıllık özet, kapsam seçimi, kesim filtresi, epoch ve son normal izleme |
 | `historyArchivePrompt.ts` | Arşiv hatırlatmasının cihazda kapatılması/açılması (`localStorage`) |
 | `installPrompt.ts` | PWA kurulum sinyali |
 | `levelRewards.ts` | Seviye kilometre taşı ödülleri |
@@ -1635,10 +1666,10 @@ archiveHistory, isHistoryArchiveOpen, openHistoryArchive, closeHistoryArchive
 | `questLogic.ts` | Görev tamamlama değerlendirmesi |
 | `quests.ts` | 65 görev tanımı |
 | `rankTiers.ts` | 10 rütbe ve SVG amblem |
-| `rating.ts` | 0,5 adımlı yuvarlama, puan renk sınıfları (`ratingBgClass`) |
+| `rating.ts` | 0,5 adımlı yuvarlama, standart 5 bant + puanlanmadı (`RATING_BANDS`, `getRatingBand`, renk/isim Geçmiş paletiyle aynı) |
 | `reducerActions.ts` | Legacy içe aktarma reducer yardımcıları |
 | `renderProbe.ts` | Render sayacı (geliştirme) |
-| `rewatch.ts` | 30 gün cooldown, önceki izleme puanı çözümleme (`resolvePreviousWatch`) |
+| `rewatch.ts` | 30 gün cooldown (arşiv son normal izleme dahil), önceki izleme puan/not/etiket çözümleme (`resolvePreviousWatch`) |
 | `selectorHooks.ts` | Memoize edilmiş seçiciler |
 | `selectors.ts` | Film/dizi/geçmiş filtre ve sıralama |
 | `shortcuts.ts` | Kısayol tanımı, çakışma, kayıt |
@@ -1649,10 +1680,13 @@ archiveHistory, isHistoryArchiveOpen, openHistoryArchive, closeHistoryArchive
 | `syncContract.ts` | Hash, envelope, revizyon |
 | `syncEngine.ts` | Meta-first senkron motoru |
 | `syncMerge.ts` | Tombstone ve birleştirme |
+| `themeColor.ts` | Aktif temaya göre PWA `theme-color` seçimi (`getThemeColor`) |
+| `timingPolicy.ts` | Merkezi zamanlama sabitleri (yerel yazma, bulut senkron, bildirim/ağ yoklaması, önbellek) ve görünürlük yardımcıları |
 | `tmdb.ts` | TMDB arama/detay çağrıları (`edgeApi` → `tmdb-proxy`) |
 | `utils.ts` | `uid`, normalize, tarih, rating renkleri, log kuyruğu |
 | `xp.ts` | Seviye eğrisi |
 | `xpLedger.ts` | XP defteri, idempotency, migrasyon |
+| `year.ts` | Yıl normalizasyonu (`normalizeYear`, `normalizeYearFields`; 1800–2200 tam sayı, geçersiz → `''`) |
 
 ---
 
@@ -1662,15 +1696,15 @@ archiveHistory, isHistoryArchiveOpen, openHistoryArchive, closeHistoryArchive
 
 `HomePage`, `MoviesPage`, `SeriesPage`, `NetworkPage`, `WeeklyPlanPage`, `HistoryPage`, `AchievementsPage`, `MarketPage`, `StatsPage`, `SettingsPage`, `AIPage`, `AcademyPage`.
 
-### Bileşenler (41 TSX + 3 CSS)
+### Bileşenler (46 TSX + 3 CSS)
 
-**Modallar:** `AbandonModal`, `AddMovieModal`, `AddSeriesModal`, `AgentProfileModal`, `BulkAddModal`, `CalibrationDuelModal`, `ChatHubModal`, `CloudConflictModal`, `ConfirmDialog`, `DnaSynthesizerModal`, `EditMovieModal`, `EditSeriesModal`, `HistoryArchiveModal`, `MediaDetailModal`, `MigrationWizardModal`, `NetworkAuthModal`, `PickModal`, `RatingModal`, `RecommendationModals`, `SeasonCompleteModal`, `SendRecommendationModal`, `ShareImportModal`, `ShowcaseEditorModal`, `WrappedModal`.
+**Modallar:** `AbandonModal`, `AddMovieModal`, `AddSeriesModal`, `AgentProfileModal`, `BulkAddModal`, `CalibrationDuelModal`, `ChatHubModal`, `CloudConflictModal`, `ConfirmDialog`, `DnaSynthesizerModal`, `EditMovieModal`, `EditSeriesModal`, `HistoryArchiveModal`, `MediaDetailModal`, `MigrationWizardModal`, `NetworkAuthModal`, `PickModal`, `RatingModal`, `RecommendationModals`, `SeasonCompleteModal`, `SelectiveRestoreModal`, `SendRecommendationModal`, `ShareImportModal`, `ShowcaseEditorModal`, `WrappedModal`.
 
-**Paneller ve diğerleri:** `AchievementToasts`, `AppErrorBoundary`, `CoinGainOverlay`, `CoinPill`, `ContractCelebrationOverlay`, `ErrorScreen`, `InstallAppCard`, `Layout`, `LevelUpModal`, `MarketArtwork`, `PaginationBar`, `QuestBoard`, `ShortcutsPanel`, `TitleGallery`, `Toasts`, `XpGainOverlay`, `XpLedgerTab`.
+**Paneller ve diğerleri:** `AchievementToasts`, `AppErrorBoundary`, `CoinGainOverlay`, `CoinPill`, `ConnectionStatusStrip`, `ContractCelebrationOverlay`, `EmptyState`, `ErrorScreen`, `InstallAppCard`, `Layout`, `LevelUpModal`, `MarketArtwork`, `PageHeader`, `PaginationBar`, `QuestBoard`, `ShortcutsPanel`, `TabBar`, `TitleGallery`, `Toasts`, `XpGainOverlay`, `XpLedgerTab`.
 
 **CSS:** `ai-premium.css`, `movies-premium.css`, `network-premium.css`.
 
-### Hook'lar (5)
+### Hook'lar (7)
 
 | Hook | Görev |
 |---|---|
@@ -1679,6 +1713,8 @@ archiveHistory, isHistoryArchiveOpen, openHistoryArchive, closeHistoryArchive
 | `useLazyImageActivator` | Görünür olunca poster yükleme |
 | `useInstallSignal` | PWA kurulum sinyali |
 | `usePagination` | 50/100 sayfa boyutu, sayfa sınırlama, filtre değişince 1. sayfaya dönüş |
+| `useDialogA11y` | Modal erişilebilirliği: Esc ile kapatma, odak tuzağı ve odak geri yükleme |
+| `useOnlineStatus` | Tarayıcının çevrimiçi/çevrimdışı durumunu izler |
 
 ### Tutorial Bileşenleri
 
@@ -1810,8 +1846,8 @@ Detaylı belge: `project/docs/sync-contract.md`.
 
 ### Özet
 
-- **48 test dosyası**
-- **690 test**
+- **53 test dosyası**
+- **715 test**
 - Tümü geçiyor.
 
 ### Kapsam Alanları
@@ -1834,10 +1870,11 @@ Detaylı belge: `project/docs/sync-contract.md`.
 | XP | `xp*.test.ts` |
 | Sözleşmeler | `coinsMarket.test.ts` |
 | Çakışma modalı | `cloudConflictModal.test.tsx` |
+| 5.8 politikaları | `v58Features.test.ts` (puan bantları, yıl, zamanlama, toplu kredi, overlay, filtre ön ayarı, seçici yedek, arşiv epoch/cooldown, DNF otopsisi, çakışma özeti) |
 
 ### Not
 
-Sayılar bu depodaki güncel test dosyalarına göre doğrulanmıştır (`48 dosya / 690 test`). Test eklenip çıkarıldığında bu bölüm ve üstteki “Son doğrulama” satırı birlikte güncellenmelidir.
+Test dosyası sayısı ve diğer statik envanterler `npm run check:docs` ile otomatik doğrulanır; toplam test sayısı `npm test` çıktısına göre doğrulanmıştır (`53 dosya / 715 test`). Test eklenip çıkarıldığında bu bölüm ve üstteki “Son doğrulama” satırı birlikte güncellenmelidir. `npm test` standart test komutudur.
 
 ---
 
@@ -1859,12 +1896,12 @@ project/
 │   │   ├── NetworkAuthContext.tsx
 │   │   └── slices.ts
 │   ├── pages/                  # 12 sayfa
-│   ├── components/             # 41 TSX + 3 CSS
-│   ├── lib/                    # 47 modül
-│   ├── hooks/                  # 5 hook
+│   ├── components/             # 46 TSX + 3 CSS
+│   ├── lib/                    # 53 modül
+│   ├── hooks/                  # 7 hook
 │   ├── tutorial/               # Tutorial/Akademi bileşenleri
 │   ├── styles/                 # animations.css
-│   └── test/                   # 48 test dosyası
+│   └── test/                   # 53 test dosyası
 ├── public/
 │   ├── images/
 │   ├── sini.svg
@@ -1901,9 +1938,12 @@ project/
 ├── scripts/
 │   ├── build-schema.mjs        # schema/ → schema.sql
 │   ├── check-version.mjs       # sürüm tutarlılığı
+│   ├── check-docs.mjs          # README envanteri doğrulaması
 │   ├── cleanup-supabase-storage.mjs
 │   ├── delete-legacy-archives.js
-│   └── push-setup.mjs
+│   ├── push-setup.mjs
+│   ├── sync-version.mjs        # sürümü dosyalara senkronize eder
+│   └── verify.mjs              # tüm doğrulamaları sürüm etiketiyle çalıştırır
 ├── index.html
 ├── vite.config.ts
 ├── tailwind.config.js
@@ -1975,7 +2015,8 @@ project/
 
 ### Testler Başarısız
 
-- `npm install` sonrası `npx vitest run` çalıştırın.
+- `npm install` sonrası `npm test` çalıştırın; tüm doğrulama akışı için `npm run verify` kullanın.
+- Sürüm veya README envanteri tutarsızsa `npm run check:version` ve `npm run check:docs` çıktısındaki dosya/satır bilgisini kontrol edin.
 - Node.js sürümünün Vite 5 ile uyumlu olduğundan emin olun.
 - Ortam değişkenleri testlerde mock'lanır; gerçek anahtar gerekmez.
 
@@ -1991,4 +2032,4 @@ project/
 
 Özel proje. Tüm hakları saklıdır.
 
-Bu README, Sinevia 5.4 kaynak koduna göre hazırlanmıştır. Kod değiştiğinde ilgili bölümlerin güncellenmesi önerilir.
+Bu README, Sinevia 5.8 kaynak koduna göre hazırlanmıştır. Kod değiştiğinde ilgili bölümlerin güncellenmesi önerilir.

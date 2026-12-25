@@ -7,6 +7,7 @@ import {
   loadBindings,
 } from '../lib/shortcuts';
 import type { ShortcutActionId, ShortcutBindings } from '../lib/shortcuts';
+import { getOverlayCount } from '../context/UiOverlayContext';
 
 /** Eylem kimliği -> o eylem tetiklendiğinde çalışacak handler. */
 export type ShortcutHandlers = Partial<Record<ShortcutActionId, (event: KeyboardEvent) => void>>;
@@ -17,8 +18,8 @@ export type ShortcutHandlers = Partial<Record<ShortcutActionId, (event: Keyboard
  * (bkz. Layout'un modal algılayıcısı); bildirim toastları kullanmaz.
  */
 function isOverlayOpen(): boolean {
-  if (typeof document === 'undefined') return false;
-  return document.querySelector('.fixed.inset-0') !== null;
+  // v5.8 (B4): DOM sorgusu yerine merkezi overlay sayacı.
+  return getOverlayCount() > 0;
 }
 
 /**

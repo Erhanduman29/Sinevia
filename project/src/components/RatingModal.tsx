@@ -4,6 +4,7 @@ import { X, Star, Sparkles, SlidersHorizontal, StickyNote, Award, Flame, ThumbsU
 import { useApp, DEFAULT_REVIEW_TAGS, isPositiveTag } from '../context/AppContext';
 import { useTutorial } from '../context/TutorialContext';
 import { ratingBgClass } from '../lib/utils';
+import { getRatingBand } from '../lib/rating';
 import { handleImgFallback } from '../lib/selectors';
 import { calculateEloDelta, pickDuelPair } from '../lib/calibrationEngine';
 import type { Movie } from '../types';
@@ -19,6 +20,8 @@ interface RatingModalProps {
   allowPastWatch?: boolean;
   /** Dizi toptan puanı gibi film kalibrasyonu gerektirmeyen kullanımlar için. */
   disableCalibration?: boolean;
+  /** Modal üstünde gösterilecek bilgilendirme metni (örn. toplu puanlama politikası). */
+  infoText?: string;
   onRate: (rating: number, note: string, detailedRating?: Record<string, number>, reviewTags?: string[], isPastWatch?: boolean) => void;
   onClose: () => void;
 }
@@ -71,6 +74,7 @@ export default function RatingModal({
   initialIsPastWatch = false,
   allowPastWatch,
   disableCalibration = false,
+  infoText,
   onRate,
   onClose,
 }: RatingModalProps) {
@@ -262,46 +266,17 @@ export default function RatingModal({
   const activeScore = hoverRating !== null ? hoverRating : rating;
 
   const scoreMeta = useMemo(() => {
-    if (activeScore >= 9.5) {
-      return {
-        label: 'Kusursuz Başyapıt',
-        sub: 'Sinema tarihine geçecek efsanevi bir deneyim!',
-        icon: Award,
-      };
-    }
-    if (activeScore >= 8.5) {
-      return {
-        label: 'Muazzam Yapım',
-        sub: 'Kesinlikle izlenmesi gereken, üst düzey kalite.',
-        icon: Flame,
-      };
-    }
-    if (activeScore >= 7.0) {
-      return {
-        label: 'Çok İyi & Keyifli',
-        sub: 'Vaktine fazlasıyla değen, başarılı bir yapım.',
-        icon: ThumbsUp,
-      };
-    }
-    if (activeScore >= 5.0) {
-      return {
-        label: 'Ortalama / Çerezlik',
-        sub: 'Eksikleri olsa da kendini izlettiren standart yapım.',
-        icon: Meh,
-      };
-    }
-    if (activeScore >= 3.0) {
-      return {
-        label: 'Hayal Kırıklığı',
-        sub: 'Potansiyelini harcamış, ciddi kusurları olan bir yapım.',
-        icon: Frown,
-      };
-    }
-    return {
-      label: 'Tam Bir Felaket',
-      sub: 'Zaman kaybı, uzak durulması gereken bir deneyim.',
-      icon: Skull,
-    };
+    // A5: Puan bandı adları Geçmiş sekmesindeki standart tabloyla aynıdır.
+    const band = getRatingBand(activeScore);
+    const byBand = {
+      masterpiece: { sub: 'Sinema tarihine geçecek efsanevi bir deneyim!', icon: Award },
+      great: { sub: 'Kesinlikle izlenmesi gereken, üst düzey kalite.', icon: Flame },
+      good: { sub: 'Vaktine fazlasıyla değen, başarılı bir yapım.', icon: ThumbsUp },
+      average: { sub: 'Eksikleri olsa da kendini izlettiren standart yapım.', icon: Meh },
+      low: { sub: 'Potansiyelini harcamış, ciddi kusurları olan bir yapım.', icon: Frown },
+      unrated: { sub: 'Henüz puanlanmadı.', icon: Skull },
+    } as const;
+    return { label: band.label, ...byBand[band.id] };
   }, [activeScore]);
 
   const MetaIcon = scoreMeta.icon;
@@ -440,6 +415,12 @@ export default function RatingModal({
 
         {/* İÇERİK GÖVDESİ */}
         <div className="relative z-10 flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3.5 sm:p-6 space-y-4 sm:space-y-5">
+          {infoText && (
+            <div className="flex items-start gap-2 rounded-xl border border-azure-500/30 bg-azure-500/10 px-3 py-2.5 text-[11px] sm:text-xs text-azure-100 leading-snug">
+              <ShieldAlert size={15} className="text-azure-300 shrink-0 mt-0.5" />
+              <span>{infoText}</span>
+            </div>
+          )}
           {/* ÖNCEDEN İZLENDİ SEÇENEĞİ */}
           {canTogglePastWatch && (
             <button

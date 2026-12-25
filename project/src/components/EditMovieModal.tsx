@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useState } from 'react';
 import { X, Check, Clock, Link as LinkIcon, Boxes, Plus, History } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export default function EditMovieModal({ movie, onClose }: Props) {
+  useOverlayRegistration();
   const { data, editMovie, setMovieCollection, setMoviePastQueue, addCollection } = useApp();
   const [title, setTitle] = useState(movie.title);
   const [year, setYear] = useState(movie.year);

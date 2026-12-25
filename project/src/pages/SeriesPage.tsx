@@ -8,6 +8,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { useActions, useLibrary, useSettings } from '../context/slices';
 import { ratingBgClass, getNextUnwatchedEpisode, uid } from '../lib/utils';
+import { BULK_RATING_INFO_TEXT } from '../lib/bulkCreditPolicy';
 import { normalizeActionLabel, resolveActionUrl, rewriteLegacyTemplate } from '../lib/actionBridge';
 import { searchTMDBSeries, fetchSeriesSeasonDetails } from '../lib/tmdb';
 import { useFilteredSeries } from '../lib/selectorHooks';
@@ -2127,6 +2128,7 @@ export default function SeriesPage() {
           initialIsPastWatch={bulkRatingPast}
           allowPastWatch={false}
           disableCalibration
+          infoText={BULK_RATING_INFO_TEXT}
           onRate={(rating, note, detailedRating, reviewTags) => {
             saveBulkRating(bulkRatingTarget, rating, note, detailedRating, reviewTags);
           }}

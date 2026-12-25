@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useState, useMemo, useEffect } from 'react';
 import {
   X, Film, Tv, Search, Check, Plus, Boxes, Calendar, Clock,
@@ -78,6 +79,7 @@ const PREMIUM_INPUT_STYLE: React.CSSProperties = {
 };
 
 export default function ShareImportModal({ rawJson, onClose }: ShareImportModalProps) {
+  useOverlayRegistration();
   const { data, importShareList, showToast } = useApp();
 
   // Modal açıldığında arkadaki sayfanın kaymasını engelle

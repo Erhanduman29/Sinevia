@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useState } from 'react';
 import { X, Plus, Boxes, Clock, Search, Loader2, Image as ImageIcon, Users, User, History, Check } from 'lucide-react';
 import { useApp, resolveTMDBGenres } from '../context/AppContext';
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export default function AddMovieModal({ onClose }: Props) {
+  useOverlayRegistration();
   const { data, addMovie, addCollection } = useApp();
   const [title, setTitle] = useState('');
   const [year, setYear] = useState('');

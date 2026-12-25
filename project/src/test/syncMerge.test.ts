@@ -465,4 +465,33 @@ describe('mergeForks — bayrak AÇIK (Merge V2)', () => {
 
     expect(merged.history.map((h) => h.id).sort()).toEqual(['h1', 'h4']);
   });
+
+  test('eski arşiv epochundaki cihazdan gelen cutoff öncesi kayıt kabul edilmez, tombstone korunur', () => {
+    const cutoff = '2025-06-01T00:00:00.000Z';
+    const freshArchive = emptyArchivedStats(cutoff, '2026-05-01T00:00:00.000Z');
+    freshArchive.archiveEpoch = 2;
+    freshArchive.archivedIds = [];
+    const staleArchive = emptyArchivedStats(cutoff, '2025-05-01T00:00:00.000Z');
+    staleArchive.archiveEpoch = 1;
+    staleArchive.archivedIds = [];
+    const local = makeState({
+      history: [makeHistory({ id: 'h2', watchedAt: '2026-01-01T00:00:00.000Z' })],
+      archivedStats: freshArchive,
+      historyArchiveCutoff: cutoff,
+      lastHistoryArchiveAt: '2026-05-01T00:00:00.000Z',
+      deletedItems: createTombstone(undefined, 'movie', 'm9', '2026-05-02T00:00:00.000Z'),
+    });
+    const cloud = makeState({
+      history: [makeHistory({ id: 'hOld', watchedAt: '2024-02-01T00:00:00.000Z' })],
+      archivedStats: staleArchive,
+      historyArchiveCutoff: cutoff,
+      lastHistoryArchiveAt: '2025-05-01T00:00:00.000Z',
+    });
+
+    const merged = mergeForks(local, cloud, '2026-05-03T00:00:00.000Z');
+
+    expect(merged.history.map((h) => h.id)).toEqual(['h2']);
+    expect(merged.archivedStats?.archiveEpoch).toBe(2);
+    expect(merged.deletedItems?.some((t) => t.id === 'm9')).toBe(true);
+  });
 });

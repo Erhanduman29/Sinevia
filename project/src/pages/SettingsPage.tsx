@@ -19,6 +19,8 @@ import PageHeader from '../components/PageHeader';
 import TabBar from '../components/TabBar';
 import ShareImportModal from '../components/ShareImportModal';
 import MigrationWizardModal from '../components/MigrationWizardModal';
+import SelectiveRestoreModal from '../components/SelectiveRestoreModal';
+import { parseBackupPayload, previewBackupSections, type BackupRestorePreview } from '../lib/appBackup';
 import ShortcutsPanel from '../components/ShortcutsPanel';
 import InstallAppCard from '../components/InstallAppCard';
 import { useInstallSignal } from '../hooks/useInstallSignal';
@@ -904,6 +906,11 @@ export default function SettingsPage() {
   const shareFileRef = useRef<HTMLInputElement>(null);
   const [shareImportJson, setShareImportJson] = useState<string | null>(null);
   const [showMigration, setShowMigration] = useState(false);
+  const [selectiveRestore, setSelectiveRestore] = useState<{
+    json: string;
+    fileName: string;
+    preview: BackupRestorePreview;
+  } | null>(null);
 
   const [critName, setCritName] = useState('');
   const [critWeight, setCritWeight] = useState(5);
@@ -986,7 +993,16 @@ export default function SettingsPage() {
   const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]; if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => importData(reader.result as string);
+    reader.onload = () => {
+      const raw = String(reader.result ?? '');
+      try {
+        const parsed = JSON.parse(raw);
+        const preview = previewBackupSections(parseBackupPayload(parsed));
+        setSelectiveRestore({ json: raw, fileName: file.name, preview });
+      } catch {
+        showToast('Yedek dosyası okunamadı', 'error');
+      }
+    };
     reader.readAsText(file);
     e.target.value = '';
   };
@@ -1198,14 +1214,14 @@ export default function SettingsPage() {
       {/* TUTORIAL MERKEZİ GİRİŞİ */}
       <button
         onClick={() => setCenterOpen(true)}
-        className="w-full flex items-center gap-4 sm:gap-5 p-5 sm:p-6 rounded-[var(--r-lg,22px)] border text-left transition duration-200 group backdrop-blur-sm hover:-translate-y-0.5"
+        className="w-full flex items-center gap-2.5 sm:gap-5 p-3.5 sm:p-6 rounded-[var(--r-lg,22px)] border text-left transition duration-200 group backdrop-blur-sm hover:-translate-y-0.5"
         style={{ ...premiumCardStyle, borderRadius: 'var(--r-lg, 22px)' }}
       >
         <div
-          className="w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center flex-shrink-0 text-white group-hover:scale-110 transition-transform"
+          className="w-10 h-10 sm:w-14 sm:h-14 flex items-center justify-center flex-shrink-0 text-white group-hover:scale-110 transition-transform"
           style={{ borderRadius: 'var(--r, 16px)', background: PREMIUM_RED_GRAD, boxShadow: '0 8px 22px -8px rgba(232, 56, 79, .75), inset 0 1px 0 rgba(255, 255, 255, .35)' }}
         >
-          <BookOpen size={24} />
+          <BookOpen size={24} className="w-5 h-5 sm:w-6 sm:h-6" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="text-sm sm:text-base font-black text-white">Tutorial Merkezi</div>
@@ -1213,7 +1229,7 @@ export default function SettingsPage() {
         </div>
         <div className="text-right flex-shrink-0">
           <div
-            className="text-lg sm:text-xl font-black leading-none"
+            className="text-base sm:text-xl font-black leading-none"
             style={{ background: 'linear-gradient(100deg, var(--red-hi, #ff6b7a), #fff 70%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}
           >
             {Math.min(
@@ -2809,6 +2825,19 @@ export default function SettingsPage() {
 
       {shareImportJson && (
         <ShareImportModal rawJson={shareImportJson} onClose={() => setShareImportJson(null)} />
+      )}
+
+      {selectiveRestore && (
+        <SelectiveRestoreModal
+          preview={selectiveRestore.preview}
+          fileName={selectiveRestore.fileName}
+          onCancel={() => setSelectiveRestore(null)}
+          onConfirm={(sections) => {
+            const current = selectiveRestore;
+            setSelectiveRestore(null);
+            if (current) importData(current.json, sections);
+          }}
+        />
       )}
 
     </div>

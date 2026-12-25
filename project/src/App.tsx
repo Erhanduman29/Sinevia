@@ -4,6 +4,7 @@ import { useSettings } from './context/slices';
 import { QuestProvider } from './context/QuestContext'; // YENİ: QuestProvider eklendi
 import { TutorialProvider, useTutorial } from './context/TutorialContext';
 import { NetworkAuthProvider } from './context/NetworkAuthContext';
+import { UiOverlayProvider } from './context/UiOverlayContext';
 import Layout from './components/Layout';
 import type { TabId } from './components/Layout';
 import HomePage from './pages/HomePage';
@@ -380,14 +381,16 @@ function TutorialLayer({ activeTab }: { activeTab: TabId }) {
 
 export default function App() {
   return (
-    <AppProvider>
-      <QuestProvider>
-        <TutorialProvider>
-          <NetworkAuthProvider>
-            <AppContent />
-          </NetworkAuthProvider>
-        </TutorialProvider>
-      </QuestProvider>
-    </AppProvider>
+    <UiOverlayProvider>
+      <AppProvider>
+        <QuestProvider>
+          <TutorialProvider>
+            <NetworkAuthProvider>
+              <AppContent />
+            </NetworkAuthProvider>
+          </TutorialProvider>
+        </QuestProvider>
+      </AppProvider>
+    </UiOverlayProvider>
   );
 }

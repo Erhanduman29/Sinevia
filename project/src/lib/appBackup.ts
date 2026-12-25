@@ -204,3 +204,137 @@ export function readQuestState(): unknown | null {
     return null;
   }
 }
+
+/* =========================================================================
+   SEÇİCİ YEDEK GERİ YÜKLEME (v5.8)
+   -------------------------------------------------------------------------
+   Kullanıcı yedekten yalnızca filmler / diziler / geçmiş / ayarlar
+   bölümlerini seçerek güvenli birleştirme yapabilir. Mevcut kayıtlar asla
+   silinmez; aynı kimliğe sahip kayıtta yerel kopya korunur.
+   ========================================================================= */
+
+export type BackupRestoreSection = 'movies' | 'series' | 'history' | 'settings';
+
+export const BACKUP_RESTORE_SECTIONS: readonly { id: BackupRestoreSection; label: string }[] = [
+  { id: 'movies', label: 'Filmler' },
+  { id: 'series', label: 'Diziler' },
+  { id: 'history', label: 'Geçmiş' },
+  { id: 'settings', label: 'Ayarlar' },
+];
+
+/** Seçici geri yüklemede taşınan ayar alanları. */
+const SETTINGS_RESTORE_KEYS = [
+  'theme',
+  'showLockedNames',
+  'showBadgeDetails',
+  'reducedMotion',
+  'fastCelebrations',
+  'notificationsEnabled',
+  'shareWatchedInFeed',
+  'sharePastWatchedInFeed',
+  'notifyMessages',
+  'notifyFriendRequests',
+  'notifyLists',
+  'altWatchTemplate',
+  'externalActions',
+  'reviewTags',
+  'tagSentiments',
+  'genres',
+  'criteria',
+  'weeklyPlan',
+  'duelRounds',
+] as const;
+
+export interface BackupSectionPreviewItem {
+  id: BackupRestoreSection;
+  label: string;
+  /** Yedekteki kayıt sayısı (ayarlar için dolu alan sayısı). */
+  count: number;
+}
+
+export interface BackupRestorePreview {
+  sections: BackupSectionPreviewItem[];
+  total: number;
+}
+
+function readIncomingCore(parsed: ParsedBackupPayload): Record<string, unknown> {
+  return parsed.core && typeof parsed.core === 'object' && !Array.isArray(parsed.core)
+    ? (parsed.core as Record<string, unknown>)
+    : {};
+}
+
+function readSectionArray(parsed: ParsedBackupPayload, section: 'movies' | 'series' | 'history'): unknown[] {
+  const core = readIncomingCore(parsed);
+  if (Array.isArray(core[section])) return core[section] as unknown[];
+  const state = parsed.state as unknown as Record<string, unknown>;
+  return Array.isArray(state?.[section]) ? (state[section] as unknown[]) : [];
+}
+
+/** Yedekte hangi bölümlerden kaç kayıt olduğunu önizler. */
+export function previewBackupSections(parsed: ParsedBackupPayload): BackupRestorePreview {
+  const core = readIncomingCore(parsed);
+  let settingsCount = 0;
+  for (const key of SETTINGS_RESTORE_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(core, key) && core[key] !== undefined) {
+      settingsCount++;
+    }
+  }
+  const sections: BackupSectionPreviewItem[] = BACKUP_RESTORE_SECTIONS.map((section) => {
+    if (section.id === 'settings') return { ...section, count: settingsCount };
+    return { ...section, count: readSectionArray(parsed, section.id).length };
+  });
+  return { sections, total: sections.reduce((sum, item) => sum + item.count, 0) };
+}
+
+function itemKey(item: unknown): string | null {
+  if (!item || typeof item !== 'object') return null;
+  const id = (item as Record<string, unknown>).id;
+  return typeof id === 'string' && id.length > 0 ? id : null;
+}
+
+/** Mevcut listeyi bozmadan yedekteki yeni kimlikleri ekler. */
+export function mergeUniqueById(current: unknown[], incoming: unknown[]): unknown[] {
+  const result = Array.isArray(current) ? [...current] : [];
+  const seen = new Set<string>();
+  for (const item of result) {
+    const key = itemKey(item);
+    if (key) seen.add(key);
+  }
+  for (const item of incoming) {
+    const key = itemKey(item);
+    if (!key) continue;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(item);
+  }
+  return result;
+}
+
+/**
+ * Seçili bölümleri mevcut çekirdek kaydıyla güvenli biçimde birleştirir.
+ * Film/dizi/geçmiş listelerinde mevcut kayıtlar korunur, yalnızca eksik
+ * kimlikler eklenir; ayarlar seçildiyse bilinen ayar alanları uygulanır.
+ */
+export function mergeSelectiveBackupCore(
+  currentCore: Record<string, unknown>,
+  parsed: ParsedBackupPayload,
+  sections: BackupRestoreSection[],
+): Record<string, unknown> {
+  const selected = new Set(sections);
+  const result: Record<string, unknown> = { ...(currentCore || {}) };
+  for (const section of ['movies', 'series', 'history'] as const) {
+    if (!selected.has(section)) continue;
+    const current = Array.isArray(result[section]) ? (result[section] as unknown[]) : [];
+    const incoming = readSectionArray(parsed, section);
+    result[section] = mergeUniqueById(current, incoming);
+  }
+  if (selected.has('settings')) {
+    const core = readIncomingCore(parsed);
+    for (const key of SETTINGS_RESTORE_KEYS) {
+      if (Object.prototype.hasOwnProperty.call(core, key) && core[key] !== undefined) {
+        result[key] = core[key];
+      }
+    }
+  }
+  return result;
+}

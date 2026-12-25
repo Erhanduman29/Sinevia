@@ -105,6 +105,7 @@ export default function MediaDetailModal({ target, onClose, senderRating }: Medi
         return Math.round(avg * 10) / 10;
       })();
 
+  const revivedAutopsy = isMovie ? liveMovie?.lastRevivedAutopsy : liveSeries?.lastRevivedAutopsy;
   const displayNote = liveHistoryItem ? liveHistoryItem.note : isMovie ? liveMovie!.note : '';
   const detailedRating = liveHistoryItem ? liveHistoryItem.detailedRating : isMovie ? liveMovie!.detailedRating : undefined;
   const reviewTags = liveHistoryItem ? liveHistoryItem.reviewTags : isMovie ? liveMovie!.reviewTags : undefined;
@@ -113,7 +114,7 @@ export default function MediaDetailModal({ target, onClose, senderRating }: Medi
 
   const timerInfo = isMovie && liveMovie && !liveMovie.watched && liveMovie.startedAt ? getMovieTimerInfo(liveMovie, nowMs) : null;
   const rewatchTimerInfo = isMovie && liveMovie?.rewatchStartedAt ? getRewatchTimerInfo(liveMovie, nowMs) : null;
-  const rewatchCooldown = isMovie && liveMovie && !rewatchTimerInfo ? getRewatchCooldown(appData.history, liveMovie.id, nowMs) : null;
+  const rewatchCooldown = isMovie && liveMovie && !rewatchTimerInfo ? getRewatchCooldown(appData.history, liveMovie.id, nowMs, appData.archivedStats) : null;
   const isPastForRewatch = Boolean(isMovie && (liveHistoryItem?.isPastWatch || liveHistoryItem?.rewatchedFromPast || liveMovie?.isPastWatch));
   const movieHistory = useMemo(() => {
     if (!isMovie || !liveMovie) return [] as WatchHistoryItem[];
@@ -348,8 +349,18 @@ export default function MediaDetailModal({ target, onClose, senderRating }: Medi
                         <Star size={11} className="fill-current" /> Tavsiye Edenin Puanı: {senderRating}/10
                       </span>
                     )}
+                    {revivedAutopsy && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
+                        <History size={11} /> İptal edilen DNF
+                      </span>
+                    )}
                   </div>
                   <h2 className="text-xl sm:text-3xl font-black text-ink-50 tracking-tight leading-tight">{title}</h2>
+                  {revivedAutopsy && (revivedAutopsy.note || (revivedAutopsy.reasons && revivedAutopsy.reasons.length > 0)) && (
+                    <p className="mt-1.5 text-[11px] sm:text-xs text-amber-200/70 italic">
+                      İptal edilen DNF notu: {[revivedAutopsy.reasons?.join(', '), revivedAutopsy.note].filter(Boolean).join(' — ')}
+                    </p>
+                  )}
                   {liveHistoryItem && liveHistoryItem.season != null && (
                     <div className="mt-1.5 inline-block text-xs font-bold text-azure-300 bg-azure-500/20 border border-azure-500/30 px-2.5 py-1 rounded-lg">
                       İzlenen: {liveHistoryItem.season}. Sezon {liveHistoryItem.episode}. Bölüm
@@ -380,6 +391,33 @@ export default function MediaDetailModal({ target, onClose, senderRating }: Medi
                           <Repeat size={10} className="opacity-70" />
                           Önceki izleme · ★ {roundHalfRating(previousWatchInfo.rating).toFixed(1)}
                         </span>
+                      )}
+                      {isMovie && previousWatchInfo && isRewatchContext && (
+                        <div className="mt-2 w-full max-w-xs rounded-xl border border-[color:var(--line-2,var(--border-dim))] bg-[color:var(--surface,var(--bg-surface))] px-3 py-2 text-left">
+                          <div className="text-[10px] font-black uppercase tracking-[0.16em] text-ink-500">Önceki İzleme Özeti</div>
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] font-bold text-ink-200">
+                            <span className="text-amber-300">★ {roundHalfRating(previousWatchInfo.rating).toFixed(1)}</span>
+                            {previousWatchInfo.watchedAt && (
+                              <span className="text-ink-400">{formatDateTime(previousWatchInfo.watchedAt)}</span>
+                            )}
+                            {previousWatchInfo.fromArchive && (
+                              <span className="text-[10px] font-semibold text-ink-500">Arşiv kaydı</span>
+                            )}
+                          </div>
+                          {previousWatchInfo.note && (
+                            <p className="mt-1.5 text-[11px] leading-relaxed text-ink-300 line-clamp-3">{previousWatchInfo.note}</p>
+                          )}
+                          {previousWatchInfo.reviewTags && previousWatchInfo.reviewTags.length > 0 && (
+                            <div className="mt-1.5 flex flex-wrap gap-1">
+                              {previousWatchInfo.reviewTags.slice(0, 4).map((tag) => (
+                                <span key={tag} className="rounded-md border border-ink-700 bg-ink-850 px-1.5 py-0.5 text-[9px] font-bold text-ink-300">{tag}</span>
+                              ))}
+                            </div>
+                          )}
+                          {previousWatchInfo.fromArchive && !previousWatchInfo.note && !previousWatchInfo.reviewTags?.length && (
+                            <p className="mt-1 text-[10px] italic text-ink-500">Arşivde ayrıntı yok</p>
+                          )}
+                        </div>
                       )}
                       {isMovie && duelRating !== null && displayRating !== null && Math.abs(duelRating - roundHalfRating(displayRating)) >= 0.5 && (
                         <span className="text-[10px] text-amber-300 mt-0.5 font-bold">Düello: {duelRating.toFixed(1)}</span>
@@ -520,6 +558,12 @@ export default function MediaDetailModal({ target, onClose, senderRating }: Medi
                         >
                           <Repeat size={13} /> Tekrar İzle
                         </button>
+                      )}
+                      {liveMovie.watched && !rewatchTimerInfo && !isRewatchFlow && !isPastForRewatch && rewatchCooldown && !rewatchCooldown.canRewatch && rewatchCooldown.lastWatchedAt && (
+                        <p className="mt-1.5 text-[10px] font-semibold text-ink-400">
+                          Son izleme {formatDateTime(rewatchCooldown.lastWatchedAt)}
+                          {rewatchCooldown.fromArchive ? ' (arşiv)' : ''} · {formatRewatchRemaining(rewatchCooldown.remainingMs)} kaldı
+                        </p>
                       )}
                     </div>
                   )}

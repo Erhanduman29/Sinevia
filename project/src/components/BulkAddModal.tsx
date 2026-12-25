@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useState, useEffect, useMemo } from 'react';
 import {
   Search, X, Check, Film, Tv, ShoppingCart, FolderPlus, Sparkles,
@@ -62,6 +63,7 @@ export default function BulkAddModal({
   initialTab?: MediaType;
   onClose: () => void;
 }) {
+  useOverlayRegistration();
   const { data, addMovie, addSeries, addCollection, showToast } = useApp();
 
   const [activeTab, setActiveTab] = useState<MediaType>(initialTab);

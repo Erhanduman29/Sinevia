@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useState, useEffect, useCallback, useRef, useMemo, lazy, Suspense } from 'react';
 import {
   Users, UserPlus, Trophy, Activity, Check, X, Star, Plus, Copy, RefreshCw,
@@ -16,6 +17,7 @@ import {
   NETWORK_LOG_COLUMNS, MESSAGE_COLUMNS,
 } from '../lib/supabase';
 import { uid, ratingBgClass } from '../lib/utils';
+import { NETWORK_FEED_REFRESH_MS, PROFILE_CHAT_POLL_MS, RADAR_TICK_MS, isDocumentVisible } from '../lib/timingPolicy';
 import { levelFromXp } from '../lib/xp';
 import { showcaseLimit } from '../lib/marketItems';
 import ShowcaseEditorModal from '../components/ShowcaseEditorModal';
@@ -218,7 +220,7 @@ function NetworkPageContent() {
   useEffect(() => { profilesMapRef.current = profilesMap; }, [profilesMap]);
 
   useEffect(() => {
-    const t = setInterval(() => setRadarTick(Date.now()), 15000);
+    const t = setInterval(() => setRadarTick(Date.now()), RADAR_TICK_MS);
     return () => clearInterval(t);
   }, []);
 
@@ -286,10 +288,10 @@ function NetworkPageContent() {
     loadProfileChat();
     // 20 sn -> 120 sn: açık sohbet panelindeki yoklama isteklerini 6 kat azaltır.
     const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') loadProfileChat();
-    }, 120000);
+      if (isDocumentVisible()) loadProfileChat();
+    }, PROFILE_CHAT_POLL_MS);
     const onVisible = () => {
-      if (document.visibilityState === 'visible') loadProfileChat();
+      if (isDocumentVisible()) loadProfileChat();
     };
     document.addEventListener('visibilitychange', onVisible);
 
@@ -421,7 +423,9 @@ function NetworkPageContent() {
     let interval: number | undefined;
     const start = () => {
       if (interval !== undefined) return;
-      interval = window.setInterval(() => fetchData(true), 600000);
+      interval = window.setInterval(() => {
+        if (isDocumentVisible()) fetchData(true);
+      }, NETWORK_FEED_REFRESH_MS);
     };
     const stop = () => {
       if (interval !== undefined) {
@@ -764,7 +768,7 @@ function NetworkPageContent() {
             className="flex items-center gap-4 text-left group"
             title="Profilimi Önizle"
           >
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-azure-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-black text-2xl sm:text-3xl group-hover:scale-105 transition-transform">
+            <div className="w-11 h-11 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-azure-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-black text-xl sm:text-3xl group-hover:scale-105 transition-transform">
               {nickname?.[0]?.toUpperCase() || 'U'}
             </div>
             <div>
@@ -936,7 +940,7 @@ function NetworkPageContent() {
               <div className="flex flex-wrap items-center gap-1.5 bg-ink-950 p-1.5 rounded-2xl border border-ink-800">
                 {[
                   { id: 'all', label: 'Tümü', icon: Activity },
-                  { id: 'masterpieces', label: '★ 8+ Başyapıtlar', icon: Crown },
+                  { id: 'masterpieces', label: '★ Yüksek Puanlılar', icon: Crown },
                   { id: 'notes', label: 'Eleştirmen Notlular', icon: FileText },
                   { id: 'movies', label: 'Sadece Filmler', icon: Film },
                   { id: 'series', label: 'Sadece Diziler', icon: Tv },

@@ -20,6 +20,7 @@ import { describeCombo, loadBindings } from '../lib/shortcuts';
 import { ACHIEVEMENT_DEFS } from '../lib/achievements';
 import { useLazyImageActivator } from '../hooks/useLazyImageActivator';
 import { useDialogA11y } from '../hooks/useDialogA11y';
+import { useUiOverlay } from '../context/UiOverlayContext';
 import CoinPill from './CoinPill';
 import ConnectionStatusStrip from './ConnectionStatusStrip';
 
@@ -775,7 +776,8 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
   };
 
   const [isNavVisible, setIsNavVisible] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const { overlayCount } = useUiOverlay();
+  const isModalOpen = overlayCount > 0;
   const lastScrollY = useRef(0);
 
   const navItems = [
@@ -809,54 +811,10 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
   ] as const;
   const primaryMobileIds = ['home', 'movies', 'series', 'market'];
 
+  // v5.8 (B4): Modal durumu artık DOM gözlemcisi yerine merkezi overlay sayacından gelir.
   useEffect(() => {
-    const checkModals = () => {
-      // Her modal farklı bir z-index kullanıyor (DNA z-60, toplu seçim z-50,
-      // mesaj merkezi z-150...). Alt barı yalnızca belirli bir z-index'e göre
-      // değil, ekranı gerçekten kaplayan tüm katmanlara göre gizle.
-      const hasModals = Array.from(
-        document.querySelectorAll<HTMLElement>('.fixed.inset-0, [role="dialog"]')
-      ).some((el) => {
-        const style = window.getComputedStyle(el);
-        if (
-          style.display === 'none' ||
-          style.visibility === 'hidden' ||
-          style.pointerEvents === 'none' ||
-          el.getAttribute('aria-hidden') === 'true'
-        ) {
-          return false;
-        }
-
-        const zIndex = Number.parseInt(style.zIndex, 10);
-        if (!Number.isFinite(zIndex) || zIndex < 50) return false;
-
-        const rect = el.getBoundingClientRect();
-        return (
-          rect.width >= window.innerWidth * 0.85 &&
-          rect.height >= window.innerHeight * 0.85
-        );
-      });
-
-      setIsModalOpen(hasModals);
-      if (hasModals) setIsMobileMenuOpen(false);
-    };
-
-    const observer = new MutationObserver(checkModals);
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['class', 'style', 'aria-hidden'],
-    });
-    window.addEventListener('resize', checkModals);
-
-    checkModals();
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', checkModals);
-    };
-  }, []);
+    if (isModalOpen) setIsMobileMenuOpen(false);
+  }, [isModalOpen]);
 
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     if (isModalOpen) return;
@@ -1068,7 +1026,7 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
 
       {/* MOBİL: SABİT ÜST BAR (Arama Çubuğu + Katalog + Coin) */}
       <header
-        className="md:hidden fixed top-0 inset-x-0 h-[calc(3.5rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] bg-ink-900/80 backdrop-blur-xl border-b border-ink-800 z-[60] flex items-center justify-between gap-1.5 pl-[max(0.6rem,env(safe-area-inset-left))] pr-[max(0.6rem,env(safe-area-inset-right))] shadow-md shrink-0 transition-transform duration-300"
+        className="md:hidden fixed top-0 inset-x-0 h-[calc(3rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] bg-ink-900/80 backdrop-blur-xl border-b border-ink-800 z-[60] flex items-center justify-between gap-1.5 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] shadow-md shrink-0 transition-transform duration-300"
         style={glassSurface}
       >
         <span aria-hidden className="absolute inset-x-0 bottom-[-1px] h-px pointer-events-none" style={{ background: TOPBAR_HAIRLINE }} />
@@ -1078,13 +1036,13 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             data-tutorial="nav-tabs"
-            className="sv-tap w-9 h-9 flex items-center justify-center rounded-xl text-white bg-ink-900 border border-ink-800 hover:bg-ink-800 transition-colors shrink-0"
+            className="sv-tap w-8 h-8 flex items-center justify-center rounded-lg text-white bg-ink-900 border border-ink-800 hover:bg-ink-800 transition-colors shrink-0"
             title="Menü"
             aria-label={isMobileMenuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-main-menu"
           >
-            {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            {isMobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
           </button>
 
           <button
@@ -1093,10 +1051,10 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
             title="Ana Sayfa"
             aria-label="Ana Sayfa"
           >
-            <div className="w-7 h-7 flex items-center justify-center flex-shrink-0">
-              <Sini size={26} mood="idle" showGlow={false} />
+            <div className="w-6 h-6 flex items-center justify-center flex-shrink-0">
+              <Sini size={22} mood="idle" showGlow={false} />
             </div>
-            <span className="hidden xs:inline text-[11px] font-black text-white tracking-[0.08em] uppercase whitespace-nowrap">
+            <span className="hidden xs:inline text-[10px] font-black text-white tracking-[0.08em] uppercase whitespace-nowrap">
               SINEVIA
             </span>
           </button>
@@ -1107,10 +1065,10 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
           type="button"
           onClick={openGlobalSearch}
           aria-label="Global arama"
-          className="flex-1 min-w-0 h-9 px-2.5 rounded-xl bg-ink-900/75 border border-ink-800/80 flex items-center gap-1.5 text-left transition-colors hover:border-ink-700"
+          className="flex-1 min-w-0 h-8 px-2 rounded-lg bg-ink-900/75 border border-ink-800/80 flex items-center gap-1.5 text-left transition-colors hover:border-ink-700"
         >
-          <Search size={14} className="text-ink-400 shrink-0" />
-          <span className="text-[11.5px] text-ink-400 truncate">Film, dizi, kişi veya sayfa ara…</span>
+          <Search size={13} className="text-ink-400 shrink-0" />
+          <span className="text-[10.5px] text-ink-400 truncate">Film, dizi, kişi veya sayfa ara…</span>
         </button>
 
         {/* Sağ: Coin + Katalog + Bulut Durumu */}
@@ -1119,18 +1077,18 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
             amount={Number(profileData.coins) || 0}
             onClick={openMarketWallet}
             size="sm"
-            className="h-9 max-w-[6.5rem] text-[10px]"
+            className="h-8 max-w-[5.5rem] text-[9.5px]"
           />
 
           <button
             type="button"
             onClick={() => setShowBulkAdd('movie')}
-            className="h-9 px-2.5 rounded-xl text-ink-50 font-extrabold text-[10px] tracking-[0.06em] uppercase flex items-center gap-1 border shrink-0 transition-transform active:scale-95"
+            className="h-8 px-2 rounded-lg text-ink-50 font-extrabold text-[9.5px] tracking-[0.06em] uppercase flex items-center gap-1 border shrink-0 transition-transform active:scale-95"
             style={btnSecondaryStyle}
             title="Katalog Ekle"
             aria-label="Katalog Ekle"
           >
-            <Clapperboard size={13} />
+            <Clapperboard size={12} />
             <span className="hidden min-[360px]:inline">Katalog</span>
           </button>
 
@@ -1151,15 +1109,15 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
 
       {/* MOBİL: AÇILIR TAM MENÜ EKRANI */}
       {isMobileMenuOpen && (
-        <div id="mobile-main-menu" className="md:hidden fixed top-[calc(3.5rem+env(safe-area-inset-top))] inset-x-0 bottom-0 bg-ink-900/80 backdrop-blur-3xl z-[55] animate-fade-in flex flex-col p-3 pb-[calc(4.5rem+env(safe-area-inset-bottom))] overflow-y-auto" style={glassSurface}>
-          <div className="flex flex-col gap-1.5">
+        <div id="mobile-main-menu" className="md:hidden fixed top-[calc(3rem+env(safe-area-inset-top))] inset-x-0 bottom-0 bg-ink-900/80 backdrop-blur-3xl z-[55] animate-fade-in flex flex-col p-2.5 pb-[calc(3.75rem+env(safe-area-inset-bottom))] overflow-y-auto" style={glassSurface}>
+          <div className="flex flex-col gap-1">
             <button
               onClick={() => { setIsMobileMenuOpen(false); setShowWrapped(true); }}
-              className="relative overflow-hidden flex items-center justify-between px-3.5 py-3 rounded-xl text-[13px] font-black text-white shadow-lg mb-1"
+              className="relative overflow-hidden flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-black text-white shadow-lg mb-1"
               style={btnPrimaryStyle}
             >
-              <span className="flex items-center gap-3">
-                <Sparkles size={19} /> SINEVIA WRAPPED ÖZETİN
+              <span className="flex items-center gap-2.5">
+                <Sparkles size={16} /> SINEVIA WRAPPED ÖZETİN
               </span>
               <span className="text-[10px] bg-black/20 text-white px-2 py-0.5 rounded-full">Story</span>
               <ButtonShimmer />
@@ -1170,7 +1128,7 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
                 <div className="px-3 pb-1.5 pt-1 text-[10px] font-extrabold tracking-[0.16em] uppercase text-ink-500">
                   {group.label}
                 </div>
-                <div className="flex flex-col gap-1.5">
+                <div className="flex flex-col gap-1">
                   {group.ids.map((id) => {
                     const item = navItemById(id);
                     const isActive = activeTab === item.id;
@@ -1180,14 +1138,14 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
                         onClick={() => handleMobileMenuClick(item.id as TabId)}
                         data-tutorial={`nav-${item.id}`}
                         aria-current={isActive ? 'page' : undefined}
-                        className={`relative flex items-center gap-3 px-3.5 py-3 rounded-xl text-[13px] font-bold transition-all ${
+                        className={`relative flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-bold transition-all ${
                           isActive
                             ? 'text-gold-400 bg-ink-800'
                             : 'text-ink-300 bg-ink-900/60 hover:bg-ink-800/50 hover:text-ink-100'
                         }`}
                         style={isActive ? activePillStyle : undefined}
                       >
-                        <item.icon size={19} className={isActive ? 'scale-110' : ''} />
+                        <item.icon size={16} className={isActive ? 'scale-110' : ''} />
                         <span className="tracking-wide">
                           {item.id === 'network' && !networkUser ? 'Hesabını Bağla' : item.label}
                         </span>
@@ -1199,18 +1157,18 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
               </div>
             ))}
 
-            <div className="mt-2 pt-2 border-t border-ink-800/60 flex flex-col gap-1.5">
+            <div className="mt-2 pt-2 border-t border-ink-800/60 flex flex-col gap-1">
               <button
                 onClick={() => handleMobileMenuClick('settings')}
                 aria-current={activeTab === 'settings' ? 'page' : undefined}
-                className={`relative flex items-center gap-3 px-3.5 py-3 rounded-xl text-[13px] font-bold transition-all ${
+                className={`relative flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-bold transition-all ${
                   activeTab === 'settings'
                     ? 'text-gold-400 bg-ink-800'
                     : 'text-ink-300 bg-ink-900/60 hover:bg-ink-800/50 hover:text-ink-100'
                 }`}
                 style={activeTab === 'settings' ? activePillStyle : undefined}
               >
-                <Settings size={19} />
+                <Settings size={16} />
                 <span className="tracking-wide">Ayarlar</span>
                 {activeTab === 'settings' && <ActiveRail />}
               </button>
@@ -1422,7 +1380,7 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
 
         <ConnectionStatusStrip />
 
-        <div ref={mainScrollRef} id="main-scroll" onScroll={handleScroll} className="flex-1 overflow-y-auto p-3.5 sm:p-4 md:p-8 relative custom-scrollbar pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-8">
+        <div ref={mainScrollRef} id="main-scroll" onScroll={handleScroll} className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-8 relative custom-scrollbar pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-8">
           {(pullDistance > 0 || isRefreshing) && (
             <div className="pointer-events-none fixed left-1/2 top-16 z-[60] flex flex-col items-center gap-1" style={{ transform: `translate(-50%, ${isRefreshing ? 8 : Math.min(30, pullDistance * 0.4)}px)` }}>
               <div className="h-9 w-9 rounded-full bg-ink-900/90 border border-gold-500/40 text-gold-400 backdrop-blur-md flex items-center justify-center shadow-lg">
@@ -1440,7 +1398,7 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
       {/* MOBİL: AKILLI SABİT ALT NAVİGASYON BARI (5 Sekme — 4 ana sayfa + Menü) */}
       <nav
         aria-label="Mobil alt menü"
-        className={`md:hidden fixed bottom-0 inset-x-0 min-h-[62px] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-ink-900/80 backdrop-blur-2xl border-t border-ink-800/60 z-[58] grid grid-cols-5 px-1 shadow-[0_-8px_25px_rgba(0,0,0,0.6)] transition-transform duration-300 ease-in-out ${
+        className={`md:hidden fixed bottom-0 inset-x-0 min-h-[52px] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-ink-900/80 backdrop-blur-2xl border-t border-ink-800/60 z-[58] grid grid-cols-5 px-0.5 shadow-[0_-8px_25px_rgba(0,0,0,0.6)] transition-transform duration-300 ease-in-out ${
           isNavVisible && !isModalOpen ? 'translate-y-0' : 'translate-y-[120%]'
         }`}
         style={glassSurface}
@@ -1467,13 +1425,13 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
               aria-current={!isMenuTab && isActive ? 'page' : undefined}
               aria-expanded={isMenuTab ? isMobileMenuOpen : undefined}
               data-tutorial={`nav-${tab.id}`}
-              className={`sv-tap relative flex flex-col items-center justify-center gap-1 rounded-xl my-1.5 transition-all ${
+              className={`sv-tap relative flex flex-col items-center justify-center gap-0.5 rounded-lg my-1 transition-all ${
                 isActive ? 'text-gold-400 bg-gold-500/10' : 'text-ink-400 hover:text-ink-200'
               }`}
               style={isActive ? { backgroundImage: activePillStyle.backgroundImage } : undefined}
             >
-              <Icon size={19} aria-hidden="true" className={isActive ? 'scale-110' : ''} />
-              <span className={`text-[10px] tracking-tight whitespace-nowrap ${isActive ? 'font-black' : 'font-semibold'}`}>
+              <Icon size={16} aria-hidden="true" className={isActive ? 'scale-105' : ''} />
+              <span className={`text-[9px] tracking-tight whitespace-nowrap ${isActive ? 'font-black' : 'font-semibold'}`}>
                 {tab.label}
               </span>
             </button>

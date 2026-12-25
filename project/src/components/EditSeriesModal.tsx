@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useState } from 'react';
 import { X, Check, Link as LinkIcon } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export default function EditSeriesModal({ series, onClose }: Props) {
+  useOverlayRegistration();
   const { data, editSeries, addEpisodes } = useApp();
   const [title, setTitle] = useState(series.title);
   const [selectedGenres, setSelectedGenres] = useState<string[]>(series.genres);

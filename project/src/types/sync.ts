@@ -42,6 +42,12 @@ export interface SyncSnapshotSummary {
   achievements: number;
   /** Tamamlanmış görev sayısı. */
   quests: number;
+  /** Geçmiş kaydı sayısı (v5.8). */
+  history?: number;
+  /** SineCoin bakiyesi (v5.8). */
+  coins?: number;
+  /** Envanterdeki öğe sayısı (v5.8). */
+  inventory?: number;
   /** ISO 8601; bilinmiyorsa boş string. */
   updatedAt: string;
 }

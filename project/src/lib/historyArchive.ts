@@ -7,6 +7,7 @@ import type {
   ArchivedYearStats,
 } from '../types/appState';
 import { localDayKey } from './utils';
+import { countSeriesSeasons, getBulkScopeCredit } from './bulkCreditPolicy';
 
 /** Arşive taşınma yaşı (gün). */
 export const HISTORY_ARCHIVE_AFTER_DAYS = 365;
@@ -20,9 +21,22 @@ export function getHistoryArchiveCutoff(now: Date = new Date()): string {
   return new Date(now.getTime() - HISTORY_ARCHIVE_AFTER_DAYS * DAY_MS).toISOString();
 }
 
+export interface ArchivablePreviewTopItem {
+  id: string;
+  title: string;
+  rating: number;
+  watchedAt: string;
+  kind: 'movie' | 'series';
+  year?: string;
+}
+
 export interface ArchivableHistoryPreview {
   count: number;
   oldest: string | null;
+  /** Yıl bazlı arşivlenecek kayıt sayıları (yeniden eskiye). */
+  years: { year: number; count: number }[];
+  /** Arşive taşınacak en yüksek puanlı kayıtlar (en fazla 5). */
+  topRated: ArchivablePreviewTopItem[];
 }
 
 /**
@@ -36,16 +50,34 @@ export function getArchivableHistoryPreview(
   cutoffIso: string = getHistoryArchiveCutoff(),
 ): ArchivableHistoryPreview {
   const cutoff = asTimestamp(cutoffIso);
-  if (isNaN(cutoff)) return { count: 0, oldest: null };
+  if (isNaN(cutoff)) return { count: 0, oldest: null, years: [], topRated: [] };
   let count = 0;
   let oldest: string | null = null;
+  const yearCounts = new Map<number, number>();
+  const rated: ArchivablePreviewTopItem[] = [];
   for (const item of history) {
     const ts = asTimestamp(item.watchedAt);
     if (isNaN(ts) || ts <= 1262304000000 || ts >= cutoff) continue;
     count++;
     if (!oldest || ts < asTimestamp(oldest)) oldest = item.watchedAt;
+    const year = new Date(ts).getFullYear();
+    if (Number.isFinite(year)) yearCounts.set(year, (yearCounts.get(year) || 0) + 1);
+    if (item.rating != null) {
+      rated.push({
+        id: item.id,
+        title: item.title,
+        rating: item.rating,
+        watchedAt: item.watchedAt,
+        kind: item.kind === 'series' || item.type === 'series' ? 'series' : 'movie',
+        year: item.year,
+      });
+    }
   }
-  return { count, oldest };
+  rated.sort((a, b) => b.rating - a.rating || asTimestamp(b.watchedAt) - asTimestamp(a.watchedAt));
+  const years = Array.from(yearCounts.entries())
+    .map(([year, yearCount]) => ({ year, count: yearCount }))
+    .sort((a, b) => b.year - a.year);
+  return { count, oldest, years, topRated: rated.slice(0, 5) };
 }
 
 /** Arşivlenecek kayıt sayısı (yıllık hatırlatma kapısı için). */
@@ -210,6 +242,40 @@ function mergeUniqueStrings(a: string[], b: string[]): string[] {
 
 function mergeUniqueNumbers(a: number[], b: number[]): number[] {
   return Array.from(new Set([...a, ...b]));
+}
+
+function pickLaterIso(a: string | undefined | null, b: string | undefined | null): string | undefined {
+  const ta = a ? asTimestamp(a) : NaN;
+  const tb = b ? asTimestamp(b) : NaN;
+  if (isNaN(ta) && isNaN(tb)) return undefined;
+  if (isNaN(ta)) return b || undefined;
+  if (isNaN(tb)) return a || undefined;
+  return tb >= ta ? b || a || undefined : a || b || undefined;
+}
+
+/** Arşivlenen normal kayıtlardan son film izleme tarihlerini çıkarır. */
+function computeArchivedLastNormalWatches(
+  items: WatchHistoryItem[],
+  movies: Movie[],
+  series: Series[],
+): { lastNormalWatchAt?: string; lastNormalWatchByMovie?: Record<string, string> } {
+  let latest: string | undefined;
+  const byMovie: Record<string, string> = {};
+  for (const item of items) {
+    if (resolveHistoryPast(item, movies, series)) continue;
+    const ts = asTimestamp(item.watchedAt);
+    if (isNaN(ts)) continue;
+    latest = pickLaterIso(latest, item.watchedAt);
+    if (item.kind === 'movie' || item.type === 'movie') {
+      const movieId = item.itemId || item.id;
+      const later = pickLaterIso(byMovie[movieId], item.watchedAt);
+      if (later) byMovie[movieId] = later;
+    }
+  }
+  return {
+    ...(latest ? { lastNormalWatchAt: latest } : {}),
+    ...(Object.keys(byMovie).length > 0 ? { lastNormalWatchByMovie: byMovie } : {}),
+  };
 }
 
 function formatDay(value: string): string {
@@ -496,6 +562,10 @@ export function computeArchivedActivity(
         seriesBulkFreeDayCounts[day] = (seriesBulkFreeDayCounts[day] || 0) + 1;
         activity.seriesBulkCount++;
       }
+    } else if (isSeries) {
+      // Toplu puanlama kapsam kredisi: sezon=1, dizi=min(sezon sayisi, 5).
+      const sid = item.seriesId || item.itemId || item.id;
+      activity.seriesBulkCount += getBulkScopeCredit(item.ratingScope, countSeriesSeasons(seriesById.get(sid)));
     }
 
     if (item.genres) {
@@ -737,6 +807,12 @@ function mergeArchivedStats(
     ...(existing.archivedIds ?? []),
     ...(incoming.archivedIds ?? []),
   ]));
+  const mergedLastNormalWatchAt = pickLaterIso(existing.lastNormalWatchAt, incoming.lastNormalWatchAt);
+  const mergedLastByMovie: Record<string, string> = { ...(existing.lastNormalWatchByMovie ?? {}) };
+  for (const [movieId, at] of Object.entries(incoming.lastNormalWatchByMovie ?? {})) {
+    const later = pickLaterIso(mergedLastByMovie[movieId], at);
+    if (later) mergedLastByMovie[movieId] = later;
+  }
   return {
     version: 1,
     cutoff: incoming.cutoff > existing.cutoff ? incoming.cutoff : existing.cutoff,
@@ -744,6 +820,9 @@ function mergeArchivedStats(
     activity: mergeActivity(cloneActivity(existing.activity), incoming.activity),
     lastArchivedAt: incoming.lastArchivedAt,
     ...(mergedArchivedIds.length > 0 ? { archivedIds: mergedArchivedIds } : {}),
+    archiveEpoch: Math.max(existing.archiveEpoch ?? 0, incoming.archiveEpoch ?? 0),
+    ...(mergedLastNormalWatchAt ? { lastNormalWatchAt: mergedLastNormalWatchAt } : {}),
+    ...(Object.keys(mergedLastByMovie).length > 0 ? { lastNormalWatchByMovie: mergedLastByMovie } : {}),
   };
 }
 
@@ -832,6 +911,8 @@ export function buildHistoryArchive(
     ),
     lastArchivedAt: nowIso,
     archivedIds: actuallyArchived.map((item) => item.id),
+    archiveEpoch: (existing?.archiveEpoch ?? 0) + (actuallyArchived.length > 0 || !existing ? 1 : 0),
+    ...computeArchivedLastNormalWatches(actuallyArchived, movies, series),
   };
 
   return {

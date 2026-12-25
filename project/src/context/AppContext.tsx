@@ -30,6 +30,8 @@ import { isSoundBusy, getSoundBusyKind, getSoundBusyRemainingMs } from '../lib/s
 import { weekKey } from '../lib/contractLogic';
 import { getRewatchCooldown, formatRewatchRemaining } from '../lib/rewatch';
 import { roundHalfRating } from '../lib/rating';
+import { countSeriesSeasons, estimateBulkRuntimeMinutes, getBulkScopeCredit } from '../lib/bulkCreditPolicy';
+import { CLOUD_SYNC_DEBOUNCE_MS, NOTIFICATIONS_POLL_MS, PLAN_PRUNE_INTERVAL_MS, isDocumentVisible } from '../lib/timingPolicy';
 import { createTombstone, type DeletedItem } from '../lib/syncMerge';
 import { levelFromXp } from '../lib/xp';
 import {
@@ -50,10 +52,12 @@ import { normalizeActionLabel, rewriteLegacyTemplate } from '../lib/actionBridge
 import {
   applyBackupExtras,
   buildBackupPayload,
+  mergeSelectiveBackupCore,
   parseBackupPayload,
   readBackupExtras,
   readQuestState,
   writeQuestState,
+  type BackupRestoreSection,
 } from '../lib/appBackup';
 import { pruneExpiredPlanItems } from '../lib/planPrune';
 import { applyLegacyImport, type LegacyImportPayload } from '../lib/reducerActions';
@@ -832,6 +836,12 @@ export function applyAchievements(state: ExtendedAppData, opts?: { skipRatingUnl
         seriesBulkFreeDayCounts[day] = (seriesBulkFreeDayCounts[day] || 0) + 1;
         M.seriesBulkCount++;
       }
+    } else if (isSeries) {
+      // Toplu puanlama tek degerlendirmedir; kapsam kredisi: sezon=1,
+      // dizi=min(sezon sayisi, 5). Bolum/sure metriklerine katki yoktur.
+      const sid = h.seriesId || h.itemId || h.id;
+      const show = seriesById.get(sid);
+      M.seriesBulkCount += getBulkScopeCredit(h.ratingScope, countSeriesSeasons(show));
     }
 
     if (h.genres) {
@@ -1720,18 +1730,29 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
       break;
     }
     case 'REVIVE_MEDIA': {
+      const revivedAt = new Date().toISOString();
+      const revive = <T extends Movie | Series>(item: T): T => {
+        const hasAutopsy = Boolean(
+          item.abandoned || item.abandonedAt || item.abandonedProgress || item.autopsyReasons || item.autopsyNote,
+        );
+        const { abandoned: _a, abandonedAt, abandonedProgress, autopsyReasons, autopsyNote, ...rest } = item;
+        if (!hasAutopsy) return item;
+        // D1: aktif alanlar temizlenir, otopsi izi lastRevivedAutopsy'de korunur.
+        return {
+          ...rest,
+          lastRevivedAutopsy: {
+            ...(autopsyReasons ? { reasons: autopsyReasons } : {}),
+            ...(autopsyNote ? { note: autopsyNote } : {}),
+            ...(abandonedProgress ? { progress: abandonedProgress } : {}),
+            ...(abandonedAt ? { abandonedAt } : {}),
+            revivedAt,
+          },
+        } as T;
+      };
       if (action.mediaType === 'movie') {
-        nextState.movies = state.movies.map((m) => {
-          if (m.id !== action.id) return m;
-          const { abandoned: _a, abandonedAt: _b, abandonedProgress: _c, autopsyReasons: _d, autopsyNote: _e, ...rest } = m;
-          return rest;
-        });
+        nextState.movies = state.movies.map((m) => (m.id === action.id ? revive(m) : m));
       } else {
-        nextState.series = state.series.map((s) => {
-          if (s.id !== action.id) return s;
-          const { abandoned: _a, abandonedAt: _b, abandonedProgress: _c, autopsyReasons: _d, autopsyNote: _e, ...rest } = s;
-          return rest;
-        });
+        nextState.series = state.series.map((s) => (s.id === action.id ? revive(s) : s));
       }
       break;
     }
@@ -2423,7 +2444,7 @@ export interface AppContextValue {
   rateSeriesBulk: (seriesId: string, scope: 'series' | 'season', rating: number, note: string, season?: number, isPastWatch?: boolean, detailedRating?: Record<string, number>, reviewTags?: string[]) => void;
   clearSeriesRatings: (seriesId: string, scope: 'all' | 'series' | 'season', season?: number) => void;
   clearSeriesEpisodeRatings: (seriesId: string, seasons?: number[]) => void;
-  exportData: () => void; importData: (j: string) => boolean; importLegacyData: (payload: LegacyImportPayload) => number; resetData: () => void; exportShareList: () => void; importShareList: (j: string) => boolean;
+  exportData: () => void; importData: (j: string, sections?: BackupRestoreSection[]) => boolean; importLegacyData: (payload: LegacyImportPayload) => number; resetData: () => void; exportShareList: () => void; importShareList: (j: string) => boolean;
   /** 365 günden eski geçmişi özetler ve ayrıntılı kayıtları arşivler. Arşivlenen sayıyı döndürür. */
   archiveHistory: () => number;
   /** "Geçmişi arşivle" penceresi açık mı? (Tek örnek App.tsx'te render edilir.) */
@@ -2740,9 +2761,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const prune = () => dispatch({ type: 'PRUNE_EXPIRED_PLAN_ITEMS', today: todayStr() });
     prune();
-    const timer = window.setInterval(prune, 60 * 60 * 1000);
+    const timer = window.setInterval(prune, PLAN_PRUNE_INTERVAL_MS);
     const onPlanVisibility = () => {
-      if (document.visibilityState === 'visible') prune();
+      if (isDocumentVisible()) prune();
     };
     document.addEventListener('visibilitychange', onPlanVisibility);
     return () => {
@@ -2941,15 +2962,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
 
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible') void check();
+      if (isDocumentVisible()) void check();
     };
 
-    // 300 sn: sohbet/istek bildirimi için yeterli. Uygulama kapalıyken
-    // zaten Web Push devrede; bu yoklama yalnızca açık sekme içindir.
-    // 120 sn -> 300 sn: aylık istek sayısını ~%60 azaltır.
+    // 5 dk (timingPolicy): sohbet/istek bildirimi için yeterli.
     const interval = window.setInterval(() => {
-      if (document.visibilityState === 'visible') void check();
-    }, 300000);
+      if (isDocumentVisible()) void check();
+    }, NOTIFICATIONS_POLL_MS);
     document.addEventListener('visibilitychange', onVisibilityChange);
     void check();
 
@@ -3433,7 +3452,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const timer = window.setTimeout(() => {
       void runSyncRef.current();
       lastAutoSyncHashRef.current = hash;
-    }, 90000);
+    }, CLOUD_SYNC_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
   }, [data, hydrated]);
 
@@ -3658,8 +3677,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const startRewatchingMovie = useCallback((id: string, fromPast = false, silent = false) => {
     const movie = data.movies.find((m) => m.id === id); if (!movie || movie.rewatchStartedAt) return;
     if (!fromPast) {
-      const cd = getRewatchCooldown(data.history, id);
-      if (!cd.canRewatch) { if (!silent) showToast(`⛔ Tekrar izlemek için ${formatRewatchRemaining(cd.remainingMs)} daha beklemelisin.`, 'warning'); return; }
+      const cd = getRewatchCooldown(data.history, id, Date.now(), data.archivedStats);
+      if (!cd.canRewatch) {
+        if (!silent) {
+          const lastMs = cd.lastWatchedAt ? new Date(cd.lastWatchedAt).getTime() : NaN;
+          const daysAgo = Number.isFinite(lastMs) ? Math.max(0, Math.round((Date.now() - lastMs) / (24 * 60 * 60 * 1000))) : null;
+          const source = cd.fromArchive ? ' (arşiv kaydı)' : '';
+          const reason = daysAgo !== null ? ` Son izleme ${daysAgo} gün önce${source}.` : '';
+          showToast(`⛔ Tekrar izlemek için ${formatRewatchRemaining(cd.remainingMs)} daha beklemelisin.${reason}`, 'warning');
+        }
+        return;
+      }
     }
     // Sadece GERÇEKTEN açık sayaçlar: izlenmemiş filmlerin normal sayacı veya
     // izlenmiş filmlerin aktif tekrar izleme sayacı. İzlenmiş bir filmde kalan
@@ -3668,7 +3696,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (anotherActive) { if (!silent) showToast(`⛔ Şu anda "${anotherActive.title}" için sayaç zaten açık!`, 'warning'); return; }
     dispatch({ type: 'START_REWATCH_MOVIE', id, startedAt: new Date().toISOString() });
     showToast(`🔁 "${movie.title}" tekrar izleme sayacı başladı!`, 'info');
-  }, [data.movies, data.history, showToast]);
+  }, [data.movies, data.history, data.archivedStats, showToast]);
 
   const togglePauseRewatchingMovie = useCallback((id: string) => {
     const movie = data.movies.find((m) => m.id === id); if (!movie || !movie.rewatchStartedAt) return;
@@ -3803,7 +3831,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const totalRuntime = targetEpisodes.length > 0
       ? targetEpisodes.reduce((sum, ep) => sum + (ep.runtime && ep.runtime > 0 ? ep.runtime : fallbackRuntime), 0)
       : fallbackRuntime;
-    const bulkRuntimeMinutes = Math.max(1, Math.round(totalRuntime * 0.25));
+    const bulkRuntimeMinutes = estimateBulkRuntimeMinutes(totalRuntime);
     // BAŞARIM/SÖZLEŞME SAYGINLIĞI KURALI: toplu puan TEK geçmiş satırı yazar
     // (genel → 1 satır; sezon → o sezon için 1 satır). Bölümler `watched`
     // işaretlenir (hücre dolması, kilit açılması, "izlenen"e geçiş) ama
@@ -3920,11 +3948,31 @@ export function AppProvider({ children }: { children: ReactNode }) {
     showToast(`${result.archivedCount} eski kayıt arşivlendi; ayrıntılar özet istatistiklere taşındı.`, 'success');
     return result.archivedCount;
   }, [data.history, data.movies, data.series, data.archivedStats, showToast]);
-  const importData = useCallback((json: string) => {
+  const importData = useCallback((json: string, sections?: BackupRestoreSection[]) => {
     try {
       const parsed = JSON.parse(json);
       const { core, quests, extras } = parseBackupPayload(parsed);
       if (!core || typeof core !== 'object' || Array.isArray(core)) throw new Error('Geçersiz yedek');
+      if (sections) {
+        // Seçici geri yükleme: mevcut kayıtlar silinmez, seçilen bölümler güvenli birleştirilir.
+        if (sections.length === 0) {
+          showToast('Geri yüklenecek bölüm seçilmedi.', 'warning');
+          return false;
+        }
+        const parsedForMerge = parseBackupPayload(parsed);
+        const merged = mergeSelectiveBackupCore(
+          data as unknown as Record<string, unknown>,
+          parsedForMerge,
+          sections,
+        );
+        if (sections.includes('settings')) applyBackupExtras(extras);
+        try {
+          localStorage.removeItem('sinevia_zero_reset');
+        } catch { /* kota */ }
+        dispatch({ type: 'IMPORT_DATA', data: { ...defaultData(), ...merged } });
+        showToast('Seçilen bölümler birleştirildi; mevcut kayıtlar korundu.', 'success');
+        return true;
+      }
       const restoredQuests = quests != null ? writeQuestState(quests) : false;
       applyBackupExtras(extras);
       try {
@@ -3944,7 +3992,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       showToast('Yedek dosyası okunamadı', 'error');
       return false;
     }
-  }, [showToast]);
+  }, [data, showToast]);
   const importLegacyData = useCallback((payload: LegacyImportPayload): number => {
     const watchlistMovies = payload.watchlistMovies?.length || 0;
     const watchlistSeries = payload.watchlistSeries?.length || 0;

@@ -610,19 +610,30 @@ export function mergeForks(local: AppStateV3, cloud: AppStateV3, updatedAt: stri
       .sort();
     return values.length > 0 ? values[values.length - 1] : undefined;
   })();
-  const selectedArchive = (local.lastHistoryArchiveAt || '') >= (cloud.lastHistoryArchiveAt || '')
-    ? local.archivedStats
-    : cloud.archivedStats;
+  const localEpoch = local.archivedStats?.archiveEpoch ?? 0;
+  const cloudEpoch = cloud.archivedStats?.archiveEpoch ?? 0;
+  const archiveEpoch = Math.max(localEpoch, cloudEpoch);
+  const selectedArchive = localEpoch !== cloudEpoch
+    ? (localEpoch > cloudEpoch ? local.archivedStats : cloud.archivedStats)
+    : ((local.lastHistoryArchiveAt || '') >= (cloud.lastHistoryArchiveAt || '')
+      ? local.archivedStats
+      : cloud.archivedStats);
   // Yeni arşivler `archivedIds` taşır: kayıtlar ön filtrelenmeden birleştirilir,
   // böylece cihaza özgü eski kayıtlar ve rewatch zincirleri kaybolmaz. Eski
   // arşivlerde kimlik listesi yoksa çift sayımı önlemek için kesme tarihi
   // filtresi (eski davranış) korunur.
+  // A4: eski arşiv epoch'una sahip tarafın cutoff öncesi kayıtları kabul edilmez.
   const archiveHasIds = Array.isArray(selectedArchive?.archivedIds);
+  const cloudIsStaleEpoch = cloudEpoch < archiveEpoch;
+  const localIsStaleEpoch = localEpoch < archiveEpoch;
+  const cloudHistory = archiveHasIds && !cloudIsStaleEpoch
+    ? cloud.history
+    : filterHistoryByCutoff(cloud.history, mergeCutoff);
+  const localHistory = archiveHasIds && !localIsStaleEpoch
+    ? local.history
+    : filterHistoryByCutoff(local.history, mergeCutoff);
   const mergedHistory = keepTombstones(
-    mergeByIdKeepingBoth(
-      archiveHasIds ? cloud.history : filterHistoryByCutoff(cloud.history, mergeCutoff),
-      archiveHasIds ? local.history : filterHistoryByCutoff(local.history, mergeCutoff)
-    ),
+    mergeByIdKeepingBoth(cloudHistory, localHistory),
     'history'
   );
   const archiveResult = mergeCutoff

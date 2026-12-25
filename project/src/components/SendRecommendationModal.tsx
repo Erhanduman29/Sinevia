@@ -1,3 +1,4 @@
+import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useState, useMemo, useEffect } from 'react';
 import { X, Send, Search, Filter, Check, Film, Tv, Star } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -35,6 +36,7 @@ export default function SendRecommendationModal({
   initialSelectedIds,
   onSent,
 }: SendRecommendationModalProps) {
+  useOverlayRegistration();
   const { data, showToast } = useApp();
 
   const [sendTargetId, setSendTargetId] = useState('');
