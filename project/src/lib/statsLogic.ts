@@ -431,7 +431,7 @@ export function calculateStats(data: ExtendedAppData, statsMode: StatsScopeMode)
 
   const longestMovie: Movie | null = [...watchedMoviesList].filter((m) => m.runtime && m.runtime > 0).sort((a, b) => (b.runtime || 0) - (a.runtime || 0))[0] || null;
   const mostWatchedSeries: { title: string; count: number } | null = includeSeries
-    ? data.series.map((s) => ({ title: s.title, count: s.episodes.filter((e) => e.watched).length })).filter((item) => item.count > 0).sort((a, b) => b.count - a.count)[0] || null
+    ? scopedSeries.map((s) => ({ title: s.title, count: s.episodes.filter((e) => e.watched).length })).filter((item) => item.count > 0).sort((a, b) => b.count - a.count)[0] || null
     : null;
 
   const notesWritten = scopedHistory.filter((h) => h.note && h.note.trim().length > 0);
@@ -475,7 +475,7 @@ export function calculateStats(data: ExtendedAppData, statsMode: StatsScopeMode)
     langMap.set(code, cur);
   });
   if (includeSeries) {
-    data.series.forEach((s) => {
+    scopedSeries.forEach((s) => {
       if (!s.originalLanguage) return;
       const watchedEps = s.episodes.filter((e) => e.watched);
       if (watchedEps.length === 0) return;
@@ -518,7 +518,7 @@ export function calculateStats(data: ExtendedAppData, statsMode: StatsScopeMode)
   });
 
   if (includeSeries) {
-    data.series.forEach((s) => {
+    scopedSeries.forEach((s) => {
       const watchedEps = s.episodes.filter((e) => e.watched);
       if (watchedEps.length === 0) return;
       const ratedEps = watchedEps.filter((e) => e.rating !== null);

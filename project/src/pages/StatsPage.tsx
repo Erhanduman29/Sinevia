@@ -2519,7 +2519,7 @@ export default function StatsPage() {
       {detailTarget && <MediaDetailModal target={detailTarget} onClose={() => setDetailTarget(null)} />}
       {showWrapped && (
         <Suspense fallback={null}>
-          <WrappedModal onClose={() => setShowWrapped(false)} />
+          <WrappedModal onClose={() => setShowWrapped(false)} initialScope={statsMode} />
         </Suspense>
       )}
       {showCalibration && <CalibrationDuelModal onClose={handleCalibrationClose} />}

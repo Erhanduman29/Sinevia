@@ -2003,3 +2003,232 @@ body[data-theme="paper-light"] .sv-tab:hover {
     animation-iteration-count: infinite !important;
   }
 }
+
+/* ==========================================================================
+   SINEVIA WRAPPED — editoryal mat yüzeyler, düz renk blokları, güçlü tipografi.
+   Cam yok, çerçeve yok, parlama yok.
+   ========================================================================== */
+.wr-shell {
+  --wr-a: #f04452;
+  --wr-a-hi: #ff8a93;
+  --wr-a-deep: #9f1d2b;
+  --wr-a-fg: #ffffff;
+  --wr-a-soft: rgba(240, 68, 82, 0.14);
+  --wr-a-ghost: rgba(240, 68, 82, 0.07);
+  --wr-b: #f6b73c;
+  --wr-ink: #f4f4f2;
+  --wr-muted: #92929a;
+  --wr-bg: #0b0b0e;
+  --wr-surface: #131317;
+  --wr-surface-2: #1a1a20;
+  --wr-surface-3: #222229;
+  isolation: isolate;
+  color: var(--wr-ink);
+  background:
+    linear-gradient(180deg, #0f0f13 0%, #0b0b0e 44%, #09090c 100%);
+}
+.wr-shell[data-scope="all"] {
+  --wr-a: #f6b73c;
+  --wr-a-hi: #ffd77a;
+  --wr-a-deep: #b9740a;
+  --wr-a-fg: #1a1205;
+  --wr-a-soft: rgba(246, 183, 60, 0.14);
+  --wr-a-ghost: rgba(246, 183, 60, 0.07);
+  --wr-b: #f04452;
+}
+.wr-shell[data-scope="past"] {
+  --wr-a: #a78bfa;
+  --wr-a-hi: #cbbaff;
+  --wr-a-deep: #6d4de0;
+  --wr-a-fg: #100a20;
+  --wr-a-soft: rgba(167, 139, 250, 0.15);
+  --wr-a-ghost: rgba(167, 139, 250, 0.075);
+  --wr-b: #ff8a93;
+}
+
+/* Renk ve tipografi yardımcıları */
+.wr-accent-text { color: var(--wr-a-hi); }
+.wr-accent-bg { background: var(--wr-a); color: var(--wr-a-fg); }
+.wr-tile {
+  background: var(--wr-a);
+  color: var(--wr-a-fg);
+  border-radius: 10px;
+}
+.wr-tile-soft {
+  background: var(--wr-a-soft);
+  color: var(--wr-a-hi);
+  border-radius: 10px;
+}
+.wr-star { color: var(--wr-b); fill: currentColor; }
+.wr-label {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  color: rgba(244, 244, 242, 0.42);
+}
+.wr-label-accent { color: var(--wr-a-hi); }
+.wr-display {
+  color: var(--wr-ink);
+  letter-spacing: -0.045em;
+  line-height: 0.94;
+  font-weight: 900;
+}
+.wr-num { font-variant-numeric: tabular-nums; letter-spacing: -0.045em; }
+
+/* Düz yüzeyler (cam/border/shadow yok) */
+.wr-panel {
+  background: var(--wr-surface);
+  border-radius: 18px;
+}
+.wr-panel-2 {
+  background: var(--wr-surface-2);
+  border-radius: 14px;
+}
+.wr-panel-soft {
+  background: var(--wr-a-soft);
+  border-radius: 18px;
+}
+.wr-panel-accent {
+  background: var(--wr-a);
+  color: var(--wr-a-fg);
+  border-radius: 20px;
+}
+.wr-panel-accent .wr-label { color: color-mix(in srgb, var(--wr-a-fg) 62%, transparent); }
+.wr-panel-accent .wr-star { color: var(--wr-a-fg); }
+
+/* Butonlar: düz dolgu, abartısız */
+.wr-btn-primary {
+  color: var(--wr-a-fg);
+  background: var(--wr-a);
+  border: 0;
+  transition: filter 160ms ease, transform 160ms ease;
+}
+.wr-btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+.wr-btn-primary:active:not(:disabled) { transform: scale(0.985); }
+.wr-btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+.wr-btn-ghost {
+  color: rgba(244, 244, 242, 0.88);
+  background: rgba(255, 255, 255, 0.07);
+  border: 0;
+  transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+}
+.wr-btn-ghost:hover:not(:disabled) {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.13);
+}
+.wr-btn-ghost:active:not(:disabled) { transform: scale(0.98); }
+.wr-btn-ghost:disabled { opacity: 0.28; cursor: not-allowed; }
+
+/* Sekmeler */
+.wr-tab-rail {
+  background: #17171c;
+  border-radius: 13px;
+}
+.wr-tab-on {
+  background: var(--wr-a);
+  color: var(--wr-a-fg);
+}
+.wr-subtab-on {
+  background: var(--wr-a-soft);
+  color: var(--wr-a-hi);
+}
+.wr-chip {
+  background: var(--wr-a-soft);
+  color: var(--wr-a-hi);
+  border-radius: 999px;
+}
+.wr-chip-neutral {
+  background: rgba(255, 255, 255, 0.065);
+  color: rgba(244, 244, 242, 0.7);
+  border-radius: 999px;
+}
+
+/* Afişler */
+.wr-poster { background: #1b1b22; }
+.wr-poster-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #16161b;
+  isolation: isolate;
+}
+.wr-poster-card .wr-poster img { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+.wr-poster-card:hover .wr-poster img { transform: scale(1.025); }
+.wr-scrim {
+  background:
+    linear-gradient(180deg, rgba(4, 4, 6, 0.55) 0%, rgba(4, 4, 6, 0) 26%, rgba(4, 4, 6, 0) 50%, rgba(4, 4, 6, 0.92) 100%);
+}
+
+/* Paylaşım kartı */
+.wr-share-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background: linear-gradient(165deg, #191920 0%, #111115 55%, #0c0c10 100%);
+}
+.wr-share-poster {
+  position: relative;
+  overflow: hidden;
+  border-radius: 13px;
+  background: #1b1b22;
+}
+
+/* Dokusal yardımcılar */
+.wr-watermark {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  font-weight: 900;
+  line-height: 0.78;
+  letter-spacing: -0.07em;
+  color: rgba(255, 255, 255, 0.035);
+}
+.wr-swipe { touch-action: pan-y; }
+
+/* Animasyonlar */
+.wr-rise {
+  animation: wr-rise 0.46s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--wr-delay, 0ms);
+}
+.wr-bar-x {
+  transform-origin: left center;
+  animation: wr-grow-x 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--wr-delay, 0ms);
+}
+.wr-bar-y {
+  transform-origin: bottom center;
+  animation: wr-grow-y 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--wr-delay, 0ms);
+}
+.wr-focus:focus-visible {
+  outline: 2px solid var(--wr-a-hi);
+  outline-offset: 2px;
+}
+@keyframes wr-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes wr-grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes wr-grow-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wr-rise,
+  .wr-bar-x,
+  .wr-bar-y {
+    animation: none !important;
+  }
+  .wr-poster-card .wr-poster img { transition: none; }
+}
+@media (max-width: 540px) {
+  .wr-brand-text { display: none; }
+}
+@media (max-width: 767px) {
+  .wr-genre-5 > div > :nth-child(n + 5) { display: none; }
+}

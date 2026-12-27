@@ -4,7 +4,7 @@ Sinevia, film ve dizi koleksiyonunu tek bir yerde tutmak; izleme sürecini kayde
 
 Uygulama tamamen tarayıcıda çalışır; veriler önce yerel olarak saklanır, istenirse Supabase üzerinden buluta senkronize edilir. Böylece çevrimdışı kullanım, hızlı açılış ve çoklu cihaz desteği bir arada sunulur.
 
-> **Sürüm:** 5.8
+> **Sürüm:** 5.9
 >
 > **Uygulama kökü:** `project/`
 >
@@ -14,7 +14,7 @@ Uygulama tamamen tarayıcıda çalışır; veriler önce yerel olarak saklanır,
 
 > **İlk 5 dakika:** 1) **Filmler → Ekle** ile bir yapım ekleyin. 2) İzlerken **başlatın**, bitirince **puanlayın** (0,5 adım). 3) **Ayarlar → Tam Yedekle / Geri Yükle** ile JSON yedeği indirin. 4) **Ayarlar → Geçmiş Arşivi** ile 365 günden eski kayıtları özetleyerek arşivleyin.
 
-> **Son doğrulama (5.8):** `npm run verify` başarılı — sürüm ve doküman envanteri tutarlı · `npm run typecheck` 0 hata · 53 test dosyası / 715 testin tamamı geçti · `npm run build` başarılı.
+> **Son doğrulama (5.9):** `npm run verify` başarılı — sürüm ve doküman envanteri tutarlı · `npm run typecheck` 0 hata · 54 test dosyası / 736 testin tamamı geçti · `npm run build` başarılı.
 
 > **5.8 yenilikleri:** Standart 5 kademeli puan bantları (`rating.ts`: Başyapıt / Çok İyi / İyi / Orta / Düşük + Puanlanmadı; renkler Geçmiş sekmesiyle aynı) · tek toplu puanlama kredi politikası (`bulkCreditPolicy.ts`) · arşiv son normal izleme ve epoch koruması (`archiveEpoch`, `mergeForks`) · yıl alanı daima metin (`normalizeYear`) · merkezi zamanlama sabitleri (`timingPolicy.ts`) · `UiOverlayContext` ile modal/overlay sayacı · Ana Sayfa “İzlemeye Devam Et” (en fazla 3 dizi, en son izlenen solda; eksik bölüm geri yükleme) · Rewatch önceki izleme özeti · arşiv yıl/topRated önizlemesi · seçici yedek geri yükleme · Filmler/Geçmiş isimli filtre ön ayarları (en fazla 5) · çakışma modalında insan okur fark cümlesi + geçmiş/coin/envanter sayıları · geri alınan DNF otopsisi (`lastRevivedAutopsy`).
 
@@ -97,7 +97,7 @@ Kullanıcı deneyimi; XP, seviye, rütbe, başarımlar, SineCoin ekonomisi, paza
 | Bulut | Supabase (`@supabase/supabase-js` `2.57.4`) — PostgreSQL, RPC, Storage |
 | PWA | `vite-plugin-pwa` `1.3.0`, Workbox, `push-sw.js`, `update-sw.js` |
 | İkonlar | `lucide-react` `0.446.0` |
-| Test | Vitest `2.1.9` - 53 dosya / 715 test |
+| Test | Vitest `2.1.9` - 54 dosya / 736 test |
 | Lint | ESLint `9.9.1`, `typescript-eslint` `8.3.0` |
 | AI | Google Gemini API (`gemini-3.6-flash`) |
 | Medya verisi | TMDB API |
@@ -117,8 +117,10 @@ npm run build        # Üretim derlemesi (dist/)
 npm run preview      # Üretim derlemesini önizleme
 npm run typecheck    # TypeScript kontrolü (tsc --noEmit)
 npm run lint         # ESLint
-npm test             # Tüm testler (53 dosya / 715 test)
+npm test             # Tüm testler (54 dosya / 736 test)
 npm run test:watch   # Watch modunda testler
+npm run sync:version # Sürümü appVersion.ts'den diğer dosyalara yazar
+npm run watch:version # appVersion.ts değişince otomatik senkronize eder
 npm run check:docs   # README modül/envanter doğrulaması
 npm run verify       # Tüm doğrulamalar (tek sürüm etiketiyle)
 npm run push:setup   # VAPID anahtarlarını üretir (scripts/push-setup.mjs)
@@ -126,6 +128,7 @@ npm run push:setup   # VAPID anahtarlarını üretir (scripts/push-setup.mjs)
 
 ### Build Notları
 
+- `npm run dev`, `scripts/dev.mjs` ile sürümü başlangıçta senkronize eder, `appVersion.ts` değişikliklerini izler ve Vite'ı başlatır.
 - `npm run build`, önce `npm run sync:version` ve `npm run check:version` (sürüm tutarlılığı) ardından Vite derlemesini çalıştırır. Tip kontrolü için ayrıca `npm run typecheck` çalıştırılmalıdır.
 - Vite `manualChunks` ile `vendor-react`, `vendor-supabase`, `vendor-icons` ve `vendor` paketleri ayrılır.
 - Build sırasında `src/lib/appVersion.ts` içindeki `APP_VERSION` okunarak `dist/version.json` üretilir. Uygulama güncelleme kontrolü bu dosyayı kullanır.
@@ -143,8 +146,9 @@ npx vitest run src/test/rewatch.test.ts     # Rewatch testleri
 
 ### Sürüm ve Doküman Kontrolü
 
-- Tek sürüm kaynağı `src/lib/appVersion.ts` içindeki `APP_VERSION` değeridir.
-- `npm run sync:version`, README sürüm başlığı, doğrulama satırı, `APP_VERSION` örnekleri ve kapanış sürümü ile `package.json` / `package-lock.json` sürümlerini yazar.
+- Tek sürüm kaynağı `src/lib/appVersion.ts` içindeki `APP_VERSION` değeridir. Sürümü yayın öncesinde yalnızca bu dosyadan elle değiştirip kaydetmek yeterlidir.
+- `npm run dev` sırasında `scripts/dev.mjs`, `src/lib/appVersion.ts` dosyasını izler; dosya kaydedildiği anda README sürüm başlığı, doğrulama satırı, `APP_VERSION` örnekleri ve kapanış sürümü ile `package.json` / `package-lock.json` sürümlerini otomatik günceller.
+- `npm run sync:version` aynı aktarımı tek seferlik yapar; `npm run watch:version` geliştirme sunucusu olmadan da değişiklikleri izleyip senkronize eder.
 - `npm run check:version`, bu konumların tamamını tek sürüm kaynağıyla karşılaştırır; README başlığı, doğrulama satırı, `APP_VERSION` referansı, kapanış sürümü veya paket sürümlerinden biri farklıysa hata verir.
 - `npm run check:docs`, `src/lib` modül sayısını ve modül tablosundaki dosya listesini gerçek dosyalarla; ayrıca README’deki sayfa, bileşen (TSX/CSS), hook ve test dosyası sayılarını doğrular.
 - `npm run verify`, `check:version → check:docs → typecheck → test → build` adımlarını `[v5.7]` gibi tek sürüm etiketiyle çalıştırır; herhangi bir adım başarısız olursa çıkış kodu 1 döner.
@@ -1434,16 +1438,18 @@ Ağırlıklı özellikler (`calculateDnaSynthesis`):
 
 ### Wrapped
 
-`WrappedModal` yıllık özet deneyimi sunar:
+`WrappedModal`, istatistiklerle aynı veri kaynağından (`src/lib/wrappedLogic.ts`) beslenen, üç kapsamlı sinema özeti sunar:
 
-- Toplam izleme, saat/gün karşılığı.
-- En çok izlenen türler ve yapımlar.
-- En yüksek puanlı yapımlar.
-- Karakter/izleyici profili.
-- Birden fazla slayt ve otomatik ilerleme.
-- PNG olarak indirme ve paylaşma.
-- Arşivlenmiş yılların `topRated` (yıl başına en fazla 6) ve özet toplamları kullanılır; ayrıntılı aylık veri yalnızca canlı geçmişte tutulur.
-- `WrappedModal` lazy yüklenir.
+- **Güncel | Önceden | Tümü** sekmeleri:
+  - **Güncel:** yalnızca önceden izlenmemiş kayıtlar; **Bu Yıl** (varsayılan), **Son 30 Gün** ve **Tüm Zamanlar** dönemleri.
+  - **Tümü:** tüm zamanların güncel kayıtları; önceden izlenenler **asla** dahil edilmez, dönem filtresi uygulanmaz (`Tüm zamanlar • Önceden izlenenler hariç`).
+  - **Önceden:** yalnızca daha önce izlenen kayıtlar toplu ve **tarih bağımsız** olarak sunulur; yumuşak lila vurgu rengi ve kendi sayfaları vardır.
+- Güncel/Tümü akışı: Kapak → Zaman → Sinema DNA → Şeref Kürsüsü → Jüri → Tekrar İzlemeler (varsa) → Karakter & Rozetler (DNF ve düello özeti kompakt olarak) → Paylaşım Kartı. Pazar/ekonomi içermez.
+- Önceden akışı: Kapak → Nostalji Sayıları → Nostalji DNA'sı → En İyi Puanlananlar → Puan & Damga → Paylaşım Kartı. Arşiv yılları, DNF, düello ve ekonomi gösterilmez.
+- Arşivlenmiş yılların kapsam toplamları ve `topRated` kayıtları (yıl başına en fazla 6) `calculateStats` / `selectArchivedScope` ile istatistik sayfasına uygun biçimde birleştirilir; çift sayım yapılmaz. Kayıt şeması değişmez.
+- Sade, kadraj odaklı tasarım: tüm bilgiler kaydırma çubuğu olmadan ekrana sığar; büyük afiş kartları ve küçük tipografi kullanılır; şampanya altını / yumuşak lila tek vurgu rengiyle üst üste binme içermez. Animasyonlu sayaçlar ve çubuklar, tıklanabilir bölüm çubuğu, duraklatma, klavye (←/→/Esc/Boşluk) ve dokunma kaydırması, boş kapsam için kapsam/dönem değiştirme butonları sunar.
+- 1080×1920 PNG story kartı aktif kapsam ve dönemin verilerini yansıtır.
+- `StatsPage` içindeki kapsam seçimi `initialScope` ile aktarılır; `WrappedModal` lazy yüklenir.
 
 ---
 
@@ -1631,14 +1637,14 @@ archiveHistory, isHistoryArchiveOpen, openHistoryArchive, closeHistoryArchive
 
 ## Modül Referansı
 
-`src/lib` altındaki 53 modül (sayı ve tablo `npm run check:docs` ile doğrulanır):
+`src/lib` altındaki 54 modül (sayı ve tablo `npm run check:docs` ile doğrulanır):
 
 | Modül | Sorumluluk |
 |---|---|
 | `achievements.ts` | 89 başarım, 339 kademe, kategori/ikon/illüstrasyon |
 | `actionBridge.ts` | Dış aksiyon URL şablonları, placeholder çözümleme |
 | `appBackup.ts` | Tam yedek oluşturma/okuma, ek veriler, seçici geri yükleme önizleme/birleştirme |
-| `appVersion.ts` | `APP_VERSION = '5.8'` |
+| `appVersion.ts` | `APP_VERSION = '5.9'` |
 | `bulkCreditPolicy.ts` | Toplu puanlama kredi politikası: kapsam kredisi, 0 bölüm/süre katkısı, %25 tahmini süre |
 | `calibrationEngine.ts` | Düello eşleşme, Elo, anomali tespiti |
 | `catalogLogic.ts` | Arama, filtreleme, sıralama |
@@ -1685,6 +1691,7 @@ archiveHistory, isHistoryArchiveOpen, openHistoryArchive, closeHistoryArchive
 | `timingPolicy.ts` | Merkezi zamanlama sabitleri (yerel yazma, bulut senkron, bildirim/ağ yoklaması, önbellek) ve görünürlük yardımcıları |
 | `tmdb.ts` | TMDB arama/detay çağrıları (`edgeApi` → `tmdb-proxy`) |
 | `utils.ts` | `uid`, normalize, tarih, rating renkleri, log kuyruğu |
+| `wrappedLogic.ts` | Wrapped kapsam/dönem anlık görüntüsü (Güncel / Önceden / Tümü), istatistik motoruyla tutarlı toplamlar |
 | `xp.ts` | Seviye eğrisi |
 | `xpLedger.ts` | XP defteri, idempotency, migrasyon |
 | `year.ts` | Yıl normalizasyonu (`normalizeYear`, `normalizeYearFields`; 1800–2200 tam sayı, geçersiz → `''`) |
@@ -1847,8 +1854,8 @@ Detaylı belge: `project/docs/sync-contract.md`.
 
 ### Özet
 
-- **53 test dosyası**
-- **715 test**
+- **54 test dosyası**
+- **736 test**
 - Tümü geçiyor.
 
 ### Kapsam Alanları
@@ -1865,6 +1872,7 @@ Detaylı belge: `project/docs/sync-contract.md`.
 | Rewatch | `rewatch.test.ts` |
 | Başarımlar | `achievements.test.ts`, `achievementsCatalog.test.ts` |
 | Puanlama & geçmiş arşivi | `historyArchive.test.ts`, `stats.test.ts`, `statsEdge.test.ts` |
+| Wrapped | `wrappedLogic.test.ts` |
 | Sayfalama | `pagination.test.tsx` |
 | DNA | `dna.test.ts` |
 | Kısayollar | `shortcuts.test.ts` |
@@ -1875,7 +1883,7 @@ Detaylı belge: `project/docs/sync-contract.md`.
 
 ### Not
 
-Test dosyası sayısı ve diğer statik envanterler `npm run check:docs` ile otomatik doğrulanır; toplam test sayısı `npm test` çıktısına göre doğrulanmıştır (`53 dosya / 715 test`). Test eklenip çıkarıldığında bu bölüm ve üstteki “Son doğrulama” satırı birlikte güncellenmelidir. `npm test` standart test komutudur.
+Test dosyası sayısı ve diğer statik envanterler `npm run check:docs` ile otomatik doğrulanır; toplam test sayısı `npm test` çıktısına göre doğrulanmıştır (`54 dosya / 736 test`). Test eklenip çıkarıldığında bu bölüm ve üstteki “Son doğrulama” satırı birlikte güncellenmelidir. `npm test` standart test komutudur.
 
 ---
 
@@ -1898,11 +1906,11 @@ project/
 │   │   └── slices.ts
 │   ├── pages/                  # 12 sayfa
 │   ├── components/             # 46 TSX + 3 CSS
-│   ├── lib/                    # 53 modül
+│   ├── lib/                    # 54 modül
 │   ├── hooks/                  # 7 hook
 │   ├── tutorial/               # Tutorial/Akademi bileşenleri
 │   ├── styles/                 # animations.css
-│   └── test/                   # 53 test dosyası
+│   └── test/                   # 54 test dosyası
 ├── public/
 │   ├── images/
 │   ├── sini.svg
@@ -1942,8 +1950,9 @@ project/
 │   ├── check-docs.mjs          # README envanteri doğrulaması
 │   ├── cleanup-supabase-storage.mjs
 │   ├── delete-legacy-archives.js
+│   ├── dev.mjs                 # sürüm izleme + Vite geliştirme sunucusu
 │   ├── push-setup.mjs
-│   ├── sync-version.mjs        # sürümü dosyalara senkronize eder
+│   ├── sync-version.mjs        # sürümü dosyalara senkronize eder (--watch destekli)
 │   └── verify.mjs              # tüm doğrulamaları sürüm etiketiyle çalıştırır
 ├── index.html
 ├── vite.config.ts
@@ -2033,4 +2042,4 @@ project/
 
 Özel proje. Tüm hakları saklıdır.
 
-Bu README, Sinevia 5.8 kaynak koduna göre hazırlanmıştır. Kod değiştiğinde ilgili bölümlerin güncellenmesi önerilir.
+Bu README, Sinevia 5.9 kaynak koduna göre hazırlanmıştır. Kod değiştiğinde ilgili bölümlerin güncellenmesi önerilir.
