@@ -773,6 +773,26 @@ export default function SettingsPage() {
   // Sekme durumu (localStorage'da saklanır); içerik blokları yalnızca bu
   // anahtara göre gruplanır, hiçbir state/handler değişmez.
   const [activeSettingsTab, setActiveSettingsTab] = useState<SettingsTabId>(getInitialSettingsTab);
+  const [isMobileViewport, setIsMobileViewport] = useState(() => (
+    typeof window !== 'undefined'
+    && typeof window.matchMedia === 'function'
+    && window.matchMedia('(max-width: 767px)').matches
+  ));
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobileViewport(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
+  // Kısayollar ayarları yalnızca masaüstüne özeldir; mobilde sekme gizlenir ve
+  // kayıtlı sekme 'shortcuts' ise güvenli varsayılan 'general'a dönülür.
+  const settingsTabs = isMobileViewport
+    ? SETTINGS_TABS.filter((tab) => tab.id !== 'shortcuts')
+    : SETTINGS_TABS;
+  const effectiveSettingsTab: SettingsTabId =
+    isMobileViewport && activeSettingsTab === 'shortcuts' ? 'general' : activeSettingsTab;
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
   // PWA kurulum durumu: bölüm rozetini ve bölümün varsayılan açık/kapalı
   // hâlini belirler (yüklü değilse başlık açık gelir, yönergeler görünür).
@@ -781,8 +801,12 @@ export default function SettingsPage() {
   const archivePreview = getArchivableHistoryPreview(history);
 
   useEffect(() => {
+    if (isMobileViewport && activeSettingsTab === 'shortcuts') {
+      setActiveSettingsTab('general');
+      return;
+    }
     try { localStorage.setItem(SETTINGS_TAB_STORAGE_KEY, activeSettingsTab); } catch {}
-  }, [activeSettingsTab]);
+  }, [activeSettingsTab, isMobileViewport]);
 
   const handleToggleSound = () => {
     const next = !soundOn;
@@ -1246,15 +1270,15 @@ export default function SettingsPage() {
         accent="red"
         alignment="end"
         ariaLabel="Ayar sekmeleri"
-        active={activeSettingsTab}
+        active={effectiveSettingsTab}
         onChange={(id) => setActiveSettingsTab(id as SettingsTabId)}
-        items={SETTINGS_TABS.map((tab) => {
+        items={settingsTabs.map((tab) => {
           const TabIcon = tab.icon;
           return { id: tab.id, label: tab.label, icon: <TabIcon size={15} /> };
         })}
       />
 
-      {activeSettingsTab === 'general' && (
+      {effectiveSettingsTab === 'general' && (
         <>
           <CollapsibleSection
             title="Sinevia Ağı Hesabı"
@@ -1656,7 +1680,7 @@ export default function SettingsPage() {
         </>
       )}
 
-      {activeSettingsTab === 'appearance' && (
+      {effectiveSettingsTab === 'appearance' && (
         <>
           <CollapsibleSection
             title="Görsel Atmosfer & Tema"
@@ -1763,7 +1787,7 @@ export default function SettingsPage() {
         </>
       )}
 
-      {activeSettingsTab === 'sound' && (
+      {effectiveSettingsTab === 'sound' && (
         <>
           <CollapsibleSection
             title="Ses Efektleri"
@@ -2080,11 +2104,11 @@ export default function SettingsPage() {
         </>
       )}
 
-      {activeSettingsTab === 'shortcuts' && (
+      {!isMobileViewport && effectiveSettingsTab === 'shortcuts' && (
         <ShortcutsPanel />
       )}
 
-      {activeSettingsTab === 'library' && (
+      {effectiveSettingsTab === 'library' && (
         <>
           <CollapsibleSection
             title="Puanlama Kriterleri"
@@ -2457,7 +2481,7 @@ export default function SettingsPage() {
         </>
       )}
 
-      {activeSettingsTab === 'data' && (
+      {effectiveSettingsTab === 'data' && (
         <>
           <CollapsibleSection
             title="Dış Kaynak Aktarımı"

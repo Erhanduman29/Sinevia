@@ -4,7 +4,7 @@ Sinevia, film ve dizi koleksiyonunu tek bir yerde tutmak; izleme sürecini kayde
 
 Uygulama tamamen tarayıcıda çalışır; veriler önce yerel olarak saklanır, istenirse Supabase üzerinden buluta senkronize edilir. Böylece çevrimdışı kullanım, hızlı açılış ve çoklu cihaz desteği bir arada sunulur.
 
-> **Sürüm:** 5.9
+> **Sürüm:** 6.0
 >
 > **Uygulama kökü:** `project/`
 >
@@ -14,7 +14,7 @@ Uygulama tamamen tarayıcıda çalışır; veriler önce yerel olarak saklanır,
 
 > **İlk 5 dakika:** 1) **Filmler → Ekle** ile bir yapım ekleyin. 2) İzlerken **başlatın**, bitirince **puanlayın** (0,5 adım). 3) **Ayarlar → Tam Yedekle / Geri Yükle** ile JSON yedeği indirin. 4) **Ayarlar → Geçmiş Arşivi** ile 365 günden eski kayıtları özetleyerek arşivleyin.
 
-> **Son doğrulama (5.9):** `npm run verify` başarılı — sürüm ve doküman envanteri tutarlı · `npm run typecheck` 0 hata · 54 test dosyası / 736 testin tamamı geçti · `npm run build` başarılı.
+> **Son doğrulama (6.0):** `npm run verify` başarılı — sürüm ve doküman envanteri tutarlı · `npm run typecheck` 0 hata · 54 test dosyası / 736 testin tamamı geçti · `npm run build` başarılı.
 
 > **5.8 yenilikleri:** Standart 5 kademeli puan bantları (`rating.ts`: Başyapıt / Çok İyi / İyi / Orta / Düşük + Puanlanmadı; renkler Geçmiş sekmesiyle aynı) · tek toplu puanlama kredi politikası (`bulkCreditPolicy.ts`) · arşiv son normal izleme ve epoch koruması (`archiveEpoch`, `mergeForks`) · yıl alanı daima metin (`normalizeYear`) · merkezi zamanlama sabitleri (`timingPolicy.ts`) · `UiOverlayContext` ile modal/overlay sayacı · Ana Sayfa “İzlemeye Devam Et” (en fazla 3 dizi, en son izlenen solda; eksik bölüm geri yükleme) · Rewatch önceki izleme özeti · arşiv yıl/topRated önizlemesi · seçici yedek geri yükleme · Filmler/Geçmiş isimli filtre ön ayarları (en fazla 5) · çakışma modalında insan okur fark cümlesi + geçmiş/coin/envanter sayıları · geri alınan DNF otopsisi (`lastRevivedAutopsy`).
 
@@ -1644,7 +1644,7 @@ archiveHistory, isHistoryArchiveOpen, openHistoryArchive, closeHistoryArchive
 | `achievements.ts` | 89 başarım, 339 kademe, kategori/ikon/illüstrasyon |
 | `actionBridge.ts` | Dış aksiyon URL şablonları, placeholder çözümleme |
 | `appBackup.ts` | Tam yedek oluşturma/okuma, ek veriler, seçici geri yükleme önizleme/birleştirme |
-| `appVersion.ts` | `APP_VERSION = '5.9'` |
+| `appVersion.ts` | `APP_VERSION = '6.0'` |
 | `bulkCreditPolicy.ts` | Toplu puanlama kredi politikası: kapsam kredisi, 0 bölüm/süre katkısı, %25 tahmini süre |
 | `calibrationEngine.ts` | Düello eşleşme, Elo, anomali tespiti |
 | `catalogLogic.ts` | Arama, filtreleme, sıralama |
@@ -2042,4 +2042,4 @@ project/
 
 Özel proje. Tüm hakları saklıdır.
 
-Bu README, Sinevia 5.9 kaynak koduna göre hazırlanmıştır. Kod değiştiğinde ilgili bölümlerin güncellenmesi önerilir.
+Bu README, Sinevia 6.0 kaynak koduna göre hazırlanmıştır. Kod değiştiğinde ilgili bölümlerin güncellenmesi önerilir.

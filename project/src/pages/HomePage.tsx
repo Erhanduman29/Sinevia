@@ -132,9 +132,18 @@ const HOME_PREMIUM_CSS = `
   border-radius:50%;
   background:radial-gradient(circle at 30% 25%, rgba(255,255,255,.12), rgba(10,10,16,.96) 75%);
   border:1.5px solid rgba(255,255,255,.16);
-  display:grid;
-  place-items:center;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:3px;
+  overflow:hidden;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 14px 32px -10px rgba(0,0,0,.9);
+}
+.snv-crest-core > span,
+.snv-crest-core > svg{
+  display:block;
+  max-width:100%;
+  max-height:100%;
 }
 .snv-crest-lv{
   position:absolute;
@@ -416,10 +425,19 @@ button.snv-readout-box.is-coin:hover .snv-coin-arrow{transform:translateX(3px)}
   border-radius:16px;
   background:radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--text-main,#f4f4f2) 10%, transparent), color-mix(in srgb, var(--bg-base,#09090f) 55%, transparent));
   border:1px solid color-mix(in srgb, var(--text-main,#f4f4f2) 14%, transparent);
-  display:grid;
-  place-items:center;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:5px;
+  overflow:hidden;
   flex-shrink:0;
   box-shadow:inset 0 1px 0 color-mix(in srgb, var(--text-main,#f4f4f2) 15%, transparent);
+}
+.snv-rank-pedestal > span,
+.snv-rank-pedestal > svg{
+  display:block;
+  max-width:100%;
+  max-height:100%;
 }
 .snv-rank-Endpoint.target .snv-rank-pedestal{
   background:radial-gradient(circle at 50% 30%, rgba(251,191,36,.2), color-mix(in srgb, var(--bg-base,#09090f) 55%, transparent));
@@ -516,11 +534,20 @@ button.snv-readout-box.is-coin:hover .snv-coin-arrow{transform:translateX(3px)}
   border-radius:18px;
   background:radial-gradient(circle at 35% 25%, color-mix(in srgb, var(--red,var(--color-1,#e8384f)) 24%, transparent), color-mix(in srgb, var(--bg-base,#09090f) 60%, transparent));
   border:1px solid color-mix(in srgb, var(--red,var(--color-1,#e8384f)) 45%, transparent);
-  display:grid;
-  place-items:center;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:5px;
+  overflow:hidden;
   flex-shrink:0;
   color:var(--red-hi,var(--color-2,#ff6b7a));
   box-shadow:inset 0 1px 0 color-mix(in srgb, var(--text-main,#f4f4f2) 18%, transparent);
+}
+.snv-badge-pedestal > span,
+.snv-badge-pedestal > svg{
+  display:block;
+  max-width:100%;
+  max-height:100%;
 }
 .snv-badge-pedestal.empty{
   background:color-mix(in srgb, var(--text-main,#f4f4f2) 3%, transparent);
@@ -994,9 +1021,7 @@ body[data-theme="sepia"] .snv-title-pill svg{
 
   .snv-rank-road{gap:6px}
   .snv-rank-Endpoint{gap:6px}
-  .snv-rank-pedestal{width:40px;height:40px;border-radius:11px;grid-template-columns:minmax(0,1fr);overflow:hidden}
-  .snv-rank-pedestal > span{width:28px!important;height:28px!important}
-  .snv-rank-pedestal svg{width:28px;height:28px;display:block}
+  .snv-rank-pedestal{width:40px;height:40px;border-radius:11px;padding:4px}
   .snv-rank-info small{font-size:9px;letter-spacing:.06em}
   .snv-rank-info b{font-size:11.5px;line-height:1.15;overflow-wrap:anywhere}
   .snv-rank-info span{font-size:9px;overflow-wrap:anywhere}
@@ -1005,9 +1030,7 @@ body[data-theme="sepia"] .snv-title-pill svg{
   .snv-rank-bar{height:5px}
 
   .snv-badge-body{gap:10px;min-width:0}
-  .snv-badge-pedestal{width:46px;height:46px;border-radius:12px;grid-template-columns:minmax(0,1fr);overflow:hidden}
-  .snv-badge-pedestal > span{width:34px!important;height:34px!important}
-  .snv-badge-pedestal svg{width:34px;height:34px;display:block}
+  .snv-badge-pedestal{width:46px;height:46px;border-radius:12px;padding:4px}
   .snv-badge-info b{font-size:13px;line-height:1.15;overflow-wrap:anywhere}
   .snv-badge-info p{font-size:10px;line-height:1.3;overflow-wrap:anywhere}
   .snv-badge-foot{font-size:9px;padding-top:6px;flex-wrap:wrap}
@@ -1583,6 +1606,7 @@ export default function HomePage() {
         title="Ana Sayfa"
         subtitle="Sinevia evrenine genel bakış."
         tone="gold"
+        actionsInlineMobile
         actions={
           <span
             className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-emerald-300/90"

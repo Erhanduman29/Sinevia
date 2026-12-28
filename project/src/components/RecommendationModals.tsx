@@ -43,7 +43,12 @@ export default function RecommendationModals({
   setListToDelete,
   onTriggerSync,
 }: RecommendationModalsProps) {
-  useOverlayRegistration();
+  // Bu bileşen ağ sayfasında her zaman monte kalır; yalnızca liste görüntüleme
+  // katmanı açıkken UI overlay sayacına kaydolmalı (aksi halde Layout mobil alt
+  // barı kalıcı olarak "modal açık" sanıp gizler).
+  // SendRecommendationModal kendi `open` durumuyla, ConfirmDialog ise
+  // useDialogA11y üzerinden kendini kaydeder.
+  useOverlayRegistration(Boolean(viewingList));
   const {
     data,
     addMovie,

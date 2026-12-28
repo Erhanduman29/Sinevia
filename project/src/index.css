@@ -2231,4 +2231,92 @@ body[data-theme="paper-light"] .sv-tab:hover {
 }
 @media (max-width: 767px) {
   .wr-genre-5 > div > :nth-child(n + 5) { display: none; }
+
+  /* Mobil okunabilirlik: açık boyut verilmemiş minik etiketler biraz büyür. */
+  .wr-shell .wr-label:not([class*="text-["]) {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+  }
+
+  /* Mobilde daha küçük, orantılı yüzey köşeleri. */
+  .wr-shell .wr-panel { border-radius: 15px; }
+  .wr-shell .wr-panel-2 { border-radius: 12px; }
+  .wr-shell .wr-panel-soft { border-radius: 15px; }
+  .wr-shell .wr-panel-accent { border-radius: 16px; }
+  .wr-shell .wr-poster-card { border-radius: 14px; }
+  .wr-shell .wr-share-card { border-radius: 18px; }
+
+  /* Puan grafiği mobilde mevcut panel yüksekliğini daha verimli kullanır. */
+  .wr-rating-track { height: clamp(112px, 26dvh, 210px); }
+
+  /* Yalnızca uzun telefonlarda görünen ek bilgi şeritleri. */
+  .wr-mobile-tall { display: none; }
+  .wr-mobile-xltall,
+  .wr-rewatch-tall { display: none; }
+  .wr-char-desc { font-size: 8px; line-height: 1.35; }
+
+  /* Wrapped kapak afişi: yüksekliğe göre sıkışıp ince/uzun görünmesin;
+     genişlik bazlı sabit 2:3 oranı korunur. */
+  .wr-cover-poster {
+    height: auto !important;
+    width: 100%;
+    max-width: 190px;
+    aspect-ratio: 2 / 3;
+  }
+  .wr-cover-poster > * {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Mobil modal/pencere katmanları: çentik, durum çubuğu ve home indicator
+     için güvenli alan payı. Tam ekran (100dvh / h-full) iç penceresi olan,
+     kendi safe-area sınıfını taşıyan veya p-0 (tam genişlik) katmanlar
+     bu kuralın dışındadır; onlar içeride kendi boşluklarını yönetir. */
+  .fixed.inset-0:not(.pointer-events-none):not(.sv-search-wrap):not(.wr-overlay):not(.p-0):not([class*="safe-area-inset"]):not(:has(> [class~="h-[100dvh]"])):not(:has(> [class~="h-full"])) {
+    padding-top: max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.35rem));
+    padding-bottom: max(0.75rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem));
+    padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+    padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+  }
+
+  /* Tam ekran pencerelerin köküne yatay güvenli alan (yatay modda çentik). */
+  .fixed.inset-0 > [class~="h-[100dvh]"],
+  .fixed.inset-0 > [class~="h-full"],
+  .fixed.inset-0 > [class*="safe-area-inset"] {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  /* Sabit konumlu kapatma düğmeleri (fixed top-3 right-3) durum çubuğu /
+     çentiğin altına ve güvenli sağ kenara çekilir. */
+  .fixed.top-3.right-3 {
+    top: calc(env(safe-area-inset-top, 0px) + 0.75rem) !important;
+    right: calc(env(safe-area-inset-right, 0px) + 0.75rem) !important;
+  }
+}
+
+@media (max-width: 767px) and (min-height: 700px) {
+  .wr-mobile-tall { display: grid; }
+}
+@media (max-width: 767px) and (min-height: 800px) {
+  .wr-mobile-xltall { display: flex; }
+}
+@media (max-width: 767px) and (min-height: 620px) {
+  .wr-rewatch-tall { display: grid; }
+}
+@media (max-width: 767px) and (max-height: 699px) {
+  .wr-rewatch-row { padding: 2px 8px; }
+  .wr-rewatch-meta { display: none; }
+}
+@media (max-width: 767px) and (max-height: 660px) {
+  .wr-char-profile { padding: 6px 10px; }
+  .wr-char-profile-icon { width: 32px !important; height: 32px !important; font-size: 15px; border-radius: 9px; }
+  .wr-char-panel { padding: 6px; }
+  .wr-char-rows { margin-top: 4px; gap: 4px; }
+  .wr-char-row { padding: 2px 5px; gap: 5px; }
+  .wr-char-icon { width: 28px !important; height: 28px !important; }
+  .wr-char-desc { -webkit-line-clamp: 1; line-clamp: 1; margin-top: 1px; font-size: 7.5px; }
+  .wr-char-progress { margin-top: 2px; }
+  .wr-char-title { font-size: 9.5px; }
+  .wr-char-meta { font-size: 6.5px; }
 }

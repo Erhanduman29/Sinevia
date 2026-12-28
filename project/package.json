@@ -1,7 +1,7 @@
 {
   "name": "sinevia",
   "private": true,
-  "version": "5.9",
+  "version": "6.0",
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",

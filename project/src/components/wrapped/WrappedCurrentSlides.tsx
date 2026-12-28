@@ -1,13 +1,12 @@
 import { useMemo, type ComponentType, type ReactNode } from 'react';
 import {
-  AlertTriangle,
   Building2,
   Clapperboard,
   Download,
   Star,
   Users,
 } from 'lucide-react';
-import { ACHIEVEMENT_DEFS, AchievementIcon } from '../../lib/achievements';
+import { ACHIEVEMENT_DEFS, AchievementIcon, TIER_COLORS, TIER_ORDER } from '../../lib/achievements';
 import type { WrappedPick } from '../../lib/wrappedLogic';
 import {
   AnimatedNumber,
@@ -32,7 +31,7 @@ const WEEKDAYS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'] as const;
 function ProfileStrip({ nickname, level, totalXp }: { nickname: string; level: number; totalXp: number }) {
   const initial = (nickname || 'S').trim().charAt(0).toLocaleUpperCase('tr-TR') || 'S';
   return (
-    <div className="wr-panel-2 flex shrink-0 items-center justify-between gap-2 px-3 py-2">
+    <div className="wr-panel-2 hidden shrink-0 items-center justify-between gap-2 px-3 py-2 md:flex">
       <div className="flex min-w-0 items-center gap-2">
         <span className="wr-tile flex size-[22px] shrink-0 items-center justify-center text-[9px] font-black">
           {initial}
@@ -90,7 +89,7 @@ function CoverSlide(props: WrappedDeckSlideProps) {
             </span>
             <span className="wr-label wr-label-accent truncate">Sinevia Wrapped · {scopeLabel}</span>
           </div>
-          <h2 className="wr-display mt-1.5 text-[27px] md:mt-2 md:text-[40px]">{coverTitle(snapshot)}</h2>
+          <h2 className="wr-display mt-1.5 text-[22px] leading-[1.02] md:mt-2 md:text-[40px] md:leading-[0.94]">{coverTitle(snapshot)}</h2>
         </div>
         <div className="hidden shrink-0 text-right md:block">
           <div className="wr-label">Rapor dönemi</div>
@@ -104,9 +103,104 @@ function CoverSlide(props: WrappedDeckSlideProps) {
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] gap-2.5 md:grid-cols-[minmax(0,0.95fr)_minmax(0,0.72fr)_minmax(0,0.93fr)] md:gap-4">
+      <div className="wr-mobile-cover md:hidden flex min-h-0 flex-1 flex-col justify-center gap-2.5">
+        <div className="flex min-h-0 items-stretch gap-2.5">
+          <div className="w-[44%] max-w-[180px] shrink-0">
+            <div className="wr-cover-poster w-full aspect-[2/3]">
+              <HeroPoster pick={snapshot.topPicks[0]} />
+            </div>
+          </div>
+
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <div className="wr-panel-accent flex min-h-0 flex-1 flex-col justify-center px-3.5 py-3">
+              <div className="wr-label">Toplam süre</div>
+              <div className="mt-1.5 flex items-end gap-1.5 leading-none">
+                <span className="wr-num text-[34px] font-black">
+                  <AnimatedNumber value={totalMinutes} />
+                </span>
+                <span className="mb-0.5 text-[10px] font-black opacity-60">dk</span>
+              </div>
+              <div className="mt-1.5 text-[8.5px] font-semibold opacity-70">
+                {formatMinutes(totalMinutes)} · {totalDaysDecimal} gün
+              </div>
+            </div>
+
+            <div className="grid shrink-0 grid-cols-2 gap-2">
+              <MetricTile label="Film" value={n(counts.movies)} className="!px-2.5 !py-2" />
+              <MetricTile label="Bölüm" value={n(counts.episodes)} className="!px-2.5 !py-2" />
+            </div>
+
+            <div className="wr-panel-2 flex shrink-0 items-center justify-between gap-2 px-3 py-2">
+              <div className="min-w-0">
+                <div className="wr-label">Ortalama puan</div>
+                <div className="mt-0.5 truncate text-[8.5px] font-medium text-white/40">
+                  {topGenre ? `Favori tür: ${topGenre}` : 'Henüz tür verisi yok'}
+                </div>
+              </div>
+              <span className="flex shrink-0 items-center gap-1 text-[17px] font-black tabular-nums">
+                <Star size={11} className="wr-star" />
+                {rating.average.toFixed(1)}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="wr-panel-soft flex shrink-0 items-center gap-2.5 px-3 py-2.5">
+          <span className="wr-tile-soft flex size-[34px] shrink-0 items-center justify-center rounded-[11px] text-[18px]">
+            {persona.icon}
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="wr-label wr-label-accent">Sinema karakterin</div>
+            <div className="mt-0.5 truncate text-[13px] font-black leading-tight tracking-[-0.02em] text-white">
+              {persona.title}
+            </div>
+            <p className="mt-0.5 line-clamp-1 text-[8.5px] font-medium text-white/50">{persona.desc}</p>
+          </div>
+          <div className="shrink-0 text-right">
+            <div className="wr-label">Seviye</div>
+            <div className="wr-num mt-1 text-[11px] font-black leading-none">LVL {profile.level}</div>
+          </div>
+        </div>
+
+        <div className="wr-mobile-tall min-h-0 grid-cols-2 gap-2">
+          {[
+            {
+              label: 'Favori tür',
+              sub: topGenre ? 'en çok izlenen' : 'veri bekleniyor',
+              value: topGenre ?? '—',
+            },
+            {
+              label: 'En yüksek',
+              sub: snapshot.topPicks[0]?.title ?? 'puan bekleniyor',
+              value: snapshot.topPicks[0] && snapshot.topPicks[0].rating > 0
+                ? `★ ${snapshot.topPicks[0].rating.toFixed(1)}`
+                : '—',
+            },
+            {
+              label: 'Tekrar',
+              sub: `${snapshot.rewatches.uniqueTitles} farklı yapım`,
+              value: `${snapshot.rewatches.total} kez`,
+            },
+            {
+              label: 'En uzun seri',
+              sub: snapshot.habits.maxDaily > 0 ? `en yoğun gün ${snapshot.habits.maxDaily} kayıt` : 'yeni başlıyor',
+              value: `${snapshot.habits.maxStreakEver} gün`,
+            },
+          ].map((item) => (
+            <div key={item.label} className="wr-panel-2 flex min-w-0 items-center justify-between gap-2 px-3 py-2">
+              <div className="min-w-0">
+                <div className="wr-label truncate">{item.label}</div>
+                <div className="mt-0.5 truncate text-[7.5px] font-medium text-white/38">{item.sub}</div>
+              </div>
+              <div className="wr-num shrink-0 max-w-[48%] truncate text-[11px] font-black leading-none">{item.value}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="hidden min-h-0 flex-1 gap-2.5 md:grid md:grid-cols-[minmax(0,0.95fr)_minmax(0,0.72fr)_minmax(0,0.93fr)] md:gap-4">
         <div className="flex min-h-0 items-center justify-center md:items-stretch md:justify-start">
-          <div className="h-full max-w-full aspect-[2/3]">
+          <div className="wr-cover-poster h-full max-w-full aspect-[2/3]">
             <HeroPoster pick={snapshot.topPicks[0]} />
           </div>
         </div>
@@ -235,11 +329,9 @@ function WeekdayPanel({ snapshot, compact = false }: { snapshot: WrappedDeckSlid
       <div className={`flex min-h-0 flex-1 items-end gap-1.5 md:gap-2 ${compact ? 'pt-1' : 'pt-2'}`}>
         {values.map((count, index) => (
           <div key={WEEKDAYS[index]} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
-            {!compact && (
-              <span className={`text-[8px] font-bold tabular-nums ${count > 0 ? 'text-white/55' : 'text-transparent'}`}>
-                {count}
-              </span>
-            )}
+            <span className={`shrink-0 ${compact ? 'text-[7.5px]' : 'text-[8px]'} font-bold tabular-nums ${count > 0 ? 'text-white/55' : 'text-transparent'}`}>
+              {count}
+            </span>
             <div
               className="wr-bar-y w-full max-w-[22px] rounded-t-[4px]"
               style={{
@@ -250,7 +342,7 @@ function WeekdayPanel({ snapshot, compact = false }: { snapshot: WrappedDeckSlid
               }}
             />
             <span
-              className={`text-[7.5px] font-extrabold uppercase tracking-[0.04em] ${
+              className={`shrink-0 text-[7.5px] font-extrabold uppercase tracking-[0.04em] ${
                 busiestLabel === WEEKDAYS[index] ? 'wr-accent-text' : 'text-white/38'
               }`}
             >
@@ -279,7 +371,7 @@ function MonthlyPanel({ snapshot }: { snapshot: WrappedDeckSlideProps['snapshot'
         const label = new Date(`${key}-01T00:00:00`).toLocaleDateString('tr-TR', { month: 'short' });
         return (
           <div key={key} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
-            <span className={`text-[8px] font-bold tabular-nums ${value.total > 0 ? 'text-white/55' : 'text-transparent'}`}>
+            <span className={`shrink-0 text-[8px] font-bold tabular-nums ${value.total > 0 ? 'text-white/55' : 'text-transparent'}`}>
               {value.total}
             </span>
             <div
@@ -291,7 +383,7 @@ function MonthlyPanel({ snapshot }: { snapshot: WrappedDeckSlideProps['snapshot'
                 opacity: value.total > 0 ? 0.9 : 0.18,
               }}
             />
-            <span className="truncate text-[7.5px] font-extrabold uppercase tracking-[0.04em] text-white/38">
+            <span className="shrink-0 truncate text-[7.5px] font-extrabold uppercase tracking-[0.04em] text-white/38">
               {label}
             </span>
           </div>
@@ -304,6 +396,32 @@ function MonthlyPanel({ snapshot }: { snapshot: WrappedDeckSlideProps['snapshot'
 function TimeSlide(props: WrappedDeckSlideProps) {
   const { snapshot } = props;
   const { counts, habits, rating, stats, totalHours, totalMinutes, totalDaysDecimal } = snapshot;
+  const timeRows = [
+    { label: 'Sabah', count: stats.timeBuckets.morning },
+    { label: 'Gündüz', count: stats.timeBuckets.afternoon },
+    { label: 'Akşam', count: stats.timeBuckets.evening },
+    { label: 'Gece', count: stats.timeBuckets.night },
+  ];
+  const timeTotal = timeRows.reduce((sum, row) => sum + row.count, 0);
+  const timeMax = Math.max(...timeRows.map((row) => row.count), 1);
+  const timePeak = [...timeRows].sort((a, b) => b.count - a.count)[0];
+  const weekdayValues = [1, 2, 3, 4, 5, 6, 0].map((day) => habits.dayOfWeek[day] ?? 0);
+  const busiestWeekday = weekdayValues.indexOf(Math.max(...weekdayValues));
+  const busiestWeekdayLabel = weekdayValues[busiestWeekday] > 0 ? WEEKDAYS[busiestWeekday] : null;
+  const noteItems = [
+    { label: 'En uzun seri', value: `${habits.maxStreakEver} gün`, sub: 'kesintisiz izleme' },
+    {
+      label: 'En yoğun gün',
+      value: habits.busiestDay.count > 0 ? `${habits.busiestDay.count} kayıt` : '—',
+      sub: habits.busiestDay.count > 0 ? habits.busiestDay.date : 'henüz yok',
+    },
+    { label: 'Bu ay', value: `${stats.thisMonthCount} kayıt`, sub: 'güncel ay' },
+    {
+      label: 'Kalan film',
+      value: `${stats.remainingMovies} film`,
+      sub: `%${stats.movieCompletionPct} tamamlandı`,
+    },
+  ];
   return (
     <div className="wr-rise flex h-full min-h-0 flex-col gap-2.5 md:gap-3">
       <SlideTitle
@@ -318,32 +436,32 @@ function TimeSlide(props: WrappedDeckSlideProps) {
         }
       />
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_1fr] gap-2.5 md:grid-cols-12 md:grid-rows-1 md:gap-3.5">
-        <div className="wr-panel-accent flex flex-col justify-between px-4 py-3 md:col-span-4 md:px-5 md:py-5">
-          <div>
+      <div className="flex min-h-0 flex-1 flex-col gap-2 md:grid md:grid-cols-12 md:grid-rows-1 md:gap-3.5">
+        <div className="wr-panel-accent flex flex-row items-center justify-between gap-3 px-4 py-3 md:col-span-4 md:flex-col md:items-stretch md:justify-between md:gap-0 md:px-5 md:py-5">
+          <div className="min-w-0 flex-1 md:flex-none">
             <div className="wr-label">Toplam izleme</div>
             <div className="mt-1.5 flex items-end gap-1.5 leading-none">
-              <span className="wr-num text-[44px] font-black md:text-[76px]">
+              <span className="wr-num text-[38px] font-black md:text-[76px]">
                 <AnimatedNumber value={totalHours} />
               </span>
               <span className="mb-1 text-[11px] font-black opacity-60 md:text-[13px]">SAAT</span>
             </div>
-            <div className="mt-1.5 text-[8.5px] font-semibold opacity-70 md:text-[10px]">
+            <div className="mt-1.5 truncate text-[8.5px] font-semibold opacity-70 md:whitespace-normal md:text-[10px]">
               {n(totalMinutes)} dakika · {totalDaysDecimal} gün
             </div>
           </div>
-          <div className="mt-3 grid grid-cols-4 gap-1.5 md:mt-5 md:grid-cols-2 md:gap-2">
+          <div className="grid w-[48%] shrink-0 grid-cols-2 gap-1.5 md:mt-5 md:w-auto md:shrink md:grid-cols-2 md:gap-2">
             {[
               { label: 'Film', value: n(counts.movies) },
               { label: 'Bölüm', value: n(counts.episodes) },
               { label: 'Dizi', value: n(counts.series) },
               { label: 'Ort. puan', value: rating.average.toFixed(1) },
             ].map((item) => (
-              <div key={item.label} className="rounded-[10px] bg-black/15 px-2 py-1.5 md:px-2.5 md:py-2">
-                <div className="text-[6.5px] font-extrabold uppercase tracking-[0.12em] opacity-60 md:text-[7.5px]">
+              <div key={item.label} className="min-w-0 rounded-[10px] bg-black/15 px-2 py-1.5 md:px-2.5 md:py-2">
+                <div className="truncate text-[7px] font-extrabold uppercase tracking-[0.1em] opacity-60 md:text-[7.5px]">
                   {item.label}
                 </div>
-                <div className="wr-num mt-0.5 text-[13px] font-black leading-none md:mt-1 md:text-[18px]">
+                <div className="wr-num mt-1 truncate text-[12px] font-black leading-none md:mt-1 md:text-[18px]">
                   {item.value}
                 </div>
               </div>
@@ -375,20 +493,7 @@ function TimeSlide(props: WrappedDeckSlideProps) {
           <div className="wr-panel flex min-h-0 flex-col p-4">
             <SectionLabel>Küçük notlar</SectionLabel>
             <div className="mt-2.5 grid min-h-0 flex-1 grid-cols-2 gap-x-4 gap-y-3">
-              {[
-                { label: 'En uzun seri', value: `${habits.maxStreakEver} gün`, sub: 'kesintisiz izleme' },
-                {
-                  label: 'En yoğun gün',
-                  value: habits.busiestDay.count > 0 ? `${habits.busiestDay.count} kayıt` : '—',
-                  sub: habits.busiestDay.count > 0 ? habits.busiestDay.date : 'henüz yok',
-                },
-                { label: 'Bu ay', value: `${stats.thisMonthCount} kayıt`, sub: 'güncel ay' },
-                {
-                  label: 'Kalan film',
-                  value: `${stats.remainingMovies} film`,
-                  sub: `%${stats.movieCompletionPct} tamamlandı`,
-                },
-              ].map((item) => (
+              {noteItems.map((item) => (
                 <div key={item.label} className="flex min-w-0 flex-col justify-center">
                   <div className="wr-label truncate">{item.label}</div>
                   <div className="wr-num mt-1 truncate text-[16px] font-black leading-none">{item.value}</div>
@@ -399,14 +504,71 @@ function TimeSlide(props: WrappedDeckSlideProps) {
           </div>
         </div>
 
-        <div className="grid min-h-0 grid-cols-2 gap-2.5 md:hidden">
-          <div className="wr-panel flex min-h-0 flex-col p-3">
-            <SectionLabel>Günün saatleri</SectionLabel>
-            <DaypartPanel snapshot={snapshot} compact />
+        <div className="flex min-h-0 flex-1 flex-col gap-2 md:hidden">
+          <div className="wr-panel flex shrink-0 flex-col p-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <SectionLabel>Günün saatleri</SectionLabel>
+              <span className="wr-label truncate">
+                {timePeak && timePeak.count > 0 ? `Zirve ${timePeak.label}` : 'Kayıt yok'}
+              </span>
+            </div>
+            <div className="mt-2 grid grid-cols-4 items-end gap-2">
+              {timeRows.map((row, index) => (
+                <div key={row.label} className="flex min-w-0 flex-col items-center text-center">
+                  <span className="text-[8px] font-bold tabular-nums text-white/48">
+                    {timeTotal > 0 ? `%${Math.round((row.count / timeTotal) * 100)}` : '—'}
+                  </span>
+                  <div className="mt-1 flex h-[clamp(36px,6.5dvh,55px)] w-full items-end justify-center">
+                    <div
+                      className="wr-bar-y w-full max-w-[20px] rounded-t-[4px]"
+                      style={{
+                        ...delayStyle(index * 45),
+                        height: `${row.count > 0 ? Math.max(10, (row.count / timeMax) * 100) : 4}%`,
+                        background: 'var(--wr-a)',
+                        opacity: row.count > 0 ? 0.92 : 0.18,
+                      }}
+                    />
+                  </div>
+                  <span className="mt-1.5 truncate text-[9.5px] font-extrabold text-white/85">{row.label}</span>
+                  <span className="mt-0.5 truncate text-[7px] font-medium text-white/35">{row.count} kayıt</span>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="wr-panel flex min-h-0 flex-col p-3">
-            <SectionLabel>Haftanın günleri</SectionLabel>
-            <WeekdayPanel snapshot={snapshot} compact />
+
+          <div className="wr-panel flex shrink-0 flex-col p-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <SectionLabel>Haftanın günleri</SectionLabel>
+              <span className="wr-label truncate">
+                {busiestWeekdayLabel ? `En hareketli ${busiestWeekdayLabel}` : 'Kayıt yok'}
+              </span>
+            </div>
+            <div className="mt-2 flex h-[clamp(84px,12dvh,106px)] min-h-0 shrink-0 flex-col">
+              <WeekdayPanel snapshot={snapshot} compact />
+            </div>
+          </div>
+
+          <div className="wr-mobile-xltall min-h-0 flex-1 flex-col gap-2">
+            <div className="wr-panel flex min-h-0 flex-1 flex-col p-2.5">
+              <div className="flex shrink-0 items-center justify-between gap-2">
+                <SectionLabel>Son 6 ayın temposu</SectionLabel>
+                <span className="wr-label">Kayıt / ay</span>
+              </div>
+              <div className="mt-1.5 flex min-h-0 flex-1 flex-col">
+                <MonthlyPanel snapshot={snapshot} />
+              </div>
+            </div>
+            <div className="grid shrink-0 grid-cols-2 gap-1.5">
+              {noteItems.map((item) => (
+                <div key={item.label} className="wr-panel-2 flex min-w-0 items-center justify-between gap-2 px-2.5 py-1.5">
+                  <div className="min-w-0">
+                    <div className="wr-label truncate text-[7.5px]">{item.label}</div>
+                    <div className="mt-0.5 truncate text-[7px] font-medium text-white/38">{item.sub}</div>
+                  </div>
+                  <div className="wr-num shrink-0 text-[11px] font-black leading-none">{item.value}</div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -428,7 +590,98 @@ function DnaSlide(props: WrappedDeckSlideProps) {
         subtitle="Türler, imza isimler, dönemler ve diller"
       />
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[1.12fr_0.88fr] gap-2.5 md:grid-cols-12 md:grid-rows-1 md:gap-3.5">
+      <div className="flex min-h-0 flex-1 flex-col gap-2.5 md:hidden">
+        <div className="wr-panel relative flex min-h-0 flex-1 flex-col overflow-hidden p-3.5">
+          <span aria-hidden="true" className="wr-watermark -bottom-2 -right-1 text-[78px]">
+            DNA
+          </span>
+          <div className="relative flex items-center justify-between gap-2">
+            <SectionLabel>En çok izlenen türler</SectionLabel>
+            <span className="wr-label">Pay · Adet</span>
+          </div>
+          <div className="wr-genre-5 relative mt-2 flex min-h-0 flex-1 flex-col justify-center">
+            <GenreBars genres={snapshot.genres} maxItems={5} />
+          </div>
+        </div>
+
+        <div className="wr-panel flex shrink-0 flex-col gap-2 p-2">
+          <PersonRow
+            role="Yönetmen"
+            name={snapshot.directors[0]?.name}
+            count={snapshot.directors[0]?.count}
+            avg={snapshot.directors[0]?.avg}
+            icon={<Clapperboard size={15} />}
+            className="min-w-0"
+          />
+          <PersonRow
+            role="Oyuncu"
+            name={snapshot.actors[0]?.name}
+            count={snapshot.actors[0]?.count}
+            avg={snapshot.actors[0]?.avg}
+            icon={<Users size={15} />}
+            className="min-w-0"
+          />
+        </div>
+
+        <div className="wr-mobile-tall min-h-0 grid-cols-2 gap-2">
+          <div className="wr-panel-2 min-w-0 p-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <SectionLabel>Dönemler</SectionLabel>
+              <span className="wr-label">Yıl</span>
+            </div>
+            {decades.length === 0 ? (
+              <p className="mt-2 text-[8px] text-white/35">Henüz veri yok.</p>
+            ) : (
+              <div className="mt-2 space-y-1.5">
+                {decades.map((item, index) => (
+                  <div key={item.decade} className="flex items-center gap-2">
+                    <span className="w-8 shrink-0 text-[8.5px] font-black tabular-nums text-white/80">
+                      {item.decade}
+                    </span>
+                    <div className="h-[4px] min-w-0 flex-1 overflow-hidden rounded-full bg-white/[0.07]">
+                      <div
+                        className="wr-bar-x h-full rounded-full"
+                        style={{
+                          ...delayStyle(index * 50),
+                          width: `${Math.max(8, (item.count / maxDecade) * 100)}%`,
+                          background: 'var(--wr-a)',
+                        }}
+                      />
+                    </div>
+                    <span className="w-4 shrink-0 text-right text-[8px] font-bold tabular-nums text-white/50">
+                      {item.count}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="wr-panel-2 min-w-0 p-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <SectionLabel>Diller</SectionLabel>
+              <span className="wr-label">Adet</span>
+            </div>
+            {languages.length === 0 ? (
+              <p className="mt-2 text-[8px] text-white/35">Henüz veri yok.</p>
+            ) : (
+              <div className="mt-2 space-y-1.5">
+                {languages.map((item) => (
+                  <div key={item.code} className="flex min-w-0 items-center justify-between gap-2">
+                    <span className="min-w-0 truncate text-[9px] font-bold text-white/82">
+                      <span className="mr-1">{item.flag}</span>
+                      {item.name.replace(/\s*\([^)]*\)\s*$/, '')}
+                    </span>
+                    <span className="shrink-0 text-[8px] font-black tabular-nums text-white/45">{item.count}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="hidden min-h-0 flex-1 gap-2.5 md:grid md:grid-cols-12 md:grid-rows-1 md:gap-3.5">
         <div className="wr-panel relative flex min-h-0 flex-col overflow-hidden p-3.5 md:col-span-5 md:p-5">
           <span aria-hidden="true" className="wr-watermark -bottom-2 -right-1 text-[78px] md:text-[108px]">
             DNA
@@ -662,52 +915,61 @@ function PodiumSlide(props: WrappedDeckSlideProps) {
             )}
           </div>
 
-          {/* Dar ekran: büyük zirve + yanında 2./3. sıra */}
-          <div className="flex h-full min-h-0 md:hidden">
-            {mobilePicks.length === 1 ? (
-              <div className="mx-auto h-full aspect-[2/3] max-w-full">
-                <PosterCard pick={mobilePicks[0]} rank={1} badge="ZİRVE" featured className="h-full w-full" />
+          {/* Dar ekran: ilk 2 yapım oranlı afiş + 3. sıra kompakt satır */}
+          <div className="flex h-full min-h-0 flex-col justify-center gap-2.5 md:hidden">
+            <div className={`mx-auto grid w-full gap-2.5 ${mobilePicks.length === 1 ? 'max-w-[190px] grid-cols-1' : 'grid-cols-2'}`}>
+              {mobilePicks.slice(0, 2).map((pick, idx) => (
+                <div key={pick.key || idx} className="w-full overflow-hidden rounded-[14px] aspect-[2/3]">
+                  <PosterCard
+                    pick={pick}
+                    rank={idx + 1}
+                    badge={idx === 0 ? 'ZİRVE' : undefined}
+                    featured={idx === 0}
+                    className="h-full w-full"
+                  />
+                </div>
+              ))}
+            </div>
+            {mobilePicks[2] && (
+              <div className="wr-panel flex w-full items-center gap-2.5 px-3 py-2">
+                <div className="h-[51px] w-[34px] shrink-0 overflow-hidden rounded-[7px]">
+                  <Poster title={mobilePicks[2].title} posterUrl={mobilePicks[2].posterUrl} className="h-full w-full" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="wr-label">3. sıra</div>
+                  <div className="mt-0.5 truncate text-[11px] font-bold text-white/88">{mobilePicks[2].title}</div>
+                </div>
+                {mobilePicks[2].rating > 0 && (
+                  <span className="flex shrink-0 items-center gap-0.5 text-[11px] font-black tabular-nums text-white/80">
+                    <Star size={8} className="wr-star" />
+                    {mobilePicks[2].rating.toFixed(1)}
+                  </span>
+                )}
               </div>
-            ) : mobilePicks.length === 2 ? (
-              <div className="grid h-full min-h-0 w-full grid-cols-2 gap-2.5">
-                <div className="flex min-h-0 justify-center">
-                  <div className="h-full aspect-[2/3] max-w-full">
-                    <PosterCard pick={mobilePicks[0]} rank={1} badge="ZİRVE" featured className="h-full w-full" />
+            )}
+            {(picks[3] || picks[4] || snapshot.worstPick) && (
+              <div className="wr-mobile-tall w-full grid-cols-2 gap-2 md:hidden">
+                {picks.slice(3, 5).map((pick, idx) => (
+                  <div key={pick.key || idx} className="wr-panel-2 flex min-w-0 items-center gap-2 px-2.5 py-1.5">
+                    <span className="wr-accent-text shrink-0 text-[10px] font-black tabular-nums">{idx + 4}.</span>
+                    <span className="min-w-0 flex-1 truncate text-[10px] font-bold text-white/88">{pick.title}</span>
+                    {pick.rating > 0 && (
+                      <span className="flex shrink-0 items-center gap-0.5 text-[9px] font-black tabular-nums text-white/70">
+                        <Star size={7} className="wr-star" />
+                        {pick.rating.toFixed(1)}
+                      </span>
+                    )}
                   </div>
-                </div>
-                <div className="flex min-h-0 justify-center">
-                  <div className="h-full aspect-[2/3] max-w-full">
-                    <PosterCard pick={mobilePicks[1]} rank={2} className="h-full w-full" />
+                ))}
+                {snapshot.worstPick && (
+                  <div className="wr-panel-2 col-span-2 flex min-w-0 items-center gap-2 px-2.5 py-1.5">
+                    <span className="wr-label shrink-0">En düşük puan</span>
+                    <span className="min-w-0 flex-1 truncate text-[10px] font-bold text-white/88">{snapshot.worstPick.title}</span>
+                    <span className="shrink-0 text-[9px] font-black tabular-nums text-white/55">
+                      {snapshot.worstPick.rating.toFixed(1)}
+                    </span>
                   </div>
-                </div>
-              </div>
-            ) : (
-              <div className="grid h-full min-h-0 w-full grid-cols-[1.15fr_0.85fr] gap-2.5">
-                <div className="flex min-h-0 justify-center">
-                  <div className="h-full aspect-[2/3] max-w-full">
-                    <PosterCard
-                      pick={mobilePicks[0]}
-                      rank={1}
-                      badge="ZİRVE"
-                      featured
-                      className="h-full w-full"
-                    />
-                  </div>
-                </div>
-                <div className="grid min-h-0 grid-rows-2 gap-2">
-                  <div className="flex min-h-0 justify-center">
-                    <div className="h-full aspect-[2/3] max-w-full">
-                      <PosterCard pick={mobilePicks[1]} rank={2} className="h-full w-full" />
-                    </div>
-                  </div>
-                  {mobilePicks[2] && (
-                    <div className="flex min-h-0 justify-center">
-                      <div className="h-full aspect-[2/3] max-w-full">
-                        <PosterCard pick={mobilePicks[2]} rank={3} className="h-full w-full" />
-                      </div>
-                    </div>
-                  )}
-                </div>
+                )}
               </div>
             )}
           </div>
@@ -723,6 +985,13 @@ function CriticSlide(props: WrappedDeckSlideProps) {
   const highest = snapshot.topPicks[0];
   const lowest = snapshot.worstPick;
   const topCount = rating.bars[9]?.count ?? 0;
+  const topBar = rating.bars.reduce((best, bar) => (bar.count > best.count ? bar : best), rating.bars[0]);
+  const metricItems = [
+    { label: 'Film ortalaması', short: 'Film ort.', value: rating.ratedCount > 0 ? rating.movieAverage.toFixed(1) : '—' },
+    { label: 'Dizi ortalaması', short: 'Dizi ort.', value: rating.ratedCount > 0 ? rating.seriesAverage.toFixed(1) : '—' },
+    { label: 'En yüksek', short: 'En yüksek', value: highest ? `★ ${highest.rating.toFixed(1)}` : '—' },
+    { label: 'En düşük', short: 'En düşük', value: lowest ? lowest.rating.toFixed(1) : '—' },
+  ];
   return (
     <div className="wr-rise flex h-full min-h-0 flex-col gap-2.5 md:gap-3">
       <SlideTitle
@@ -734,21 +1003,32 @@ function CriticSlide(props: WrappedDeckSlideProps) {
 
       <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_1fr] gap-2.5 md:grid-cols-12 md:grid-rows-1 md:gap-3.5">
         <div className="wr-panel-soft flex flex-col justify-between gap-3 px-4 py-3 md:col-span-4 md:gap-0 md:px-5 md:py-5">
-          <div>
-            <div className="wr-label wr-label-accent">Ortalama puan</div>
-            <div className="mt-1.5 flex items-end gap-1.5 leading-none">
-              <span className="wr-num text-[44px] font-black md:text-[74px]">
-                <AnimatedNumber value={rating.average} decimals={1} />
-              </span>
-              <span className="mb-1 text-[11px] font-bold text-white/40 md:text-[13px]">/10</span>
+          <div className="flex items-center justify-between gap-3 md:block">
+            <div className="min-w-0">
+              <div className="wr-label wr-label-accent">Ortalama puan</div>
+              <div className="mt-1.5 flex items-end gap-1.5 leading-none">
+                <span className="wr-num text-[38px] font-black md:text-[74px]">
+                  <AnimatedNumber value={rating.average} decimals={1} />
+                </span>
+                <span className="mb-1 text-[10px] font-bold text-white/40 md:text-[13px]">/10</span>
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className={`text-[11px] font-black md:text-[14px] ${rating.persona.color}`}>
+                  {rating.persona.label}
+                </span>
+                <span className="text-[8px] font-medium text-white/40 md:text-[8.5px]">
+                  {rating.ratedCount > 0 ? `${rating.ratedCount} puanlı kayıt` : 'Henüz puan yok'}
+                </span>
+              </div>
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className={`text-[12px] font-black md:text-[14px] ${rating.persona.color}`}>
-                {rating.persona.label}
-              </span>
-              <span className="text-[8.5px] font-medium text-white/40">
-                {rating.ratedCount > 0 ? `${rating.ratedCount} puanlı kayıt` : 'Henüz puan yok'}
-              </span>
+
+            <div className="grid shrink-0 grid-cols-2 gap-x-3 gap-y-2 md:hidden">
+              {metricItems.map((item) => (
+                <div key={item.short} className="min-w-0">
+                  <div className="wr-label truncate text-[7.5px]">{item.short}</div>
+                  <div className="wr-num mt-1 truncate text-[12px] font-black leading-none">{item.value}</div>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -776,12 +1056,7 @@ function CriticSlide(props: WrappedDeckSlideProps) {
           </div>
 
           <div className="hidden grid-cols-2 gap-x-3 gap-y-3.5 md:grid">
-            {[
-              { label: 'Film ortalaması', value: rating.ratedCount > 0 ? rating.movieAverage.toFixed(1) : '—' },
-              { label: 'Dizi ortalaması', value: rating.ratedCount > 0 ? rating.seriesAverage.toFixed(1) : '—' },
-              { label: 'En yüksek', value: highest ? `★ ${highest.rating.toFixed(1)}` : '—' },
-              { label: 'En düşük', value: lowest ? lowest.rating.toFixed(1) : '—' },
-            ].map((item) => (
+            {metricItems.map((item) => (
               <div key={item.label} className="min-w-0">
                 <div className="wr-label truncate">{item.label}</div>
                 <div className="wr-num mt-1.5 truncate text-[20px] font-black leading-none">{item.value}</div>
@@ -789,25 +1064,15 @@ function CriticSlide(props: WrappedDeckSlideProps) {
             ))}
           </div>
 
-          <div className="flex items-center justify-between gap-2 md:hidden">
-            <span className="wr-chip-neutral px-2.5 py-1 text-[8px] font-bold">
-              Film {rating.ratedCount > 0 ? rating.movieAverage.toFixed(1) : '—'}
-            </span>
-            <span className="wr-chip-neutral px-2.5 py-1 text-[8px] font-bold">
-              Dizi {rating.ratedCount > 0 ? rating.seriesAverage.toFixed(1) : '—'}
-            </span>
-            <span className="wr-chip-neutral px-2.5 py-1 text-[8px] font-bold">
-              En yüksek {highest ? highest.rating.toFixed(1) : '—'}
-            </span>
-          </div>
+
         </div>
 
-        <div className="wr-panel flex min-h-0 flex-col p-3.5 md:col-span-8 md:p-5">
+        <div className="wr-panel flex min-h-0 flex-col p-3 md:col-span-8 md:p-5">
           <div className="flex shrink-0 items-center justify-between gap-2">
             <SectionLabel>Puan dağılımı</SectionLabel>
             <span className="wr-label">1 → 10</span>
           </div>
-          <div className="mt-3 flex min-h-0 flex-1 items-center md:mt-4">
+          <div className="mt-2.5 flex min-h-0 flex-1 items-center md:mt-4">
             <div className="w-full">
               <RatingBars bars={rating.bars} />
             </div>
@@ -822,6 +1087,14 @@ function CriticSlide(props: WrappedDeckSlideProps) {
                 : 'Veri bekleniyor'}
             </span>
           </div>
+          <div className="mt-2.5 flex shrink-0 items-center justify-between gap-3 md:hidden">
+            <span className="text-[8px] font-medium text-white/42">
+              {topCount > 0 ? `${topCount} kez tam puan verdin` : 'Henüz tam puanın yok'}
+            </span>
+            <span className="wr-label truncate text-right">
+              {rating.ratedCount > 0 && topBar ? `En çok ${topBar.score} puan` : 'Veri bekleniyor'}
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -830,7 +1103,8 @@ function CriticSlide(props: WrappedDeckSlideProps) {
 
 function RewatchSlide(props: WrappedDeckSlideProps) {
   const { snapshot } = props;
-  const items = snapshot.rewatches.items.slice(0, 3);
+  const allRewatchItems = snapshot.rewatches.items;
+  const items = allRewatchItems.slice(0, 3);
   const picks: WrappedPick[] = items.map((item) => ({
     key: item.key,
     title: item.title,
@@ -840,7 +1114,29 @@ function RewatchSlide(props: WrappedDeckSlideProps) {
     posterUrl: item.posterUrl,
   }));
   const summary = `${snapshot.rewatches.total} tekrar izleme · ${snapshot.rewatches.uniqueTitles} farklı yapım`;
-  const extraCount = Math.max(0, snapshot.rewatches.items.length - 3);
+  const extraCount = Math.max(0, allRewatchItems.length - 3);
+  const mostWatched = [...allRewatchItems].sort((a, b) => b.totalWatches - a.totalWatches)[0];
+  const rewatchShare = snapshot.counts.entries > 0
+    ? Math.round((snapshot.rewatches.total / snapshot.counts.entries) * 100)
+    : 0;
+  const maxRewatchCount = Math.max(...allRewatchItems.map((item) => item.count), 1);
+  const mobileSummary = [
+    {
+      label: 'En çok tekrar',
+      value: items[0] ? `${items[0].count}×` : '—',
+      sub: items[0]?.title ?? 'veri bekleniyor',
+    },
+    {
+      label: 'En çok izleme',
+      value: mostWatched ? `${mostWatched.totalWatches}×` : '—',
+      sub: mostWatched?.title ?? 'veri bekleniyor',
+    },
+    {
+      label: 'Tekrar payı',
+      value: snapshot.counts.entries > 0 ? `%${rewatchShare}` : '—',
+      sub: snapshot.counts.entries > 0 ? `${n(snapshot.counts.entries)} kayıttan` : 'kayıt yok',
+    },
+  ];
 
   return (
     <div className="wr-rise flex h-full min-h-0 flex-col gap-2.5 md:gap-3">
@@ -854,15 +1150,19 @@ function RewatchSlide(props: WrappedDeckSlideProps) {
       {picks.length === 0 ? (
         <EmptyPanel text="Tekrar izlemelerin toplam sayıya dahil; arşivde ayrı yapım adı saklanmıyor." />
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col gap-2.5 md:grid md:grid-cols-12 md:gap-3.5">
+        <div className="flex min-h-0 flex-1 flex-col justify-center gap-2.5 md:grid md:grid-cols-12 md:justify-normal md:gap-3.5">
           <div className="wr-panel-accent flex shrink-0 items-center justify-between gap-3 px-4 py-3 md:col-span-4 md:flex-col md:items-stretch md:justify-between md:px-5 md:py-5">
-            <div>
+            <div className="min-w-0">
               <div className="wr-label">Tekrar izleme</div>
               <div className="mt-1 flex items-end gap-1.5 leading-none md:mt-2">
                 <span className="wr-num text-[34px] font-black md:text-[86px]">
                   <AnimatedNumber value={snapshot.rewatches.total} />
                 </span>
                 <span className="mb-0.5 text-[9px] font-black uppercase opacity-60 md:mb-2 md:text-[12px]">kez</span>
+              </div>
+              <div className="mt-1 text-[8px] font-semibold opacity-65 md:hidden">
+                {snapshot.rewatches.uniqueTitles} farklı yapım
+                {snapshot.rewatches.archivedCount > 0 ? ` · arşivde +${snapshot.rewatches.archivedCount}` : ''}
               </div>
             </div>
             {items[0] && (
@@ -876,29 +1176,119 @@ function RewatchSlide(props: WrappedDeckSlideProps) {
                 </div>
               </div>
             )}
-            <div className="text-right md:text-left">
+            {items[0] && (
+              <div className="min-w-0 max-w-[52%] text-right md:hidden">
+                <div className="wr-label">En çok tekrar</div>
+                <div className="mt-1 truncate text-[12px] font-black leading-tight">{items[0].title}</div>
+                <div className="mt-0.5 text-[8px] font-semibold opacity-65">
+                  {items[0].count} kez tekrar · {items[0].totalWatches} izleme
+                </div>
+              </div>
+            )}
+            <div className="hidden text-right md:block md:text-left">
               <div className="text-[9px] font-bold opacity-70 md:text-[10px]">
                 {snapshot.rewatches.uniqueTitles} farklı yapım
               </div>
-              <div className="mt-1 text-[8px] font-semibold opacity-55 md:mt-2 md:text-[9px]">
-                {snapshot.rewatches.archivedCount > 0
-                  ? `Arşivde +${snapshot.rewatches.archivedCount} tekrar`
-                  : `${summary}`}
-              </div>
+              {snapshot.rewatches.archivedCount > 0 ? (
+                <div className="mt-1 text-[8px] font-semibold opacity-55 md:mt-2 md:text-[9px]">
+                  Arşivde +{snapshot.rewatches.archivedCount} tekrar
+                </div>
+              ) : (
+                <div className="mt-1 text-[8px] font-semibold opacity-55 md:mt-2 md:text-[9px]">
+                  {summary}
+                </div>
+              )}
               {extraCount > 0 && (
-                <div className="mt-1 hidden text-[8.5px] font-semibold opacity-60 md:block">
+                <div className="mt-1 text-[8.5px] font-semibold opacity-60">
                   Listede öne çıkan {items.length} yapım · +{extraCount} daha
                 </div>
               )}
             </div>
           </div>
 
-          <div className="grid min-h-0 flex-1 grid-cols-3 gap-2 md:col-span-8 md:gap-3">
-            {picks.map((pick, index) => (
-              <div key={pick.key} className="wr-rise min-h-0" style={delayStyle(index * 70 + 60)}>
-                <PosterCard pick={pick} badge={`${items[index].count}×`} className="h-full w-full" />
+          <div className="flex min-h-0 flex-1 flex-col justify-center gap-2.5 md:contents">
+            <div
+              className={`grid min-h-0 gap-2 md:col-span-8 md:max-w-none md:flex-1 md:items-stretch md:gap-3 ${
+                picks.length === 1
+                  ? 'mx-auto w-full max-w-[170px] grid-cols-1 md:mx-0 md:grid-cols-3'
+                  : picks.length === 2
+                    ? 'mx-auto w-full max-w-[300px] grid-cols-2 md:mx-0 md:grid-cols-3'
+                    : 'w-full grid-cols-3'
+              }`}
+            >
+              {picks.map((pick, index) => (
+                <div
+                  key={pick.key}
+                  className="wr-rise relative aspect-[2/3] min-h-0 w-full md:aspect-auto"
+                  style={delayStyle(index * 70 + 60)}
+                >
+                  <PosterCard pick={pick} badge={`${items[index].count}×`} className="h-full w-full" />
+                  <span
+                    className={`absolute left-2 top-2 z-[5] flex h-[21px] min-w-[21px] items-center justify-center rounded-[7px] px-1.5 text-[10px] font-black tabular-nums md:hidden ${
+                      index === 0 ? 'wr-accent-bg' : 'bg-black/75 text-white'
+                    }`}
+                  >
+                    {index + 1}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid shrink-0 grid-cols-3 gap-2 md:hidden">
+              {mobileSummary.map((item) => (
+                <div key={item.label} className="wr-panel-2 flex min-w-0 flex-col items-center justify-center px-1.5 py-2 text-center">
+                  <div className="wr-label w-full truncate text-[7px]">{item.label}</div>
+                  <div className="wr-num mt-1 text-[14px] font-black leading-none">{item.value}</div>
+                  <div className="mt-1 w-full truncate text-[7px] font-medium text-white/38">{item.sub}</div>
+                </div>
+              ))}
+            </div>
+            {extraCount > 0 && (
+              <div className="shrink-0 text-center text-[8px] font-semibold text-white/35 md:hidden">
+                Listede öne çıkan {items.length} yapım · +{extraCount} daha
               </div>
-            ))}
+            )}
+
+            <div className="wr-rewatch-tall min-h-0 flex-1 grid-cols-1 md:hidden">
+              <div className="wr-panel flex min-h-0 flex-1 flex-col p-3">
+                <div className="flex shrink-0 items-center justify-between gap-2">
+                  <SectionLabel>Tekrar dağılımı</SectionLabel>
+                  <span className="wr-label">Tekrar · İzleme</span>
+                </div>
+                <div className="mt-2 flex min-h-0 flex-1 flex-col gap-1.5">
+                  {allRewatchItems.map((item, index) => (
+                    <div
+                      key={item.key}
+                      className="wr-panel-2 wr-rewatch-row flex min-h-0 flex-1 flex-col justify-center px-3 py-2"
+                    >
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="min-w-0 truncate text-[10.5px] font-bold text-white/90">
+                          <span className="wr-accent-text mr-1.5 tabular-nums">{index + 1}.</span>
+                          {item.title}
+                        </span>
+                        <span className="wr-num shrink-0 text-[9.5px] font-black text-white/70">
+                          {item.count}× tekrar
+                        </span>
+                      </div>
+                      <div className="mt-1 h-[5px] overflow-hidden rounded-full bg-white/[0.06]">
+                        <div
+                          className="wr-bar-x h-full rounded-full"
+                          style={{
+                            ...delayStyle(index * 55 + 140),
+                            width: `${Math.max(8, (item.count / maxRewatchCount) * 100)}%`,
+                            background: 'var(--wr-a)',
+                          }}
+                        />
+                      </div>
+                      <div className="wr-rewatch-meta mt-1 flex items-center justify-between gap-2 text-[7.5px] font-medium text-white/35">
+                        <span>Toplam {item.totalWatches} izleme</span>
+                        <span>{item.kind === 'series' ? 'Dizi' : 'Film'}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -908,83 +1298,125 @@ function RewatchSlide(props: WrappedDeckSlideProps) {
 
 function CharacterSlide(props: WrappedDeckSlideProps) {
   const { snapshot, achievements } = props;
-  const { persona, profile, dnf, duels, habits, stats } = snapshot;
+  const { persona, profile } = snapshot;
+  const progressByAchievement = useMemo(
+    () => new Map((achievements || []).map((prog) => [prog.achievementId, prog])),
+    [achievements],
+  );
   const badges = useMemo(() => {
-    const list: { key: string; achievementId: string; name: string; tier: string; hidden: boolean }[] = [];
-    (achievements || []).forEach((prog) => {
-      const def = ACHIEVEMENT_DEFS.find((item) => item.id === prog.achievementId);
+    const list: {
+      key: string;
+      achievementId: string;
+      name: string;
+      tierLabel: string;
+      tier: string;
+      description: string;
+      hidden: boolean;
+      rank: number;
+    }[] = [];
+    progressByAchievement.forEach((prog, achievementId) => {
+      const def = ACHIEVEMENT_DEFS.find((item) => item.id === achievementId);
       if (!def) return;
-      const tier = prog.unlockedTiers?.[prog.unlockedTiers.length - 1];
-      if (!tier) return;
-      const tierDef = def.tiers.find((item) => item.tier === tier);
+      const unlocked = prog.unlockedTiers || [];
+      let bestTierDef: (typeof def.tiers)[number] | undefined;
+      let bestRank = -1;
+      for (const tierDef of def.tiers) {
+        if (!unlocked.includes(tierDef.tier)) continue;
+        const rank = TIER_ORDER.indexOf(tierDef.tier);
+        if (rank > bestRank) {
+          bestRank = rank;
+          bestTierDef = tierDef;
+        }
+      }
+      if (!bestTierDef) return;
       list.push({
-        key: `${def.id}-${tier}`,
+        key: `${def.id}-${bestTierDef.tier}`,
         achievementId: def.id,
-        name: tierDef?.name || def.name,
-        tier,
+        name: bestTierDef.name || def.name,
+        tierLabel: TIER_COLORS[bestTierDef.tier]?.label ?? bestTierDef.tier,
+        tier: bestTierDef.tier,
+        description: def.description.replace('{threshold}', String(bestTierDef.threshold)),
         hidden: Boolean(def.hidden || def.secret),
+        rank: bestRank,
       });
     });
-    return list.slice(0, 6);
-  }, [achievements]);
+    list.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name, 'tr'));
+    return list.slice(0, 3);
+  }, [progressByAchievement]);
 
-  const habitRows = [
-    {
-      label: 'Film tamamlama',
-      value: `%${stats.movieCompletionPct}`,
-      sub: `${stats.remainingMovies} film kaldı`,
-    },
-    {
-      label: 'Dizi tamamlama',
-      value: `%${stats.seriesCompletionPct}`,
-      sub: `${stats.ongoingSeriesCount} devam eden dizi`,
-    },
-    {
-      label: 'Erken bitirme',
-      value: formatMinutes(stats.totalSavedMinutes),
-      sub: `${stats.earlyFinishedCount} yapım · ${stats.avgSpeedMultiplier.toFixed(2)}x`,
-    },
-    {
-      label: 'DNF',
-      value: `${dnf.count}`,
-      sub: dnf.topReason ? `${dnf.topReason.reason} (${dnf.topReason.count})` : 'yarıda bırakılan yok',
-    },
-    {
-      label: 'Düello',
-      value: `${duels.total}`,
-      sub: duels.total > 0 ? `maks ${duels.maxShift.toFixed(1)} puan kayması` : 'kalibrasyon kaydı yok',
-    },
-    {
-      label: 'En uzun seri',
-      value: `${habits.maxStreakEver} gün`,
-      sub: habits.maxDaily > 0 ? `en yoğun gün ${habits.maxDaily} kayıt` : 'yeni başlıyor',
-    },
-  ];
-
-  const chips = [
-    dnf.count > 0 ? `DNF ${dnf.count}` : null,
-    duels.total > 0 ? `Düello ${duels.total} · maks ${duels.maxShift.toFixed(1)}p` : null,
-  ].filter((value): value is string => Boolean(value));
+  const achievementItems = useMemo(() => {
+    const badgeIds = new Set(badges.map((badge) => badge.achievementId));
+    const rows: {
+      key: string;
+      achievementId: string;
+      title: string;
+      tierLabel: string;
+      iconTier: string;
+      description: string;
+      current: number;
+      target: number;
+      pct: number;
+      done: boolean;
+      inProgress: boolean;
+      usedAsBadge: boolean;
+    }[] = [];
+    progressByAchievement.forEach((prog, achievementId) => {
+      const def = ACHIEVEMENT_DEFS.find((item) => item.id === achievementId);
+      if (!def || def.tiers.length === 0) return;
+      const unlocked = prog.unlockedTiers || [];
+      const nextTier = def.tiers.find((tierDef) => !unlocked.includes(tierDef.tier));
+      const highestTier = [...def.tiers].reverse().find((tierDef) => unlocked.includes(tierDef.tier));
+      const targetTier = nextTier ?? highestTier ?? def.tiers[0];
+      const current = Math.max(0, Number(prog.current) || 0);
+      const target = Math.max(1, Number(targetTier.threshold) || 1);
+      const done = !nextTier;
+      const inProgress = Boolean(nextTier && current > 0);
+      const hidden = Boolean(def.hidden || def.secret);
+      if (hidden && !done && !inProgress) return;
+      rows.push({
+        key: def.id,
+        achievementId: def.id,
+        title: def.name,
+        tierLabel: TIER_COLORS[targetTier.tier]?.label ?? targetTier.tier,
+        iconTier: done || inProgress ? targetTier.tier : 'locked',
+        description: def.description.replace('{threshold}', String(targetTier.threshold)),
+        current,
+        target,
+        pct: done ? 100 : Math.min(100, Math.round((current / target) * 100)),
+        done,
+        inProgress,
+        usedAsBadge: badgeIds.has(def.id),
+      });
+    });
+    rows.sort((a, b) => {
+      if (a.usedAsBadge !== b.usedAsBadge) return a.usedAsBadge ? 1 : -1;
+      if (a.inProgress !== b.inProgress) return a.inProgress ? -1 : 1;
+      if (a.done !== b.done) return a.done ? -1 : 1;
+      if (b.pct !== a.pct) return b.pct - a.pct;
+      return a.title.localeCompare(b.title, 'tr');
+    });
+    return rows.slice(0, 3);
+  }, [progressByAchievement, badges]);
 
   return (
     <div className="wr-rise flex h-full min-h-0 flex-col gap-2.5 md:gap-3">
       <SlideTitle mark="07" eyebrow="Karakter & Rozetler" title="Sinema karakterin" />
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_1fr_auto] gap-2.5 md:grid-cols-12 md:grid-rows-1 md:gap-3.5">
-        <div className="wr-panel-soft flex items-center gap-3 px-3.5 py-3 md:col-span-4 md:flex-col md:items-stretch md:justify-between md:px-5 md:py-5">
+      <div className="flex min-h-0 flex-1 flex-col gap-2 md:grid md:grid-cols-12 md:grid-rows-1 md:gap-3.5">
+        <div className="wr-panel-soft wr-char-profile flex shrink-0 items-center gap-3 px-3 py-2.5 md:col-span-4 md:flex-col md:items-stretch md:justify-between md:px-5 md:py-5">
           <div className="min-w-0 md:flex-1">
             <div className="flex items-center gap-3 md:block">
-              <span className="wr-tile flex size-[44px] shrink-0 items-center justify-center rounded-[13px] text-[21px] md:size-[58px] md:rounded-[17px] md:text-[28px]">
+              <span className="wr-char-profile-icon wr-tile flex size-[38px] shrink-0 items-center justify-center rounded-[11px] text-[18px] md:size-[58px] md:rounded-[17px] md:text-[28px]">
                 {persona.icon}
               </span>
               <div className="min-w-0 md:mt-4">
                 <div className="wr-label wr-label-accent">Sinema karakterin</div>
-                <div className="mt-1 truncate text-[17px] font-black leading-tight tracking-[-0.02em] md:mt-2 md:whitespace-normal md:text-[23px] md:leading-[1.05]">
+                <div className="mt-1 truncate text-[15px] font-black leading-tight tracking-[-0.02em] md:mt-2 md:whitespace-normal md:text-[23px] md:leading-[1.05]">
                   {persona.title}
                 </div>
               </div>
             </div>
-            <p className="mt-1.5 line-clamp-1 text-[8.5px] font-medium leading-relaxed text-white/55 md:mt-3 md:line-clamp-3 md:text-[10.5px]">
+            <p className="wr-char-profile-desc mt-1.5 line-clamp-1 text-[8.5px] font-medium leading-relaxed text-white/55 md:mt-3 md:line-clamp-3 md:text-[10.5px]">
               {persona.desc}
             </p>
           </div>
@@ -992,6 +1424,7 @@ function CharacterSlide(props: WrappedDeckSlideProps) {
             <div className="text-right md:text-left">
               <div className="wr-label">Seviye</div>
               <div className="wr-num mt-1 text-[18px] font-black leading-none md:text-[24px]">LVL {profile.level}</div>
+              <div className="mt-1 text-[7.5px] font-semibold text-white/40 md:hidden">{n(profile.totalXp)} XP</div>
             </div>
             <div className="hidden md:block">
               <div className="wr-label">Deneyim</div>
@@ -1004,28 +1437,38 @@ function CharacterSlide(props: WrappedDeckSlideProps) {
           </div>
         </div>
 
-        <div className="wr-panel flex min-h-0 flex-col p-3 md:col-span-5 md:p-4">
-          <div className="flex shrink-0 items-center justify-between gap-2">
+        <div className="wr-panel wr-char-panel flex min-h-0 flex-1 flex-col p-2.5 md:col-span-4 md:flex-none md:p-4">
+          <div className="wr-char-panel-head flex shrink-0 items-center justify-between gap-2">
             <SectionLabel>Öne çıkan rozetler</SectionLabel>
             <span className="wr-label">
               {profile.unlockedTierCount > 0 ? `${profile.unlockedTierCount} açık` : '0'}
             </span>
           </div>
           {badges.length > 0 ? (
-            <div className="mt-2 grid min-h-0 flex-1 grid-cols-3 grid-rows-2 gap-1.5 md:mt-3 md:gap-2.5">
+            <div className="wr-char-rows mt-2 flex min-h-0 flex-1 flex-col gap-1.5 md:mt-3 md:gap-2">
               {badges.map((badge, index) => (
                 <div
                   key={badge.key}
-                  className="wr-panel-2 wr-rise flex min-h-0 flex-col items-center justify-center gap-1 px-1 py-1.5 text-center md:gap-2 md:px-1.5 md:py-2"
+                  className="wr-panel-2 wr-rise wr-char-row flex min-h-0 flex-1 items-center gap-2 px-2 py-1.5 md:gap-2.5 md:px-2.5 md:py-2"
                   style={delayStyle(index * 60 + 80)}
                 >
-                  <AchievementIcon achievementId={badge.achievementId} tier={badge.tier} size={24} />
-                  <div className="line-clamp-2 w-full text-[8px] font-bold leading-tight text-white/85 md:text-[9.5px]">
-                    {badge.name}
+                  <AchievementIcon
+                    achievementId={badge.achievementId}
+                    tier={badge.tier}
+                    size={26}
+                    className="wr-char-icon !h-[34px] !w-[34px] md:!h-[46px] md:!w-[46px]"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="wr-label wr-label-accent wr-char-meta truncate text-[7.5px] md:text-[8px]">
+                      {badge.tierLabel} rozet{badge.hidden ? ' · Gizli' : ''}
+                    </div>
+                    <div className="wr-char-title mt-0.5 truncate text-[11px] font-black leading-tight text-white/95 md:text-[12.5px]">
+                      {badge.name}
+                    </div>
+                    <p className="wr-char-desc mt-0.5 line-clamp-2 text-[8px] font-medium leading-snug text-white/48 md:text-[9.5px]">
+                      {badge.description}
+                    </p>
                   </div>
-                  {badge.hidden && (
-                    <div className="wr-label wr-label-accent text-[6px]">Gizli</div>
-                  )}
                 </div>
               ))}
             </div>
@@ -1036,35 +1479,63 @@ function CharacterSlide(props: WrappedDeckSlideProps) {
           )}
         </div>
 
-        <div className="wr-panel hidden min-h-0 flex-col justify-between p-4 md:col-span-3 md:flex">
-          <div className="flex shrink-0 items-center justify-between gap-2">
-            <SectionLabel>Koleksiyon & ritim</SectionLabel>
-            <AlertTriangle size={12} className="text-white/30" />
+        <div className="wr-panel wr-char-panel flex min-h-0 flex-1 flex-col p-2.5 md:col-span-4 md:flex-none md:p-4">
+          <div className="wr-char-panel-head flex shrink-0 items-center justify-between gap-2">
+            <SectionLabel>Başarımlar</SectionLabel>
+            <span className="wr-label">Sıradaki hedefler</span>
           </div>
-          <div className="mt-2 flex min-h-0 flex-1 flex-col justify-between gap-1.5">
-            {habitRows.map((row) => (
-              <div key={row.label} className="flex min-w-0 items-baseline justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="truncate text-[8px] font-extrabold uppercase tracking-[0.12em] text-white/42">
-                    {row.label}
+          {achievementItems.length > 0 ? (
+            <div className="wr-char-rows mt-2 flex min-h-0 flex-1 flex-col gap-1.5 md:mt-3 md:gap-2">
+              {achievementItems.map((item, index) => (
+                <div
+                  key={item.key}
+                  className="wr-panel-2 wr-rise wr-char-row flex min-h-0 flex-1 items-center gap-2 px-2 py-1.5 md:gap-2.5 md:px-2.5 md:py-2"
+                  style={delayStyle(index * 60 + 140)}
+                >
+                  <AchievementIcon
+                    achievementId={item.achievementId}
+                    tier={item.iconTier}
+                    size={24}
+                    className="wr-char-icon !h-[32px] !w-[32px] md:!h-[42px] md:!w-[42px]"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="wr-char-title min-w-0 flex-1 truncate text-[10.5px] font-extrabold leading-tight text-white/92 md:text-[12px]">
+                        {item.title}
+                      </span>
+                      <span className="flex shrink-0 items-baseline gap-1.5">
+                        <span className="wr-label wr-label-accent wr-char-meta text-[7px] md:hidden">
+                          {item.done ? 'Tamamlandı' : `${item.tierLabel} hedefi`}
+                        </span>
+                        <span className="wr-num text-[9px] font-black leading-none text-white/65 md:text-[10px]">
+                          {item.done ? 'Tamam' : `${n(item.current)}/${n(item.target)}`}
+                        </span>
+                      </span>
+                    </div>
+                    <div className="wr-label wr-label-accent mt-1 hidden text-[8px] md:block">
+                      {item.done ? 'Tamamlandı' : `${item.tierLabel} hedefi`}
+                    </div>
+                    <p className="wr-char-desc mt-0.5 line-clamp-2 text-[8px] font-medium leading-snug text-white/48 md:text-[9.5px]">
+                      {item.description}
+                    </p>
+                    <div className="wr-char-progress mt-1 h-[3px] w-full overflow-hidden rounded-full bg-white/[0.07] md:mt-1.5 md:h-[4px]">
+                      <div
+                        className="wr-bar-x h-full rounded-full"
+                        style={{
+                          ...delayStyle(index * 60 + 170),
+                          width: `${item.done ? 100 : Math.max(4, item.pct)}%`,
+                          background: 'var(--wr-a)',
+                        }}
+                      />
+                    </div>
                   </div>
-                  <div className="mt-0.5 truncate text-[7.5px] font-medium text-white/35">{row.sub}</div>
                 </div>
-                <div className="wr-num shrink-0 text-[11px] font-black leading-none text-white/90">{row.value}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex shrink-0 items-center justify-center gap-1.5 md:hidden">
-          {chips.length > 0 ? (
-            chips.map((chip) => (
-              <span key={chip} className="wr-chip px-2.5 py-1 text-[7.5px] font-bold uppercase tracking-[0.1em]">
-                {chip}
-              </span>
-            ))
+              ))}
+            </div>
           ) : (
-            <span className="wr-label">DNF ve düello kaydı yok</span>
+            <div className="flex flex-1 items-center justify-center text-center text-[10px] text-white/35">
+              Henüz başarım verisi yok.
+            </div>
           )}
         </div>
       </div>
@@ -1081,7 +1552,7 @@ function ShareSlide(props: WrappedDeckSlideProps) {
       onClick={onDownload}
       className={`wr-btn-primary wr-focus ${
         mobile ? 'flex md:hidden' : 'hidden md:flex'
-      } min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-[13px] px-4 text-[10px] font-black uppercase tracking-[0.11em] md:min-h-[48px]`}
+      } min-h-[46px] w-full shrink-0 items-center justify-center gap-2 rounded-[14px] px-4 text-[10px] font-black uppercase tracking-[0.11em] md:min-h-[48px] md:rounded-[13px]`}
     >
       <Download size={15} strokeWidth={2.5} /> Story Olarak İndir
     </button>
@@ -1103,42 +1574,6 @@ function ShareSlide(props: WrappedDeckSlideProps) {
             <div className="pointer-events-none absolute left-1/2 top-1/2 hidden h-[84%] w-[196px] -translate-x-[30%] -translate-y-1/2 rotate-6 rounded-[22px] bg-white/[0.025] md:block" />
             <div className="relative flex h-full min-h-0 w-full items-center justify-center">
               <SharePoster snapshot={snapshot} scopeLabel={scopeLabel} periodLabel={periodLabel} />
-            </div>
-          </div>
-          <div className="flex w-[43%] shrink-0 flex-col justify-center gap-1.5 md:hidden">
-            <div className="wr-panel-2 flex min-h-0 flex-1 flex-col justify-center px-2.5 py-2">
-              <div className="wr-label truncate !text-[6.5px]">Zirve yapım</div>
-              <div className="mt-1 line-clamp-2 text-[11px] font-black leading-tight text-white/92">
-                {topPick ? topPick.title : 'Henüz yok'}
-              </div>
-              <div className="mt-0.5 truncate text-[7px] text-white/40">
-                {topPick && topPick.rating > 0 ? `★ ${topPick.rating.toFixed(1)} · ${topPick.kindLabel}` : 'Puan bekleniyor'}
-              </div>
-            </div>
-            <div className="wr-panel-2 flex min-h-0 flex-1 flex-col justify-center px-2.5 py-2">
-              <div className="wr-label truncate !text-[6.5px]">Toplam süre</div>
-              <div className="wr-num mt-1 truncate text-[12px] font-black leading-none">
-                {formatMinutes(snapshot.totalMinutes)}
-              </div>
-              <div className="mt-1 truncate text-[7px] text-white/40">
-                {snapshot.counts.movies} film · {snapshot.counts.episodes} bölüm
-              </div>
-            </div>
-            <div className="wr-panel-2 flex min-h-0 flex-1 flex-col justify-center px-2.5 py-2">
-              <div className="wr-label truncate !text-[6.5px]">Ortalama puan</div>
-              <div className="wr-num mt-1 truncate text-[12px] font-black leading-none">
-                ★ {snapshot.rating.average.toFixed(1)} / 10
-              </div>
-              <div className="mt-1 truncate text-[7px] text-white/40">{snapshot.rating.persona.label}</div>
-            </div>
-            <div className="wr-panel-2 flex min-h-0 flex-1 flex-col justify-center px-2.5 py-2">
-              <div className="wr-label truncate !text-[6.5px]">Sinema karakterin</div>
-              <div className="mt-1 line-clamp-2 text-[11px] font-black leading-tight text-white/92">
-                {snapshot.persona.icon} {snapshot.persona.title}
-              </div>
-              <div className="mt-0.5 truncate text-[7px] text-white/40">
-                LVL {snapshot.profile.level} · {n(snapshot.profile.totalXp)} XP
-              </div>
             </div>
           </div>
         </div>

@@ -50,7 +50,8 @@ describe('LAYOUT SMOKE TESTLERİ', () => {
     // (mobil alt bar 5 sekmedir; 5. sekme "Menü" ayrı bir menü açar, nav-menu)
     const navLinks = html.match(/data-tutorial="nav-(home|movies|series|network|plan|history|achievements|market|stats|ai|settings)"/g) || [];
     expect(navLinks).toHaveLength(14);
-    expect((html.match(/data-tutorial="nav-market"/g) || [])).toHaveLength(2);
+    expect((html.match(/data-tutorial="nav-market"/g) || [])).toHaveLength(1);
+    expect((html.match(/data-tutorial="nav-settings"/g) || [])).toHaveLength(1);
     expect((html.match(/data-tutorial="nav-menu"/g) || [])).toHaveLength(1);
   });
 

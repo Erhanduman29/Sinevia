@@ -273,7 +273,7 @@ export default function WrappedModal({ onClose, initialScope }: WrappedModalProp
 
   return (
     <div
-      className="animate-fade-in fixed inset-0 z-[140] flex items-center justify-center bg-black/85 p-2 md:p-4"
+      className="wr-overlay animate-fade-in fixed inset-0 z-[140] flex items-stretch justify-center bg-black/85 p-0 md:items-center md:p-4"
       onClick={onClose}
     >
       <div
@@ -286,11 +286,11 @@ export default function WrappedModal({ onClose, initialScope }: WrappedModalProp
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         onClick={(event) => event.stopPropagation()}
-        className="wr-shell wr-swipe wr-focus relative z-10 flex h-[calc(100dvh-16px)] max-h-[820px] w-[calc(100vw-16px)] max-w-[1120px] flex-col overflow-hidden rounded-[22px] shadow-[0_40px_120px_-30px_rgba(0,0,0,0.92)] select-none md:h-[min(760px,calc(100dvh-32px))] md:w-[calc(100vw-32px)] md:rounded-[28px]"
+        className="wr-shell wr-swipe wr-focus relative z-10 flex h-[100dvh] w-screen max-w-none flex-col overflow-hidden rounded-none shadow-none select-none md:h-[min(760px,calc(100dvh-32px))] md:max-h-[820px] md:w-[calc(100vw-32px)] md:max-w-[1120px] md:rounded-[28px] md:shadow-[0_40px_120px_-30px_rgba(0,0,0,0.92)]"
       >
         <PosterBackdrop />
 
-        <header className="relative z-30 shrink-0 px-4 pb-1.5 pt-3 md:px-7 md:pb-0 md:pt-4">
+        <header className="relative z-30 shrink-0 px-3 pb-1.5 pt-[calc(env(safe-area-inset-top,0px)+0.5rem)] md:px-7 md:pb-0 md:pt-4">
           {slides.length > 0 && (
             <div className="flex gap-1 md:gap-1.5" role="tablist" aria-label="Wrapped bölümleri">
               {slides.map((item, idx) => (
@@ -318,7 +318,7 @@ export default function WrappedModal({ onClose, initialScope }: WrappedModalProp
           )}
 
           <div className={`flex items-center justify-between gap-2 ${slides.length > 0 ? 'mt-2.5 md:mt-3' : 'mt-0'}`}>
-            <div className="flex min-w-0 items-center gap-2.5">
+            <div className="hidden min-w-0 items-center gap-2.5 md:flex">
               <span className="wr-tile flex size-[30px] shrink-0 items-center justify-center rounded-[10px] md:size-[34px] md:rounded-[11px]">
                 <Film size={15} strokeWidth={2.4} className="md:size-[17px]" />
               </span>
@@ -332,11 +332,11 @@ export default function WrappedModal({ onClose, initialScope }: WrappedModalProp
               </span>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2 md:gap-3">
+            <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2 md:flex-none md:gap-3">
               <div
                 role="tablist"
                 aria-label="Wrapped kapsamı"
-                className="wr-tab-rail flex items-center gap-0.5 p-[3px]"
+                className="wr-tab-rail flex min-w-0 flex-1 items-center gap-0.5 p-[3px] md:flex-none"
               >
                 {SCOPE_ORDER.map((item) => (
                   <button
@@ -345,7 +345,7 @@ export default function WrappedModal({ onClose, initialScope }: WrappedModalProp
                     role="tab"
                     aria-selected={scope === item}
                     onClick={() => switchScope(item)}
-                    className={`wr-focus min-h-[28px] rounded-[10px] px-3 text-[9px] font-black uppercase tracking-[0.06em] transition-colors md:min-h-[31px] md:px-4 md:text-[10px] ${
+                    className={`wr-focus min-h-[30px] flex-1 whitespace-nowrap rounded-[10px] px-2 text-[9px] font-black uppercase tracking-[0.06em] transition-colors md:min-h-[31px] md:flex-none md:px-4 md:text-[10px] ${
                       scope === item
                         ? 'wr-tab-on'
                         : 'text-white/45 hover:bg-white/[0.06] hover:text-white/90'
@@ -363,7 +363,7 @@ export default function WrappedModal({ onClose, initialScope }: WrappedModalProp
                     onClick={togglePause}
                     aria-label={isPaused ? 'Otomatik ilerlemeyi başlat' : 'Otomatik ilerlemeyi duraklat'}
                     title={isPaused ? 'Devam Et' : 'Duraklat'}
-                    className="wr-focus wr-btn-ghost flex size-[30px] items-center justify-center rounded-[10px] md:size-[32px]"
+                    className="wr-focus wr-btn-ghost flex size-[32px] items-center justify-center rounded-[10px]"
                   >
                     {isPaused ? <Play size={12} className="ml-0.5" /> : <Pause size={12} />}
                   </button>
@@ -373,7 +373,7 @@ export default function WrappedModal({ onClose, initialScope }: WrappedModalProp
                   onClick={onClose}
                   aria-label="Kapat"
                   title="Kapat"
-                  className="wr-focus wr-btn-ghost flex size-[30px] items-center justify-center rounded-[10px] md:size-[32px]"
+                  className="wr-focus wr-btn-ghost flex size-[32px] items-center justify-center rounded-[10px]"
                 >
                   <X size={14} />
                 </button>
@@ -384,15 +384,15 @@ export default function WrappedModal({ onClose, initialScope }: WrappedModalProp
           {!snapshot.isEmpty && isCover && (
             <div className="mt-2.5">
               {scope === 'current' ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="wr-label pl-0.5">Dönem</span>
-                  <div className="wr-panel-2 flex items-center gap-0.5 p-[3px]">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <span className="wr-label hidden pl-0.5 sm:inline">Dönem</span>
+                  <div className="wr-panel-2 flex w-full items-center gap-0.5 p-[3px] md:w-auto">
                     {PERIOD_ORDER.map((item) => (
                       <button
                         key={item}
                         type="button"
                         onClick={() => switchPeriod(item)}
-                        className={`wr-focus min-h-[26px] rounded-[9px] px-3 text-[9px] font-extrabold uppercase tracking-[0.06em] transition-colors md:min-h-[28px] md:px-4 md:text-[10px] ${
+                        className={`wr-focus min-h-[30px] flex-1 whitespace-nowrap rounded-[9px] px-1.5 text-[9px] font-extrabold uppercase tracking-[0.05em] transition-colors md:min-h-[28px] md:flex-none md:px-4 md:text-[10px] ${
                           period === item
                             ? 'wr-subtab-on'
                             : 'text-white/45 hover:bg-white/[0.05] hover:text-white/85'
@@ -409,7 +409,7 @@ export default function WrappedModal({ onClose, initialScope }: WrappedModalProp
                 </div>
               ) : contextPill ? (
                 <div className="flex items-center">
-                  <div className="wr-chip inline-flex items-center gap-1.5 px-3 py-1.5 text-[8.5px] font-bold uppercase tracking-[0.12em] md:text-[9px]">
+                  <div className="wr-chip inline-flex items-center gap-1.5 px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.12em] md:px-3 md:py-1.5 md:text-[9px]">
                     <span className="wr-accent-bg size-1.5 rounded-full" />
                     {contextPill}
                   </div>
@@ -420,7 +420,7 @@ export default function WrappedModal({ onClose, initialScope }: WrappedModalProp
         </header>
 
         {/* İçerik: kaydırma çubuğu YOK, tüm slaytlar ekrana sığar */}
-        <main className="relative z-20 flex min-h-0 flex-1 flex-col overflow-hidden px-4 pb-3 pt-2.5 md:px-7 md:pb-4 md:pt-3">
+        <main className="relative z-20 flex min-h-0 flex-1 flex-col overflow-hidden px-3 pb-2 pt-1.5 md:px-7 md:pb-4 md:pt-3">
           {snapshot.isEmpty ? (
             <div className="wr-rise relative flex h-full min-h-0 flex-col items-center justify-center gap-4 overflow-hidden text-center">
               <span
@@ -486,14 +486,14 @@ export default function WrappedModal({ onClose, initialScope }: WrappedModalProp
         </main>
 
         {!snapshot.isEmpty && (
-          <footer className="relative z-30 flex shrink-0 items-center justify-between gap-3 px-4 py-2 md:px-7 md:py-3">
+          <footer className="relative z-30 flex shrink-0 items-center justify-between gap-3 px-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] pt-2 md:px-7 md:pb-3 md:pt-3">
             <button
               type="button"
               onClick={goPrev}
               disabled={safeIndex === 0}
               aria-label="Önceki bölüm"
               title="Önceki"
-              className="wr-focus wr-btn-ghost flex size-[36px] shrink-0 items-center justify-center rounded-[11px] disabled:opacity-25 md:size-[40px] md:rounded-[12px]"
+              className="wr-focus wr-btn-ghost flex size-[38px] shrink-0 items-center justify-center rounded-[12px] disabled:opacity-25 md:size-[40px]"
             >
               <ChevronLeft size={17} strokeWidth={2.4} />
             </button>
@@ -513,7 +513,7 @@ export default function WrappedModal({ onClose, initialScope }: WrappedModalProp
               <button
                 type="button"
                 onClick={() => goToSlide(0)}
-                className="wr-focus wr-btn-primary flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-[11px] px-4 text-[9px] font-black uppercase tracking-[0.09em] md:min-h-[40px] md:rounded-[12px] md:text-[10px]"
+                className="wr-focus wr-btn-primary flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-[12px] px-4 text-[9.5px] font-black uppercase tracking-[0.09em] md:min-h-[40px] md:text-[10px]"
               >
                 <RefreshCw size={12} strokeWidth={2.6} /> Baştan
               </button>
@@ -523,7 +523,7 @@ export default function WrappedModal({ onClose, initialScope }: WrappedModalProp
                 onClick={goNext}
                 aria-label="Sonraki bölüm"
                 title="Sonraki"
-                className="wr-focus wr-btn-primary flex size-[36px] shrink-0 items-center justify-center rounded-[11px] md:size-[40px] md:rounded-[12px]"
+                className="wr-focus wr-btn-primary flex size-[38px] shrink-0 items-center justify-center rounded-[12px] md:size-[40px]"
               >
                 <ChevronRight size={17} strokeWidth={2.6} />
               </button>

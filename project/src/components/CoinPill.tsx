@@ -6,6 +6,8 @@ interface Props {
   onClick?: () => void;
   size?: 'sm' | 'md' | 'lg';
   className?: string;
+  /** Mobil üst bar için sıkıştırılmış görünüm: SC rozeti gizlenir, tutar taşmadan kısaltılır. */
+  compact?: boolean;
 }
 
 const sizes = {
@@ -125,35 +127,39 @@ export function SineCoinIcon({ className = 'h-5 w-5' }: { className?: string }) 
   );
 }
 
-export default function CoinPill({ amount, onClick, size = 'md', className = '' }: Props) {
+export default function CoinPill({ amount, onClick, size = 'md', className = '', compact = false }: Props) {
   const Tag = onClick ? 'button' : 'div';
   return (
     <Tag
       onClick={onClick}
-      className={`group relative inline-flex items-center overflow-hidden rounded-full border border-gold-400/35 bg-gradient-to-r from-ink-950/90 via-gold-950/40 to-ink-900/90 font-black text-gold-100 shadow-[0_4px_20px_-4px_rgba(245,158,11,0.28),inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-md transition-all duration-300 ${
+      className={`group relative inline-flex shrink-0 items-center overflow-hidden rounded-full border border-gold-400/35 bg-gradient-to-r from-ink-950/90 via-gold-950/40 to-ink-900/90 font-black text-gold-100 shadow-[0_4px_20px_-4px_rgba(245,158,11,0.28),inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-md transition-all duration-300 ${
+        compact ? 'gap-1 pl-1.5 pr-2 py-1 text-[10px] leading-none' : sizes[size]
+      } ${
         onClick
           ? 'cursor-pointer hover:-translate-y-0.5 hover:border-gold-400/70 hover:shadow-[0_8px_25px_-4px_rgba(245,158,11,0.45),inset_0_1px_1px_rgba(255,255,255,0.3)] active:translate-y-0'
           : ''
-      } ${sizes[size]} ${className}`}
+      } ${className}`}
       title="SineCoin bakiyesi"
     >
       {/* Arka Plan Altın Işıltısı */}
       <span className="pointer-events-none absolute -left-3 top-1/2 h-8 w-8 -translate-y-1/2 rounded-full bg-gold-400/20 blur-md transition-opacity group-hover:bg-gold-400/35" />
 
       {/* Çerçevesiz Yüzen 3D SineCoin */}
-      <span className="relative flex items-center justify-center drop-shadow-[0_2px_6px_rgba(245,158,11,0.55)] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
-        <SineCoinIcon className={coinSizes[size]} />
+      <span className="relative flex shrink-0 items-center justify-center drop-shadow-[0_2px_6px_rgba(245,158,11,0.55)] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
+        <SineCoinIcon className={compact ? 'h-3.5 w-3.5' : coinSizes[size]} />
       </span>
 
       {/* Miktar */}
-      <span className="relative bg-gradient-to-b from-white via-gold-100 to-gold-300 bg-clip-text font-black tabular-nums tracking-tight text-transparent drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+      <span className={`relative min-w-0 truncate bg-gradient-to-b from-white via-gold-100 to-gold-300 bg-clip-text font-black tabular-nums tracking-tight text-transparent drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] ${compact ? 'leading-none' : ''}`}>
         {formatCoins(amount)}
       </span>
 
       {/* SC Birim Etiketi */}
-      <span className="relative rounded bg-gold-500/15 px-1 py-0.5 text-[9px] font-black uppercase leading-none tracking-widest text-gold-300/90 ring-1 ring-inset ring-gold-400/25">
-        SC
-      </span>
+      {!compact && (
+        <span className="relative rounded bg-gold-500/15 px-1 py-0.5 text-[9px] font-black uppercase leading-none tracking-widest text-gold-300/90 ring-1 ring-inset ring-gold-400/25">
+          SC
+        </span>
+      )}
     </Tag>
   );
 }

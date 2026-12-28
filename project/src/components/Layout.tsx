@@ -750,6 +750,8 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isNavVisible, setIsNavVisible] = useState(true);
+  const lastScrollY = useRef(0);
   const mainScrollRef = useRef<HTMLDivElement>(null);
   const [searchDetail, setSearchDetail] = useState<DetailModalTarget | null>(null);
   const [showBulkAdd, setShowBulkAdd] = useState<'movie' | 'tv' | false>(false);
@@ -775,10 +777,8 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
     }
   };
 
-  const [isNavVisible, setIsNavVisible] = useState(true);
   const { overlayCount } = useUiOverlay();
   const isModalOpen = overlayCount > 0;
-  const lastScrollY = useRef(0);
 
   const navItems = [
     { id: 'home', icon: LayoutDashboard, label: 'Ana Sayfa' },
@@ -806,22 +806,24 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
     { id: 'home', icon: LayoutDashboard, label: 'Ana Sayfa' },
     { id: 'movies', icon: Film, label: 'Filmler' },
     { id: 'series', icon: Tv, label: 'Diziler' },
-    { id: 'market', icon: ShoppingBag, label: 'Pazar' },
+    { id: 'settings', icon: Settings, label: 'Ayarlar' },
     { id: 'menu', icon: Menu, label: 'Menü' },
   ] as const;
-  const primaryMobileIds = ['home', 'movies', 'series', 'market'];
+  const primaryMobileIds = ['home', 'movies', 'series', 'settings'];
 
   // v5.8 (B4): Modal durumu artık DOM gözlemcisi yerine merkezi overlay sayacından gelir.
   useEffect(() => {
     if (isModalOpen) setIsMobileMenuOpen(false);
   }, [isModalOpen]);
 
+  // Mobil alt navigasyon çubuğu: aşağı kaydırıldığında gizlenir, yukarı kaydırıldığında
+  // tekrar görünür olur. Modal/tutorial açıkken ve sayfa en üstündeyken sabit kalır.
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     if (isModalOpen) return;
     if (activeTutorial) return;
 
     const currentY = e.currentTarget.scrollTop;
-    
+
     if (currentY <= 20) {
       setIsNavVisible(true);
       lastScrollY.current = currentY;
@@ -843,8 +845,9 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
     const scrollEl = document.getElementById('main-scroll');
     if (scrollEl) {
       scrollEl.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-      setIsNavVisible(true); 
     }
+    // Sekme değişiminde alt navigasyon her zaman görünür olarak başlasın.
+    setIsNavVisible(true);
   }, [activeTab]);
 
   // MOBİL: yukarıdan aşağıya çekince sayfayı yenile (pull-to-refresh).
@@ -1077,7 +1080,8 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
             amount={Number(profileData.coins) || 0}
             onClick={openMarketWallet}
             size="sm"
-            className="h-8 max-w-[5.5rem] text-[9.5px]"
+            compact
+            className="h-8 max-w-[5.75rem] text-[10px]"
           />
 
           <button
@@ -1398,7 +1402,7 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
       {/* MOBİL: AKILLI SABİT ALT NAVİGASYON BARI (5 Sekme — 4 ana sayfa + Menü) */}
       <nav
         aria-label="Mobil alt menü"
-        className={`md:hidden fixed bottom-0 inset-x-0 min-h-[52px] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-ink-900/80 backdrop-blur-2xl border-t border-ink-800/60 z-[58] grid grid-cols-5 px-0.5 shadow-[0_-8px_25px_rgba(0,0,0,0.6)] transition-transform duration-300 ease-in-out ${
+        className={`md:hidden fixed bottom-0 inset-x-0 z-[58] grid grid-cols-5 h-[calc(56px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-ink-900/80 backdrop-blur-2xl border-t border-ink-800/60 px-0.5 shadow-[0_-8px_25px_rgba(0,0,0,0.6)] transition-transform duration-300 ease-in-out ${
           isNavVisible && !isModalOpen ? 'translate-y-0' : 'translate-y-[120%]'
         }`}
         style={glassSurface}
@@ -1425,7 +1429,7 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
               aria-current={!isMenuTab && isActive ? 'page' : undefined}
               aria-expanded={isMenuTab ? isMobileMenuOpen : undefined}
               data-tutorial={`nav-${tab.id}`}
-              className={`sv-tap relative flex flex-col items-center justify-center gap-0.5 rounded-lg my-1 transition-all ${
+              className={`sv-tap relative flex h-full min-h-0 flex-col items-center justify-center gap-0.5 rounded-lg my-1 transition-all ${
                 isActive ? 'text-gold-400 bg-gold-500/10' : 'text-ink-400 hover:text-ink-200'
               }`}
               style={isActive ? { backgroundImage: activePillStyle.backgroundImage } : undefined}

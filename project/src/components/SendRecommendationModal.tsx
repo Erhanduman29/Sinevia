@@ -36,7 +36,7 @@ export default function SendRecommendationModal({
   initialSelectedIds,
   onSent,
 }: SendRecommendationModalProps) {
-  useOverlayRegistration();
+  useOverlayRegistration(open);
   const { data, showToast } = useApp();
 
   const [sendTargetId, setSendTargetId] = useState('');

@@ -160,7 +160,7 @@ export function PosterCard({
 
       {rank !== undefined && (
         <span
-          className={`absolute left-2.5 top-2.5 z-[4] flex h-[24px] min-w-[24px] items-center justify-center rounded-[8px] px-1.5 text-[11px] font-black tabular-nums ${
+          className={`absolute left-2 top-2 z-[4] flex h-[22px] min-w-[22px] items-center justify-center rounded-[7px] px-1.5 text-[10.5px] font-black tabular-nums md:left-2.5 md:top-2.5 md:h-[24px] md:min-w-[24px] md:rounded-[8px] md:text-[11px] ${
             rank === 1 ? 'wr-accent-bg' : 'bg-black/75 text-white'
           }`}
         >
@@ -168,14 +168,14 @@ export function PosterCard({
         </span>
       )}
       {badge && (
-        <span className="wr-accent-bg absolute right-2.5 top-2.5 z-[4] rounded-[7px] px-2 py-[5px] text-[7.5px] font-black uppercase leading-none tracking-[0.1em]">
+        <span className="wr-accent-bg absolute right-2 top-2 z-[4] rounded-[6px] px-1.5 py-1 text-[7px] font-black uppercase leading-none tracking-[0.1em] md:right-2.5 md:top-2.5 md:rounded-[7px] md:px-2 md:py-[5px] md:text-[7.5px]">
           {badge}
         </span>
       )}
       {pick.rating > 0 && (
         <span
-          className={`absolute z-[4] flex items-center gap-1 rounded-[8px] bg-black/80 px-1.5 py-1 text-[9.5px] font-black leading-none text-white ${
-            badge ? 'bottom-2.5 right-2.5' : 'right-2.5 top-2.5'
+          className={`absolute z-[4] flex items-center gap-1 rounded-[7px] bg-black/80 px-1.5 py-1 text-[9px] font-black leading-none text-white md:rounded-[8px] md:text-[9.5px] ${
+            badge ? 'bottom-2 right-2 md:bottom-2.5 md:right-2.5' : 'right-2 top-2 md:right-2.5 md:top-2.5'
           }`}
         >
           <Star size={8} className="wr-star" />
@@ -183,16 +183,16 @@ export function PosterCard({
         </span>
       )}
 
-      <div className="absolute inset-x-0 bottom-0 z-[3] p-2.5 pr-12">
+      <div className="absolute inset-x-0 bottom-0 z-[3] p-2 pr-11 md:p-2.5 md:pr-12">
         <div
           className={`line-clamp-2 font-black leading-[1.08] text-white ${
-            featured ? 'text-[15px] md:text-[19px]' : 'text-[11px] md:text-[12.5px]'
+            featured ? 'text-[14px] md:text-[19px]' : 'text-[11px] md:text-[12.5px]'
           }`}
           title={pick.title}
         >
           {pick.title}
         </div>
-        <div className="mt-1 truncate text-[7px] font-extrabold uppercase tracking-[0.15em] text-white/55">
+        <div className="mt-1 truncate text-[7.5px] font-extrabold uppercase tracking-[0.15em] text-white/55 md:text-[7px]">
           {pick.kindLabel}
           {pick.year ? ` · ${pick.year}` : ''}
         </div>
@@ -221,18 +221,18 @@ export function SlideTitle({
       <div className="min-w-0">
         <div className="wr-rise flex items-center gap-2">
           {mark && (
-            <span className="wr-accent-bg flex h-[19px] min-w-[26px] shrink-0 items-center justify-center rounded-[6px] px-1 text-[8.5px] font-black leading-none tabular-nums">
+            <span className="wr-accent-bg flex h-[18px] min-w-[25px] shrink-0 items-center justify-center rounded-[6px] px-1 text-[8px] font-black leading-none tabular-nums md:h-[19px] md:min-w-[26px] md:text-[8.5px]">
               {mark}
             </span>
           )}
           <span className="wr-label wr-label-accent truncate">{eyebrow}</span>
         </div>
-        <h2 className="wr-display wr-rise mt-1.5 text-[24px] md:text-[36px]" style={delayStyle(40)}>
+        <h2 className="wr-display wr-rise mt-1.5 text-[22px] leading-[1.0] md:text-[36px] md:leading-[0.94]" style={delayStyle(40)}>
           {title}
         </h2>
         {subtitle && (
           <p
-            className="wr-rise mt-1.5 truncate text-[9px] font-medium text-white/45 md:text-[10.5px]"
+            className="wr-rise mt-1.5 hidden truncate text-[9px] font-medium text-white/45 md:block md:text-[10.5px]"
             style={delayStyle(80)}
           >
             {subtitle}
@@ -282,10 +282,10 @@ export function MetricTile({
 }) {
   const toneClass = tone === 'accent' ? 'wr-panel-accent' : tone === 'soft' ? 'wr-panel-soft' : 'wr-panel';
   return (
-    <div className={`flex min-w-0 items-center gap-2.5 px-3 py-2.5 ${toneClass} ${className}`}>
+    <div className={`flex min-w-0 items-center gap-2 px-2.5 py-2 md:gap-2.5 md:px-3 md:py-2.5 ${toneClass} ${className}`}>
       {icon && (
         <span
-          className={`flex size-[30px] shrink-0 items-center justify-center rounded-[9px] ${
+          className={`flex size-[28px] shrink-0 items-center justify-center rounded-[8px] md:size-[30px] md:rounded-[9px] ${
             tone === 'accent' ? 'bg-black/15' : 'wr-tile-soft'
           }`}
         >
@@ -294,7 +294,7 @@ export function MetricTile({
       )}
       <div className="min-w-0 flex-1">
         <div className="wr-label truncate">{label}</div>
-        <div className="wr-num mt-1 truncate text-[17px] font-black leading-none md:text-[20px]">{value}</div>
+        <div className="wr-num mt-1 truncate text-[16px] font-black leading-none md:text-[20px]">{value}</div>
         {sub && (
           <div className={`mt-1 truncate text-[8px] font-medium ${tone === 'accent' ? 'opacity-65' : 'text-white/42'}`}>
             {sub}
@@ -324,8 +324,8 @@ export function PersonRow({
     .filter(Boolean)
     .join(' · ');
   return (
-    <div className={`wr-panel-2 flex min-w-0 items-center gap-2.5 px-3 py-2.5 ${className}`}>
-      <span className="wr-tile-soft flex size-[34px] shrink-0 items-center justify-center rounded-[11px] md:size-[38px]">
+    <div className={`wr-panel-2 flex min-w-0 items-center gap-2 px-2.5 py-2 md:gap-2.5 md:px-3 md:py-2.5 ${className}`}>
+      <span className="wr-tile-soft flex size-[30px] shrink-0 items-center justify-center rounded-[10px] md:size-[38px] md:rounded-[11px]">
         {icon}
       </span>
       <div className="min-w-0 flex-1">
@@ -378,7 +378,7 @@ export function GenreBars({
               {genre.count}
             </span>
           </div>
-          <div className="ml-6 mt-1.5 h-[6px] overflow-hidden rounded-full bg-white/[0.065] md:h-[7px]">
+          <div className="ml-6 mt-1.5 h-[5px] overflow-hidden rounded-full bg-white/[0.065] md:h-[7px]">
             <div
               className="wr-bar-x h-full rounded-full"
               style={{
@@ -417,9 +417,9 @@ export function RatingBars({ bars }: { bars: WrappedRatingBar[] }) {
             >
               {bar.count}
             </span>
-            <div className="flex h-[88px] w-full items-end justify-center md:h-[200px]">
+            <div className="wr-rating-track flex h-[88px] w-full items-end justify-center md:h-[200px]">
               <div
-                className="wr-bar-y w-full max-w-[16px] rounded-t-[4px] md:max-w-[24px]"
+                className="wr-bar-y w-full max-w-[18px] rounded-t-[4px] md:max-w-[24px]"
                 style={{
                   ...delayStyle(index * 45),
                   height: `${bar.count > 0 ? Math.max(7, (bar.count / max) * 100) : 3}%`,

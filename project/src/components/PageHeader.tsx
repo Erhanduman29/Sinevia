@@ -18,6 +18,8 @@ export interface PageHeaderProps {
   eyebrow?: string;
   tone?: PageHeaderTone;
   className?: string;
+  /** Mobilde aksiyonları başlıkla aynı satırda sağa hizalar (masaüstünde değişmez). */
+  actionsInlineMobile?: boolean;
 }
 
 /**
@@ -33,10 +35,11 @@ export default function PageHeader({
   eyebrow,
   tone = 'gold',
   className = '',
+  actionsInlineMobile = false,
 }: PageHeaderProps) {
   const t = TONES[tone];
   return (
-    <header className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 ${className}`}>
+    <header className={`flex ${actionsInlineMobile ? 'flex-row items-start justify-between gap-2 sm:items-center sm:gap-4' : 'flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4'} ${actionsInlineMobile ? '' : 'justify-between'} ${className}`}>
       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <div
           aria-hidden="true"
@@ -62,7 +65,7 @@ export default function PageHeader({
           )}
         </div>
       </div>
-      {actions && <div className="flex items-center gap-2 flex-wrap shrink-0 min-w-0 max-w-full">{actions}</div>}
+      {actions && <div className={`flex items-center gap-2 flex-wrap shrink-0 min-w-0 max-w-full ${actionsInlineMobile ? 'self-start sm:self-auto' : ''}`}>{actions}</div>}
     </header>
   );
 }
