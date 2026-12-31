@@ -120,12 +120,12 @@ export default function CoinGainOverlay({ amount, label }: Props) {
       `}</style>
 
       <div
-        className="relative flex h-[380px] w-full max-w-[500px] flex-col items-center justify-center"
+        className="scb-stage relative flex h-[380px] w-full max-w-[500px] flex-col items-center justify-center"
         style={{ animation: 'scb-stage-short 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards' }}
       >
         {/* Hazine Işığı */}
         <span
-          className="absolute h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(253,224,71,0.45)_0%,rgba(245,158,11,0.2)_45%,transparent_75%)] blur-2xl"
+          className="scb-glow absolute h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(253,224,71,0.45)_0%,rgba(245,158,11,0.2)_45%,transparent_75%)] blur-2xl"
           style={{ animation: 'scb-glow-short 2.4s ease-out forwards' }}
         />
 
@@ -134,7 +134,7 @@ export default function CoinGainOverlay({ amount, label }: Props) {
           {BURST_COINS.map((c, idx) => (
             <span
               key={`cas-${idx}`}
-              className="absolute z-0"
+              className="scb-particle absolute z-0"
               style={
                 {
                   opacity: 0,
@@ -157,7 +157,7 @@ export default function CoinGainOverlay({ amount, label }: Props) {
             return (
               <span
                 key={`sp-${i}`}
-                className="absolute h-1.5 w-1.5 rounded-full bg-yellow-100 shadow-[0_0_8px_#FDE047]"
+                className="scb-particle absolute h-1.5 w-1.5 rounded-full bg-yellow-100 shadow-[0_0_8px_#FDE047]"
                 style={
                   {
                     opacity: 0,
@@ -172,7 +172,7 @@ export default function CoinGainOverlay({ amount, label }: Props) {
 
           {/* Ana 3D Coin */}
           <div
-            className="relative z-10 flex h-32 w-32 items-center justify-center origin-center"
+            className="scb-hero relative z-10 flex h-32 w-32 items-center justify-center origin-center"
             style={{ animation: 'scb-hero-pop 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
           >
             <span className="absolute inset-2 rounded-full bg-gold-400/40 blur-xl" />
@@ -182,7 +182,7 @@ export default function CoinGainOverlay({ amount, label }: Props) {
 
         {/* Kazanç Sayacı */}
         <div
-          className="relative z-20 mt-1 text-center"
+          className="scb-hud relative z-20 mt-1 text-center"
           style={{ animation: 'scb-hud-fast 2.2s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both' }}
         >
           <div className="inline-flex items-baseline justify-center gap-2 rounded-full border border-gold-300/50 bg-ink-950/85 px-6 py-2 shadow-[0_8px_25px_rgba(0,0,0,0.7),0_0_15px_rgba(245,158,11,0.4)] backdrop-blur-md">

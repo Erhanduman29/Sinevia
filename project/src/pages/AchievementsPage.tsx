@@ -681,7 +681,8 @@ function AchievementDetailModal({
           onClick={onClose}
           title="Kapat"
           aria-label="Kapat"
-          className="absolute -top-1 -right-1 sm:top-3 sm:right-3 z-20 w-9 h-9 rounded-full bg-black/70 hover:bg-black/90 text-white border border-white/15 flex items-center justify-center transition-colors"
+          data-snd="close"
+          className="sv-modal-close absolute top-2 right-2 sm:top-3 sm:right-3 z-20 w-9 h-9 rounded-full bg-black/70 hover:bg-black/90 text-white border border-white/15 flex items-center justify-center transition-colors"
         >
           <Icons.X size={16} />
         </button>
@@ -759,7 +760,7 @@ function AchievementDetailModal({
             {/* AÇIKLAMA */}
             <p className={`text-sm leading-relaxed border-t border-[#1E1E2A] pt-3 ${isLocked ? 'text-zinc-500' : 'text-zinc-300'}`}>
               {isLocked && !isTestMode
-                ? 'Bu kupanın sırrını çözmek için keşfetmeye devam et.'
+                ? 'Bu başarımın sırrını çözmek için keşfetmeye devam et.'
                 : parsedDesc}
             </p>
 
@@ -778,7 +779,7 @@ function AchievementDetailModal({
                   <div className="achv-modal-fill" style={{ width: `${percentage}%` }} />
                 </div>
                 <p className="text-[10px] font-bold uppercase tracking-widest text-ink-500">
-                  {Math.max(0, target - current)} kaldı · {target} hedefine ulaşıldığında kupa açılacak
+                  {Math.max(0, target - current)} kaldı · {target} hedefine ulaşıldığında başarım açılacak
                 </p>
               </div>
             ) : (
@@ -787,7 +788,7 @@ function AchievementDetailModal({
                   className="font-extrabold uppercase tracking-wider flex items-center gap-1.5 text-[11px] whitespace-nowrap"
                   style={{ color: vis.solid }}
                 >
-                  <Icons.CheckCircle2 size={13} className="shrink-0" /> Kupa Açıldı
+                  <Icons.CheckCircle2 size={13} className="shrink-0" /> Başarım Açıldı
                 </span>
                 {ach.unlockedAt && (
                   <span className="text-[11px] font-mono font-semibold text-zinc-400 whitespace-nowrap">
@@ -938,7 +939,7 @@ export default function AchievementsPage() {
     setPendingAchId(null);
   }, [pendingAchId, achievements, showLockedNames]);
 
-  // Kupalar İstatistikleri
+  // Başarımlar İstatistikleri
   const trophyVaultInsights = useMemo((): {
     earnedTrophyXp: number;
     closestLocked: ClosestLockedTrophy | null;
@@ -1041,7 +1042,7 @@ export default function AchievementsPage() {
       <PageHeader
         icon={<Icons.Trophy size={20} />}
         title="Başarımlar"
-        subtitle="Kupalarını, görevlerini, unvanlarını ve XP geçmişini tek yerden takip et."
+        subtitle="Başarımlarını, görevlerini, unvanlarını ve XP geçmişini tek yerden takip et."
         tone="gold"
         actions={
           <TabBar
@@ -1052,8 +1053,8 @@ export default function AchievementsPage() {
             active={activeTab}
             onChange={(id) => setActiveTab(id as ViewTab)}
             items={[
-              { id: 'trophies', label: 'Kupalar', icon: <Icons.Medal size={15} />, tone: 'gold' },
-              { id: 'quests', label: 'Görev Panosu', icon: <Icons.Target size={15} />, tone: 'violet' },
+              { id: 'trophies', label: 'Başarımlar', icon: <Icons.Medal size={15} />, tone: 'gold' },
+              { id: 'quests', label: 'Görevler', icon: <Icons.Target size={15} />, tone: 'violet' },
               { id: 'titles', label: 'Unvanlar', icon: <Icons.Crown size={15} />, tone: 'emerald' },
               { id: 'xp', label: 'XP Geçmişi', icon: <Icons.ScrollText size={15} />, tone: 'emerald' },
             ]}
@@ -1079,7 +1080,7 @@ export default function AchievementsPage() {
       {/* KUPA KASASI SEKME İÇERİĞİ */}
       {activeTab === 'trophies' && (
         <div className="space-y-2 sm:space-y-6 animate-fade-in-up">
-          {/* MOBİL: Seviye / XP / Kupa özeti — okunaklı ve büyütülmüş panel */}
+          {/* MOBİL: Seviye / XP / Başarım özeti — okunaklı ve büyütülmüş panel */}
           <div className="sm:hidden rounded-2xl border border-[#22222C] bg-[#0D0D12] p-3 shadow-xl space-y-2.5">
             {/* Üst satır: Rütbe arması + Seviye + XP */}
             <div className="flex items-center gap-2.5">
@@ -1125,11 +1126,11 @@ export default function AchievementsPage() {
               </div>
             </div>
 
-            {/* Kupalar özeti */}
+            {/* Başarımlar özeti */}
             <div className="rounded-xl border border-[#3A3012] bg-[#12121A] p-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[9px] font-black uppercase tracking-widest text-[#FFD026] flex items-center gap-1">
-                  <Icons.Trophy size={11} /> Kupalar
+                  <Icons.Trophy size={11} /> Başarımlar
                 </span>
                 <span className="text-sm font-black text-white font-mono leading-none">
                   {unlockedTiersCount}
@@ -1255,19 +1256,19 @@ export default function AchievementsPage() {
                 </div>
               </div>
 
-              {/* Sağ: Geliştirilmiş Kupalar Özeti */}
+              {/* Sağ: Geliştirilmiş Başarımlar Özeti */}
               <div className="w-full xl:w-[24rem] bg-[#12121A] border border-[#3A3012] rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-3.5 flex-shrink-0">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <span className="text-[10px] font-black uppercase tracking-widest text-[#FFD026] flex items-center gap-1.5">
-                      <Icons.Trophy size={12} /> Toplanan Kupalar
+                      <Icons.Trophy size={12} /> Toplanan Başarımlar
                     </span>
                     <div className="flex items-baseline gap-2 mt-1">
                       <span className="text-2xl sm:text-3xl font-black text-white leading-none font-mono">
                         {animatedTrophyCount}
                       </span>
                       <span className="text-xs sm:text-sm font-bold text-ink-400 font-mono">
-                        / {totalPossibleTiers} Kupa
+                        / {totalPossibleTiers} Başarım
                       </span>
                     </div>
                   </div>
@@ -1636,7 +1637,7 @@ export default function AchievementsPage() {
                           }`}
                         >
                           {isLocked && !isTestMode
-                            ? 'Bu kupanın sırrını çözmek için keşfetmeye devam et.'
+                            ? 'Bu başarımın sırrını çözmek için keşfetmeye devam et.'
                             : parsedDesc}
                         </p>
 
@@ -1656,7 +1657,7 @@ export default function AchievementsPage() {
                               className="flex items-center gap-1 font-extrabold uppercase tracking-wider whitespace-nowrap"
                               style={{ color: vis.solid }}
                             >
-                              <Icons.CheckCircle2 size={9} className="shrink-0" /> Kupa Açıldı
+                              <Icons.CheckCircle2 size={9} className="shrink-0" /> Başarım Açıldı
                               {a.unlockedAt && (
                                 <span className="font-mono font-semibold text-zinc-400 normal-case tracking-normal">
                                   · {formatDateTimeShort(a.unlockedAt)}
@@ -1702,7 +1703,7 @@ export default function AchievementsPage() {
                           className="font-extrabold uppercase tracking-wider flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-[11px] whitespace-nowrap"
                           style={{ color: vis.solid }}
                         >
-                          <Icons.CheckCircle2 size={12} className="shrink-0" /> Kupa Açıldı
+                          <Icons.CheckCircle2 size={12} className="shrink-0" /> Başarım Açıldı
                         </span>
                         <div className="flex flex-col items-end gap-1 shrink-0">
                           <span className="achv-xp-pill">+{a.tier.xp} XP</span>

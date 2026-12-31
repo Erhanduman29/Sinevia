@@ -8,7 +8,7 @@ export function roundHalfRating(value: number): number {
   return Math.round(clamped * 2) / 2;
 }
 
-export type RatingBandId = 'masterpiece' | 'great' | 'good' | 'average' | 'low' | 'unrated';
+export type RatingBandId = 'masterpiece' | 'great' | 'good' | 'average' | 'low' | 'terrible' | 'unrated';
 
 /**
  * TEK PUAN BANDI TABLOSU (v5.8).
@@ -33,6 +33,8 @@ export interface RatingBandDef {
   colorClass: string;
   /** Istatistik kart kenarlik tonu. */
   borderTintClass: string;
+  /** Slider, rozet ve vurgulu puan gostergeleri icin ham renk. */
+  colorHex: string;
 }
 
 export const RATING_BANDS: readonly RatingBandDef[] = [
@@ -47,54 +49,72 @@ export const RATING_BANDS: readonly RatingBandDef[] = [
     barClass: 'from-blue-500 to-blue-600',
     colorClass: 'text-blue-300',
     borderTintClass: 'border-blue-500/30',
+    colorHex: '#3b82f6',
   },
   {
     id: 'great',
     label: 'Çok İyi',
-    range: '8.0 - 9.9',
-    min: 8,
-    max: 9.9,
+    range: '9.0 - 9.5',
+    min: 9,
+    max: 9.5,
+    bgClass: 'bg-gradient-to-br from-emerald-600 to-emerald-700 text-white',
+    borderClass: 'border-emerald-500',
+    barClass: 'from-emerald-600 to-emerald-700',
+    colorClass: 'text-emerald-300',
+    borderTintClass: 'border-emerald-500/30',
+    colorHex: '#16a34a',
+  },
+  {
+    id: 'good',
+    label: 'İyi',
+    range: '7.0 - 8.5',
+    min: 7,
+    max: 8.5,
     bgClass: 'bg-gradient-to-br from-green-500 to-green-600 text-white',
     borderClass: 'border-green-500',
     barClass: 'from-green-500 to-green-600',
     colorClass: 'text-green-300',
     borderTintClass: 'border-green-500/30',
+    colorHex: '#22c55e',
   },
   {
-    id: 'good',
-    label: 'İyi',
-    range: '5.5 - 7.9',
+    id: 'average',
+    label: 'Orta',
+    range: '5.5 - 6.5',
     min: 5.5,
-    max: 7.9,
+    max: 6.5,
     bgClass: 'bg-gradient-to-br from-yellow-400/100 to-yellow-500/100 text-ink-950',
     borderClass: 'border-yellow-400',
     barClass: 'from-yellow-400 to-yellow-500',
     colorClass: 'text-yellow-300',
     borderTintClass: 'border-yellow-500/30',
+    colorHex: '#facc15',
   },
   {
-    id: 'average',
-    label: 'Orta',
-    range: '3.5 - 5.4',
+    id: 'low',
+    label: 'Kötü',
+    range: '3.5 - 5.0',
     min: 3.5,
-    max: 5.4,
+    max: 5,
     bgClass: 'bg-gradient-to-br from-orange-500 to-orange-600 text-white',
     borderClass: 'border-orange-400',
     barClass: 'from-orange-500 to-orange-600',
     colorClass: 'text-orange-300',
     borderTintClass: 'border-orange-500/30',
+    colorHex: '#fb923c',
   },
   {
-    id: 'low',
-    label: 'Düşük',
-    range: '1.0 - 3.4',
+    id: 'terrible',
+    label: 'Çok Kötü',
+    range: '1.0 - 3.0',
     min: 1,
-    max: 3.4,
+    max: 3,
     bgClass: 'bg-gradient-to-br from-red-500 to-red-600 text-white',
     borderClass: 'border-red-500',
     barClass: 'from-red-500 to-red-600',
     colorClass: 'text-red-300',
     borderTintClass: 'border-red-500/30',
+    colorHex: '#f87171',
   },
   {
     id: 'unrated',
@@ -107,10 +127,11 @@ export const RATING_BANDS: readonly RatingBandDef[] = [
     barClass: 'from-ink-600 to-ink-700',
     colorClass: 'text-ink-400',
     borderTintClass: 'border-ink-700/60',
+    colorHex: '#94a3b8',
   },
 ] as const;
 
-/** Puani olan (1-10) bes aralik; istatistik dagiliminda kullanilir. */
+/** Puani olan (1-10) alti aralik; istatistik dagiliminda kullanilir. */
 export const RATED_RATING_BANDS: readonly RatingBandDef[] = RATING_BANDS.filter((band) => band.id !== 'unrated');
 
 /** Verilen puana karsilik gelen standart bandi dondurur. */
@@ -122,12 +143,13 @@ export function getRatingBand(rating: number | null | undefined): RatingBandDef 
     if (band.id === 'unrated' || band.min == null || band.max == null) continue;
     if (rating >= band.min && rating <= band.max) return band;
   }
-  // 9.9 ile 10 arasindaki (yuvarlanmamis) degerler ust banda duser.
+  // 0,5 adimlari disindaki (yuvarlanmamis) degerler en yakin ust banda duser.
   if (rating >= 10) return RATING_BANDS[0];
-  if (rating >= 8) return RATING_BANDS[1];
-  if (rating >= 5.5) return RATING_BANDS[2];
-  if (rating >= 3.5) return RATING_BANDS[3];
-  return RATING_BANDS[4];
+  if (rating >= 9) return RATING_BANDS[1];
+  if (rating >= 7) return RATING_BANDS[2];
+  if (rating >= 5.5) return RATING_BANDS[3];
+  if (rating >= 3.5) return RATING_BANDS[4];
+  return RATING_BANDS[5];
 }
 
 /** Puana gore standart bandin arka plan sinifi. */

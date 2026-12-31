@@ -695,7 +695,13 @@ type Action =
   | { type: 'REROLL_MARKET' }
   | { type: 'CLEAR_COIN_GAIN' }
   | { type: 'GRANT_ITEM'; itemId: string; label: string; refId: string }
-  | { type: 'RECORD_MARKET_OUTCOME'; outcome: 'failed' | 'cancelled'; weekly: boolean; penalty: number; label: string; refId: string };
+  | { type: 'RECORD_MARKET_OUTCOME'; outcome: 'failed' | 'cancelled'; weekly: boolean; penalty: number; label: string; refId: string }
+  | { type: 'RESTORE_MOVIE'; movie: Movie; index?: number; planItems?: WeeklyPlanItem[] }
+  | { type: 'RESTORE_UNWATCH_MOVIE'; movie: Movie; historyItems?: Array<{ item: WatchHistoryItem; index: number }> }
+  | { type: 'RESTORE_SERIES'; series: Series; index?: number }
+  | { type: 'RESTORE_UNWATCH_EPISODE'; seriesId: string; episode: Episode; historyItems?: Array<{ item: WatchHistoryItem; index: number }> }
+  | { type: 'RESTORE_COLLECTION'; collection: Collection; index?: number; movieIds?: string[] }
+  | { type: 'WATCH_SERIES_UP_TO'; seriesId: string; targetSeason: number; targetEpisode: number; watchedAt: string; historyItems: WatchHistoryItem[] };
 
 const FIXED_BUGGED_ACHIEVEMENTS = new Set(['selective_critic', 'weekend_cinema', 'loyalty_test', 'break_taker', 'lost_colony', 'final_phobia', 'ghost_viewer', 'secret_critic']);
 
@@ -1659,6 +1665,8 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
   // UPDATE_HISTORY_RATING / APPLY_CALIBRATION_SUGGESTION: puan değişiminde
   // puan-bağılı başarımların yeni kilitleri açılamaz (tail'de bu flag okunur).
   let skipRatingUnlocks = false;
+  // Toplu bölüm işaretleme ödülsüzdür: başarım/XP/Coin tetiklenmemeli.
+  let skipAchievements = false;
   switch (action.type) {
     case 'GRANT_XP': {
       // Tek XP yolu: deftere idempotent kayıt. Aynı (source, sourceId) ikinci
@@ -2388,7 +2396,105 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
       nextState.weeklyPlan = pruned;
       break;
     }
+    case 'RESTORE_MOVIE': {
+      if (!state.movies.some((m) => m.id === action.movie.id)) {
+        const arr = [...state.movies];
+        const idx = typeof action.index === 'number' ? Math.min(Math.max(action.index, 0), arr.length) : arr.length;
+        arr.splice(idx, 0, action.movie);
+        nextState.movies = arr;
+      }
+      if (action.planItems?.length) {
+        const cur = state.weeklyPlan || [];
+        const missing = action.planItems.filter((p) => !cur.some((x) => x.id === p.id));
+        if (missing.length) nextState.weeklyPlan = [...cur, ...missing];
+      }
+      nextState.deletedItems = (state.deletedItems || []).filter((t) => !(t.type === 'movie' && t.id === action.movie.id));
+      break;
+    }
+    case 'RESTORE_UNWATCH_MOVIE': {
+      if (state.movies.some((m) => m.id === action.movie.id)) {
+        nextState.movies = state.movies.map((m) => (m.id === action.movie.id ? action.movie : m));
+      } else {
+        nextState.movies = [...state.movies, action.movie];
+      }
+      if (action.historyItems?.length) {
+        const cur = [...state.history];
+        for (const entry of action.historyItems) {
+          if (!cur.some((h) => h.id === entry.item.id)) {
+            const idx = Math.min(Math.max(entry.index, 0), cur.length);
+            cur.splice(idx, 0, entry.item);
+          }
+        }
+        nextState.history = cur;
+        const restoredIds = new Set(action.historyItems.map((e) => e.item.id));
+        nextState.deletedItems = (state.deletedItems || []).filter((t) => !(t.type === 'history' && restoredIds.has(t.id)));
+      }
+      break;
+    }
+    case 'RESTORE_SERIES': {
+      if (!state.series.some((s) => s.id === action.series.id)) {
+        const arr = [...state.series];
+        const idx = typeof action.index === 'number' ? Math.min(Math.max(action.index, 0), arr.length) : arr.length;
+        arr.splice(idx, 0, action.series);
+        nextState.series = arr;
+      }
+      nextState.deletedItems = (state.deletedItems || []).filter((t) => !(t.type === 'series' && t.id === action.series.id));
+      break;
+    }
+    case 'RESTORE_UNWATCH_EPISODE': {
+      nextState.series = state.series.map((s) => (s.id === action.seriesId ? {
+        ...s,
+        episodes: s.episodes.some((e) => e.id === action.episode.id)
+          ? s.episodes.map((e) => (e.id === action.episode.id ? action.episode : e))
+          : [...s.episodes, action.episode].sort((a, b) => a.season - b.season || a.episode - b.episode),
+      } : s));
+      if (action.historyItems?.length) {
+        const cur = [...state.history];
+        for (const entry of action.historyItems) {
+          if (!cur.some((h) => h.id === entry.item.id)) {
+            const idx = Math.min(Math.max(entry.index, 0), cur.length);
+            cur.splice(idx, 0, entry.item);
+          }
+        }
+        nextState.history = cur;
+        const restoredIds = new Set(action.historyItems.map((e) => e.item.id));
+        nextState.deletedItems = (state.deletedItems || []).filter((t) => !(t.type === 'history' && restoredIds.has(t.id)));
+      }
+      break;
+    }
+    case 'RESTORE_COLLECTION': {
+      if (!state.collections.some((c) => c.id === action.collection.id)) {
+        const arr = [...state.collections];
+        const idx = typeof action.index === 'number' ? Math.min(Math.max(action.index, 0), arr.length) : arr.length;
+        arr.splice(idx, 0, action.collection);
+        nextState.collections = arr;
+      }
+      if (action.movieIds?.length) {
+        const ids = new Set(action.movieIds);
+        nextState.movies = state.movies.map((m) => (ids.has(m.id) ? { ...m, collectionId: action.collection.id } : m));
+      }
+      nextState.deletedItems = (state.deletedItems || []).filter((t) => !(t.type === 'collection' && t.id === action.collection.id));
+      break;
+    }
+    case 'WATCH_SERIES_UP_TO': {
+      nextState.series = state.series.map((s) => {
+        if (s.id !== action.seriesId) return s;
+        return {
+          ...s,
+          episodes: s.episodes.map((e) => {
+            const withinRange = e.season < action.targetSeason
+              || (e.season === action.targetSeason && e.episode <= action.targetEpisode);
+            if (!withinRange || e.watched) return e;
+            return { ...e, watched: true, watchedAt: action.watchedAt };
+          }),
+        };
+      });
+      nextState.history = [...action.historyItems, ...state.history];
+      skipAchievements = true;
+      break;
+    }
   }
+  if (skipAchievements) return nextState;
   return applyAchievements(nextState, skipRatingUnlocks ? { skipRatingUnlocks: true } : undefined);
 }
 
@@ -2434,6 +2540,7 @@ export interface AppContextValue {
   deleteSeries: (id: string) => void; addEpisodes: (sId: string, s: number, ec: number, silent?: boolean, runtime?: number) => void;
   restoreEpisodes: (sId: string, episodes: Episode[]) => void;
   watchEpisode: (sId: string, eId: string, r: number, n: string, dr?: Record<string, number>, reviewTags?: string[]) => void;
+  watchSeriesUpTo: (sId: string, season: number, episode: number) => void;
   canWatchEpisode: (sId: string, eId: string) => boolean; unwatchEpisode: (sId: string, eId: string) => void; deleteEpisode: (sId: string, eId: string) => void;
   addGenre: (g: string) => void; deleteGenre: (g: string) => void; renameGenre: (o: string, n: string) => void;
   addReviewTag: (tag: string, sentiment?: 'positive' | 'negative') => void; deleteReviewTag: (tag: string) => void; renameReviewTag: (oldTag: string, newTag: string, sentiment?: 'positive' | 'negative') => void; setTagSentiment: (tag: string, sentiment: 'positive' | 'negative') => void;
@@ -3231,8 +3338,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (duplicate) {
         setToasts({ type: 'remove', id: duplicate.id });
         toast.id = uid();
-        toast.duration = options?.duration ?? duplicate.duration ?? toast.duration;
-        toast.action = options?.action ?? duplicate.action;
+        // Yeni çağrı aksiyon vermediyse eski toast'ın "Geri Al"ı yeni mesaja taşınmaz.
+        toast.duration = options?.duration ?? (options?.action ? 6000 : defaultDuration);
+        toast.action = options?.action;
       }
       setToasts({ type: 'add', toast });
     };
@@ -3787,13 +3895,103 @@ export function AppProvider({ children }: { children: ReactNode }) {
     import('../lib/sound').then(({ playRatingArpSound }) => playRatingArpSound());
   }, [data.series, data.agentId, data.shareWatchedInFeed, showToast]);
 
-  const deleteMovie = useCallback((id: string) => dispatch({ type: 'DELETE_MOVIE', id }), []);
-  const unwatchMovie = useCallback((id: string) => dispatch({ type: 'UNWATCH_MOVIE', id }), []);
-  const deleteSeries = useCallback((id: string) => dispatch({ type: 'DELETE_SERIES', id }), []);
+  const watchSeriesUpTo = useCallback((seriesId: string, targetSeason: number, targetEpisode: number) => {
+    const series = dataRef.current.series?.find((s) => s.id === seriesId);
+    if (!series) return;
+    const toWatch = series.episodes
+      .filter((e) => (e.season < targetSeason || (e.season === targetSeason && e.episode <= targetEpisode)) && !e.watched)
+      .sort((a, b) => a.season - b.season || a.episode - b.episode);
+    if (toWatch.length === 0) {
+      showToast('Bu bölüme kadar tüm bölümler zaten izlenmiş.', 'info');
+      return;
+    }
+    const now = new Date().toISOString();
+    const historyItems: WatchHistoryItem[] = toWatch.map((ep) => {
+      const episodeRuntime = ep.runtime || series.episodeRuntime || undefined;
+      return {
+        id: uid(),
+        itemId: ep.id,
+        seriesId: series.id,
+        kind: 'series',
+        type: 'series',
+        title: series.title,
+        rating: ep.rating ?? null,
+        detailedRating: ep.detailedRating,
+        reviewTags: ep.reviewTags,
+        note: ep.note || '',
+        watchedAt: now,
+        genres: series.genres,
+        season: ep.season,
+        episode: ep.episode,
+        originalRuntime: episodeRuntime,
+        actualRuntime: episodeRuntime,
+      };
+    });
+    dispatch({ type: 'WATCH_SERIES_UP_TO', seriesId, targetSeason, targetEpisode, watchedAt: now, historyItems });
+    showToast(`${toWatch.length} bölüm izlendi olarak işaretlendi.`, 'success');
+  }, [showToast]);
+
+  const deleteMovie = useCallback((id: string) => {
+    const movie = dataRef.current.movies?.find((m) => m.id === id);
+    const index = dataRef.current.movies?.findIndex((m) => m.id === id);
+    const planItems = (dataRef.current.weeklyPlan || []).filter((p) => p.movieId === id);
+    dispatch({ type: 'DELETE_MOVIE', id });
+    showToast('Film silindi', 'info', {
+      duration: 6000,
+      action: movie
+        ? { label: 'Geri Al', onClick: () => dispatch({ type: 'RESTORE_MOVIE', movie, index: index != null && index >= 0 ? index : undefined, planItems }) }
+        : undefined,
+    });
+  }, [showToast]);
+  const unwatchMovie = useCallback((id: string) => {
+    const movie = dataRef.current.movies?.find((m) => m.id === id);
+    const historyItems = (dataRef.current.history || [])
+      .map((item, index) => ({ item, index }))
+      .filter(({ item }) => item.itemId === id || item.id === id);
+    dispatch({ type: 'UNWATCH_MOVIE', id });
+    showToast('Film izlenmedi olarak işaretlendi', 'info', {
+      duration: 6000,
+      action: movie
+        ? { label: 'Geri Al', onClick: () => dispatch({ type: 'RESTORE_UNWATCH_MOVIE', movie, historyItems }) }
+        : undefined,
+    });
+  }, [showToast]);
+  const deleteSeries = useCallback((id: string) => {
+    const series = dataRef.current.series?.find((s) => s.id === id);
+    const index = dataRef.current.series?.findIndex((s) => s.id === id);
+    dispatch({ type: 'DELETE_SERIES', id });
+    showToast('Dizi silindi', 'info', {
+      duration: 6000,
+      action: series
+        ? { label: 'Geri Al', onClick: () => dispatch({ type: 'RESTORE_SERIES', series, index: index != null && index >= 0 ? index : undefined }) }
+        : undefined,
+    });
+  }, [showToast]);
   const addEpisodes = useCallback((sId: string, s: number, ec: number, silent = false, runtime?: number) => { const series = data.series.find((x) => x.id === sId); if (!series) return; const epRuntime = runtime || series.episodeRuntime || undefined; const startEp = series.episodes.filter((e) => e.season === s).length > 0 ? Math.max(...series.episodes.filter((e) => e.season === s).map((e) => e.episode)) + 1 : 1; dispatch({ type: 'ADD_EPISODES', seriesId: sId, episodes: Array.from({ length: ec }, (_, i) => ({ id: uid(), season: s, episode: startEp + i, watched: false, rating: null, note: '', watchedAt: null, runtime: epRuntime })) }); if (!silent) showToast(`${ec} bölüm eklendi`); }, [data.series, showToast]);
   const canWatchEpisode = useCallback((sId: string, eId: string): boolean => { const series = data.series.find((s) => s.id === sId); if (!series) return false; const ep = series.episodes.find((e) => e.id === eId); if (!ep || ep.watched) return false; return [...series.episodes].sort((a, b) => a.season - b.season || a.episode - b.episode).find((e) => !e.watched)?.id === eId; }, [data.series]);
-  const unwatchEpisode = useCallback((sId: string, eId: string) => dispatch({ type: 'UNWATCH_EPISODE', seriesId: sId, episodeId: eId }), []);
-  const deleteEpisode = useCallback((sId: string, eId: string) => dispatch({ type: 'DELETE_EPISODE', seriesId: sId, episodeId: eId }), []);
+  const unwatchEpisode = useCallback((sId: string, eId: string) => {
+    const episode = dataRef.current.series?.find((s) => s.id === sId)?.episodes.find((e) => e.id === eId);
+    const historyItems = (dataRef.current.history || [])
+      .map((item, index) => ({ item, index }))
+      .filter(({ item }) => item.itemId === eId || item.id === eId);
+    dispatch({ type: 'UNWATCH_EPISODE', seriesId: sId, episodeId: eId });
+    showToast('Bölüm izlenmedi olarak işaretlendi', 'info', {
+      duration: 6000,
+      action: episode
+        ? { label: 'Geri Al', onClick: () => dispatch({ type: 'RESTORE_UNWATCH_EPISODE', seriesId: sId, episode, historyItems }) }
+        : undefined,
+    });
+  }, [showToast]);
+  const deleteEpisode = useCallback((sId: string, eId: string) => {
+    const episode = dataRef.current.series?.find((s) => s.id === sId)?.episodes.find((e) => e.id === eId);
+    dispatch({ type: 'DELETE_EPISODE', seriesId: sId, episodeId: eId });
+    showToast('Bölüm silindi', 'info', {
+      duration: 6000,
+      action: episode
+        ? { label: 'Geri Al', onClick: () => dispatch({ type: 'RESTORE_EPISODES', seriesId: sId, episodes: [episode] }) }
+        : undefined,
+    });
+  }, [showToast]);
   const restoreEpisodes = useCallback((sId: string, episodes: Episode[]) => { if (!episodes.length) return; dispatch({ type: 'RESTORE_EPISODES', seriesId: sId, episodes }); }, []);
   const addGenre = useCallback((g: string) => { if (!data.genres.some((x) => normalize(x) === normalize(g))) { dispatch({ type: 'ADD_GENRE', genre: g.trim() }); showToast('Tür eklendi'); } }, [data.genres, showToast]);
   const deleteGenre = useCallback((g: string) => {
@@ -3814,7 +4012,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const editMovie = useCallback((i: string, t: string, y: string, g: string[], r?: number, p?: string | null, o?: string, tmdbId?: number, silent = false, customUrl?: string, imdbId?: string, watchProviders?: WatchProvider[], extra?: MovieExtraData) => { dispatch({ type: 'EDIT_MOVIE', id: i, title: t, year: y, genres: g, runtime: r, posterUrl: p || undefined, overview: o || undefined, tmdbId, customUrl, imdbId, watchProviders, extra }); if (!silent) showToast('Film güncellendi'); }, [showToast]);
   const editSeries = useCallback((i: string, t: string, g: string[], p?: string | null, o?: string, tmdbId?: number, y?: string, silent = false, customUrl?: string, imdbId?: string, watchProviders?: WatchProvider[], extra?: SeriesExtraData) => { dispatch({ type: 'EDIT_SERIES', id: i, title: t, genres: g, posterUrl: p || undefined, overview: o || undefined, tmdbId, year: y, customUrl, imdbId, watchProviders, extra }); if (!silent) showToast('Dizi güncellendi'); }, [showToast]);
   const addCollection = useCallback((n: string) => { const clean = n.trim(); const existing = data.collections.find((c) => normalize(c.name) === normalize(clean)); if (existing) return existing.id; const id = uid(); dispatch({ type: 'ADD_COLLECTION', collection: { id, name: clean } }); showToast('Koleksiyon eklendi'); return id; }, [data.collections, showToast]);
-  const deleteCollection = useCallback((id: string) => dispatch({ type: 'DELETE_COLLECTION', id }), []);
+  const deleteCollection = useCallback((id: string) => {
+    const collection = dataRef.current.collections?.find((c) => c.id === id);
+    const index = dataRef.current.collections?.findIndex((c) => c.id === id);
+    const movieIds = (dataRef.current.movies || []).filter((m) => m.collectionId === id).map((m) => m.id);
+    dispatch({ type: 'DELETE_COLLECTION', id });
+    showToast('Koleksiyon silindi', 'info', {
+      duration: 6000,
+      action: collection
+        ? { label: 'Geri Al', onClick: () => dispatch({ type: 'RESTORE_COLLECTION', collection, index: index != null && index >= 0 ? index : undefined, movieIds }) }
+        : undefined,
+    });
+  }, [showToast]);
   const renameCollection = useCallback((i: string, n: string) => { dispatch({ type: 'RENAME_COLLECTION', id: i, name: n.trim() }); showToast('Koleksiyon güncellendi'); }, [showToast]);
   const setMovieCollection = useCallback((i: string, c: string | null) => dispatch({ type: 'SET_MOVIE_COLLECTION', id: i, collectionId: c }), []);
   const setMoviePastQueue = useCallback((i: string, inPastQueue: boolean) => dispatch({ type: 'SET_MOVIE_PAST_QUEUE', id: i, inPastQueue }), []);
@@ -4243,7 +4452,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setIsQuestCelebrating, setNickname, recoverIdentity, updateShowcase,
     addMovie, deleteMovie, startWatchingMovie, togglePauseWatchingMovie, cancelWatchingMovie, canRateMovieWithTimer, startRewatchingMovie, togglePauseRewatchingMovie, cancelRewatchingMovie, canRateRewatchWithTimer, rewatchMovie,
     watchMovie, unwatchMovie, updateHistoryRating, addSeries, deleteSeries, addEpisodes, restoreEpisodes,
-    watchEpisode, canWatchEpisode, unwatchEpisode, deleteEpisode,
+    watchEpisode, watchSeriesUpTo, canWatchEpisode, unwatchEpisode, deleteEpisode,
     addGenre, deleteGenre, renameGenre, addReviewTag, deleteReviewTag, renameReviewTag, setTagSentiment,
     editMovie, editSeries, addCollection, deleteCollection, renameCollection, setMovieCollection, setMoviePastQueue,
     setSeriesPastQueue, rateSeriesBulk, clearSeriesRatings, clearSeriesEpisodeRatings,
@@ -4262,7 +4471,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // `useMemo`: yalnızca veri veya geçici durumlardan biri değişince yeni nesne üretilir;
   // aksi hâlde tüketiciler gereksiz yere yeniden render edilmez.
   const value = useMemo<AppContextValue>(() => ({
-    data, hydrated, syncStatus, cloudConflict, resolveCloudConflict, isQuestCelebrating, isHistoryArchiveOpen, setIsQuestCelebrating, setNickname, recoverIdentity, adoptNetworkIdentity, updateShowcase, addMovie, deleteMovie, startWatchingMovie, togglePauseWatchingMovie, cancelWatchingMovie, canRateMovieWithTimer, startRewatchingMovie, togglePauseRewatchingMovie, cancelRewatchingMovie, canRateRewatchWithTimer, rewatchMovie, watchMovie, unwatchMovie, updateHistoryRating, addSeries, deleteSeries, addEpisodes, restoreEpisodes, watchEpisode, canWatchEpisode, unwatchEpisode, deleteEpisode, addGenre, deleteGenre, renameGenre, addReviewTag, deleteReviewTag, renameReviewTag, setTagSentiment, editMovie, editSeries, addCollection, deleteCollection, renameCollection, setMovieCollection, setMoviePastQueue, setSeriesPastQueue, rateSeriesBulk, clearSeriesRatings, clearSeriesEpisodeRatings, exportData, archiveHistory, openHistoryArchive, closeHistoryArchive, importData, importLegacyData, resetData, exportShareList, importShareList, toasts, showToast, dismissToast, achievementToasts, levelUpData, seasonCompleteData, dismissLevelUp, dismissSeasonComplete, isContractCelebrating, contractCelebrationData, requestContractCelebration, dismissContractCelebration, setContractCompletionPending, toggleLockedNames, toggleBadgeDetails, toggleReducedMotion, toggleFastCelebrations, xpGainData, coinGainData, queuedCoinGain, levelUpQueuedRef, contractCelebratingRef, contractQueuedRef, questCelebratingRef, questQueuedRef, levelUpOpenRef, seasonOpenRef, seasonQueuedRef, xpGainOpenRef, updateAIHistory, addCriterion, editCriterion, deleteCriterion, updateAltWatchTemplate, updateTheme, weeklyPlan: data.weeklyPlan || [], addPlanItem, deletePlanItem, updatePlanItem, grantXp, grantCoins, grantContractReward, purchaseItem, equipItem, activateItem, pinContract, consumeEffect, setSeriesRuntime, markMarketIntroSeen, rerollMarket, grantItem, recordMarketOutcome, toggleNotifications, toggleShareWatched, toggleSharePastWatched, toggleSpecificNotification, forceXpSync, syncAchievements, forceCloudUpload, getCloudUploadOwnerWarning, forceCloudDownload, abandonMedia, reviveMedia, resolveDuel, resolveDuelTie, skipDuel, setDuelRounds, applyCalibrationSuggestion, setExternalActions
+    data, hydrated, syncStatus, cloudConflict, resolveCloudConflict, isQuestCelebrating, isHistoryArchiveOpen, setIsQuestCelebrating, setNickname, recoverIdentity, adoptNetworkIdentity, updateShowcase, addMovie, deleteMovie, startWatchingMovie, togglePauseWatchingMovie, cancelWatchingMovie, canRateMovieWithTimer, startRewatchingMovie, togglePauseRewatchingMovie, cancelRewatchingMovie, canRateRewatchWithTimer, rewatchMovie, watchMovie, unwatchMovie, updateHistoryRating, addSeries, deleteSeries, addEpisodes, restoreEpisodes, watchEpisode, watchSeriesUpTo, canWatchEpisode, unwatchEpisode, deleteEpisode, addGenre, deleteGenre, renameGenre, addReviewTag, deleteReviewTag, renameReviewTag, setTagSentiment, editMovie, editSeries, addCollection, deleteCollection, renameCollection, setMovieCollection, setMoviePastQueue, setSeriesPastQueue, rateSeriesBulk, clearSeriesRatings, clearSeriesEpisodeRatings, exportData, archiveHistory, openHistoryArchive, closeHistoryArchive, importData, importLegacyData, resetData, exportShareList, importShareList, toasts, showToast, dismissToast, achievementToasts, levelUpData, seasonCompleteData, dismissLevelUp, dismissSeasonComplete, isContractCelebrating, contractCelebrationData, requestContractCelebration, dismissContractCelebration, setContractCompletionPending, toggleLockedNames, toggleBadgeDetails, toggleReducedMotion, toggleFastCelebrations, xpGainData, coinGainData, queuedCoinGain, levelUpQueuedRef, contractCelebratingRef, contractQueuedRef, questCelebratingRef, questQueuedRef, levelUpOpenRef, seasonOpenRef, seasonQueuedRef, xpGainOpenRef, updateAIHistory, addCriterion, editCriterion, deleteCriterion, updateAltWatchTemplate, updateTheme, weeklyPlan: data.weeklyPlan || [], addPlanItem, deletePlanItem, updatePlanItem, grantXp, grantCoins, grantContractReward, purchaseItem, equipItem, activateItem, pinContract, consumeEffect, setSeriesRuntime, markMarketIntroSeen, rerollMarket, grantItem, recordMarketOutcome, toggleNotifications, toggleShareWatched, toggleSharePastWatched, toggleSpecificNotification, forceXpSync, syncAchievements, forceCloudUpload, getCloudUploadOwnerWarning, forceCloudDownload, abandonMedia, reviveMedia, resolveDuel, resolveDuelTie, skipDuel, setDuelRounds, applyCalibrationSuggestion, setExternalActions
   }), [
     data, hydrated, syncStatus, cloudConflict, isQuestCelebrating, isHistoryArchiveOpen, toasts, achievementToasts,
     levelUpData, seasonCompleteData, isContractCelebrating, contractCelebrationData,

@@ -1,7 +1,8 @@
 import { useOverlayRegistration } from '../context/UiOverlayContext';
-import { useState } from 'react';
-import { X, Plus, Trash2, ChevronUp, ChevronDown, Search, Loader2, Image as ImageIcon, Users, User } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { X, Plus, Trash2, ChevronUp, ChevronDown, Search, Loader2, Image as ImageIcon, Users, User, Check } from 'lucide-react';
 import { useApp, resolveTMDBGenres } from '../context/AppContext';
+import { buildLibraryLookup, getExistingStatus } from '../lib/libraryLookup';
 import { searchTMDBSeries, type TMDBSeriesResult } from '../lib/tmdb';
 import type { WatchProvider } from '../types';
 import { handleImgFallback } from '../lib/selectors';
@@ -12,7 +13,7 @@ interface Props {
 
 export default function AddSeriesModal({ onClose }: Props) {
   useOverlayRegistration();
-  const { addSeries, data } = useApp();
+  const { addSeries, data, showToast } = useApp();
   const [title, setTitle] = useState('');
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [seasons, setSeasons] = useState<number[]>([10]);
@@ -20,6 +21,7 @@ export default function AddSeriesModal({ onClose }: Props) {
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<TMDBSeriesResult[]>([]);
+  const [quickAddingId, setQuickAddingId] = useState<number | null>(null);
   const [posterUrl, setPosterUrl] = useState<string | null>(null);
   const [overview, setOverview] = useState('');
   const [tmdbId, setTmdbId] = useState<number | undefined>();
@@ -41,6 +43,46 @@ export default function AddSeriesModal({ onClose }: Props) {
     const results = await searchTMDBSeries(searchQuery);
     setSearchResults(results);
     setIsSearching(false);
+  };
+
+  const libraryLookup = useMemo(() => buildLibraryLookup(data), [data.movies, data.series, data.removedSeriesTitles]);
+
+  const handleQuickAdd = (series: TMDBSeriesResult) => {
+    if (quickAddingId !== null) return;
+    const status = getExistingStatus(libraryLookup, { id: series.id, title: series.title }, 'tv');
+    if (status.exists) {
+      showToast(`"${series.title}" zaten listende.`, 'info');
+      return;
+    }
+    setQuickAddingId(series.id);
+    try {
+      const mappedGenres = resolveTMDBGenres(series.genres, data.genres);
+      const ok = addSeries(
+        series.title,
+        mappedGenres,
+        series.seasons,
+        series.posterUrl,
+        series.overview,
+        series.id,
+        series.year,
+        series.imdbId,
+        series.watchProviders || [],
+        {
+          creators: series.creators || [],
+          cast: series.cast || [],
+          studios: series.studios || [],
+          keywords: series.keywords || [],
+          originalLanguage: series.originalLanguage,
+        },
+        series.episodeRuntime
+      );
+      if (ok) showToast(`"${series.title}" listene hızlıca eklendi.`, 'success');
+      else showToast(`"${series.title}" zaten listende.`, 'info');
+    } catch {
+      showToast(`"${series.title}" eklenemedi. Tekrar dene.`, 'error');
+    } finally {
+      setQuickAddingId(null);
+    }
   };
 
   const handleSelectSeries = (series: TMDBSeriesResult) => {
@@ -128,33 +170,34 @@ export default function AddSeriesModal({ onClose }: Props) {
   const displayedGenres = Array.from(new Set([...data.genres, ...selectedGenres])).sort();
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4" onClick={onClose}>
+    <div className="sv-modal-scrim fixed inset-0 z-[110] flex items-center justify-center p-0 sm:p-4" onClick={onClose}>
       <div
-        className="relative bg-ink-900 border-0 sm:border border-ink-700 rounded-none sm:rounded-2xl w-full max-w-2xl h-[100dvh] sm:h-auto max-h-none sm:max-h-[min(90dvh,100%)] overflow-hidden flex flex-col shadow-2xl [padding-top:env(safe-area-inset-top)] [padding-bottom:env(safe-area-inset-bottom)] sm:!pt-0 sm:!pb-0"
+        className="sv-modal-surface relative rounded-none sm:rounded-2xl w-full max-w-2xl h-[100dvh] sm:h-auto max-h-none sm:max-h-[min(90dvh,100%)] overflow-hidden flex flex-col [padding-top:env(safe-area-inset-top)] [padding-bottom:env(safe-area-inset-bottom)] sm:!pt-0 sm:!pb-0"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="sv-modal-hairline h-px w-full shrink-0" />
         <button
           onClick={onClose}
           data-snd="close"
-          className="sm:hidden fixed top-3 right-3 z-30 w-10 h-10 rounded-full bg-ink-800/90 border border-ink-700 text-ink-300 flex items-center justify-center backdrop-blur-md"
+          className="sv-modal-close sm:hidden fixed top-3 right-3 z-30 w-10 h-10 rounded-full bg-ink-800/90 border border-ink-700 text-ink-300 flex items-center justify-center backdrop-blur-md"
           aria-label="Kapat"
         >
           <X size={20} />
         </button>
 
         <div className="flex flex-1 min-h-0 flex-col">
-          <div className="flex items-center justify-between p-5 pr-14 sm:pr-5 border-b border-ink-700 bg-ink-900 shrink-0 z-20">
-            <h2 className="text-lg font-semibold text-ink-100 flex items-center gap-2">
-              <Plus size={20} className="text-azure-400" /> Dizi Ekle
+          <div className="flex items-center justify-between px-3.5 py-2.5 pr-14 sm:p-5 sm:pr-5 border-b border-[color:var(--line-2)] shrink-0 z-20">
+            <h2 className="sv-text text-lg font-semibold flex items-center gap-2">
+              <Plus size={20} className="sv-accent-2" /> Dizi Ekle
             </h2>
-            <button onClick={onClose} data-snd="close" className="hidden sm:inline-flex text-ink-400 hover:text-ink-200 transition-colors">
+            <button onClick={onClose} data-snd="close" aria-label="Kapat" className="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-xl sv-muted hover:text-[color:var(--text-main)] transition-colors">
               <X size={22} />
             </button>
           </div>
-          <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-5 space-y-6">
+          <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3.5 sm:p-5 space-y-4 sm:space-y-6">
           
-          <div className="bg-ink-800/40 p-4 rounded-xl border border-ink-700/50">
-            <label className="block text-sm font-semibold text-azure-400 mb-2">🔍 İnternetten Otomatik Bul (TMDB)</label>
+          <div className="sv-panel p-4 rounded-xl">
+            <label className="block text-sm font-semibold sv-accent-2 mb-2">🔍 İnternetten Otomatik Bul (TMDB)</label>
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" />
@@ -170,7 +213,7 @@ export default function AddSeriesModal({ onClose }: Props) {
               <button
                 onClick={handleSearch}
                 disabled={isSearching || !searchQuery.trim()}
-                className="bg-azure-500 hover:bg-azure-400 text-white px-5 rounded-lg font-semibold transition-colors disabled:opacity-50 flex items-center justify-center min-w-[100px]"
+                className="sv-btn-accent min-h-11 px-5 rounded-lg font-semibold transition-colors disabled:opacity-50 flex items-center justify-center min-w-[100px]"
               >
                 {isSearching ? <Loader2 size={18} className="animate-spin" /> : 'Ara'}
               </button>
@@ -178,25 +221,50 @@ export default function AddSeriesModal({ onClose }: Props) {
 
             {searchResults.length > 0 && (
               <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {searchResults.map((m) => (
-                  <button
-                    key={m.id}
-                    onClick={() => handleSelectSeries(m)}
-                    className="flex flex-col text-left group bg-ink-900 rounded-lg overflow-hidden border border-ink-700 hover:border-azure-500/50 transition-all"
-                  >
-                    <div className="aspect-[2/3] w-full bg-ink-950 flex items-center justify-center relative overflow-hidden">
-                      {m.posterUrl ? (
-                        <img loading="lazy" decoding="async" src={m.posterUrl} alt={m.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"  onError={handleImgFallback}/>
+                {searchResults.map((m) => {
+                  const status = getExistingStatus(libraryLookup, { id: m.id, title: m.title }, 'tv');
+                  const isQuickAdding = quickAddingId === m.id;
+                  return (
+                    <div
+                      key={m.id}
+                      className="flex flex-col bg-ink-900 rounded-lg overflow-hidden border border-ink-700 hover:border-azure-500/50 transition-all"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleSelectSeries(m)}
+                        className="flex flex-col text-left group w-full"
+                      >
+                        <div className="aspect-[2/3] w-full bg-ink-950 flex items-center justify-center relative overflow-hidden">
+                          {m.posterUrl ? (
+                            <img loading="lazy" decoding="async" src={m.posterUrl} alt={m.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onError={handleImgFallback} />
+                          ) : (
+                            <ImageIcon size={24} className="text-ink-700" />
+                          )}
+                        </div>
+                        <div className="p-2 pb-1">
+                          <div className="font-semibold text-ink-100 text-xs line-clamp-1">{m.title}</div>
+                          <div className="text-[10px] text-ink-400 mt-0.5">{m.year || 'Bilinmiyor'}</div>
+                        </div>
+                      </button>
+                      {status.exists ? (
+                        <div className="mx-2 mb-2 min-h-8 rounded-md border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-[10.5px] font-black flex items-center justify-center gap-1">
+                          <Check size={12} strokeWidth={3} /> Listende
+                        </div>
                       ) : (
-                        <ImageIcon size={24} className="text-ink-700" />
+                        <button
+                          type="button"
+                          onClick={() => handleQuickAdd(m)}
+                          disabled={quickAddingId !== null}
+                          aria-label={`${m.title} dizisini hızlı ekle`}
+                          className="mx-2 mb-2 min-h-10 rounded-md bg-azure-500/15 border border-azure-500/35 text-azure-300 hover:bg-azure-500/25 text-[10.5px] font-black flex items-center justify-center gap-1 transition-colors disabled:opacity-50"
+                        >
+                          {isQuickAdding ? <Loader2 size={13} className="animate-spin" /> : <Plus size={13} strokeWidth={3} />}
+                          {isQuickAdding ? 'Ekleniyor...' : 'Hızlı Ekle'}
+                        </button>
                       )}
                     </div>
-                    <div className="p-2">
-                      <div className="font-semibold text-ink-100 text-xs line-clamp-1">{m.title}</div>
-                      <div className="text-[10px] text-ink-400 mt-0.5">{m.year || 'Bilinmiyor'}</div>
-                    </div>
-                  </button>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -222,7 +290,7 @@ export default function AddSeriesModal({ onClose }: Props) {
             <div className="flex items-start gap-3 p-3.5 bg-ink-800/40 rounded-xl border border-azure-500/30">
               <img loading="lazy" decoding="async" src={posterUrl} alt="Afiş" className="w-12 h-18 rounded-lg object-cover shadow-md flex-shrink-0"  onError={handleImgFallback}/>
               <div className="flex-1 min-w-0 space-y-1">
-                <div className="text-xs font-bold text-azure-400">Sinema Kartı Bilgileri Hazır!</div>
+                <div className="text-xs font-bold text-azure-400">Künye Bilgileri Hazır!</div>
                 <div className="text-[11px] text-ink-300 line-clamp-2">{overview}</div>
                 {creators.length > 0 && (
                   <div className="text-[10px] text-ink-400 flex items-center gap-1 pt-0.5">
@@ -343,7 +411,7 @@ export default function AddSeriesModal({ onClose }: Props) {
           <button
             onClick={handleSubmit}
             disabled={!title.trim() || seasons.length === 0}
-            className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-azure-500 to-azure-600 text-white rounded-lg py-3 font-semibold hover:from-azure-400 hover:to-azure-500 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="sv-btn-accent w-full min-h-11 flex items-center justify-center gap-2 rounded-xl py-3 font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Plus size={20} />
             Dizi Ekle

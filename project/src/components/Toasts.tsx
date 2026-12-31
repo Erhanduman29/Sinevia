@@ -16,6 +16,13 @@ const COLORS: Record<string, string> = {
   info: 'text-blue-400',
 };
 
+const ACCENTS: Record<string, string> = {
+  success: 'border-l-green-400/80',
+  warning: 'border-l-amber-400/80',
+  error: 'border-l-red-400/80',
+  info: 'border-l-blue-400/80',
+};
+
 interface ToastRowProps {
   toast: ToastItem;
   onDismiss: (id: string) => void;
@@ -39,14 +46,26 @@ function ToastRow({ toast, onDismiss }: ToastRowProps) {
 
   return (
     <div
-      className="flex items-start gap-2.5 bg-ink-900 border border-ink-700 rounded-lg px-3.5 py-3 shadow-xl animate-slide-in-right max-w-[min(22rem,calc(100vw-2rem))]"
+      className={`flex flex-col gap-2 bg-ink-900/95 backdrop-blur-md border border-ink-700 border-l-4 ${ACCENTS[toast.type] || ACCENTS.info} rounded-xl px-3 py-2.5 sm:px-3.5 sm:py-3 shadow-xl animate-slide-in-right w-[min(23rem,calc(100vw-1.5rem))] sm:w-auto sm:max-w-[min(23rem,calc(100vw-2rem))]`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <Icon size={18} className={`${COLORS[toast.type] || COLORS.info} shrink-0 mt-0.5`} aria-hidden="true" />
-      <span className="text-sm text-ink-200 leading-snug flex-1 min-w-0 break-words">{toast.message}</span>
+      <div className="flex items-start gap-2">
+        <Icon size={17} className={`${COLORS[toast.type] || COLORS.info} shrink-0 mt-0.5`} aria-hidden="true" />
+        <span className="text-[13px] sm:text-sm text-ink-100 leading-snug flex-1 min-w-0 break-words">
+          {toast.message}
+        </span>
+        <button
+          type="button"
+          onClick={() => onDismiss(toast.id)}
+          aria-label="Bildirimi kapat"
+          className="-mr-1.5 -mt-1.5 shrink-0 w-9 h-9 rounded-lg flex items-center justify-center text-ink-400 hover:text-ink-100 hover:bg-white/5 transition-colors"
+        >
+          <X size={14} aria-hidden="true" />
+        </button>
+      </div>
       {toast.action && (
         <button
           type="button"
@@ -57,19 +76,11 @@ function ToastRow({ toast, onDismiss }: ToastRowProps) {
               onDismiss(toast.id);
             }
           }}
-          className="shrink-0 px-2 py-1 rounded-md text-xs font-extrabold text-gold-300 bg-gold-500/15 border border-gold-500/30 hover:bg-gold-500/25 transition-colors"
+          className="self-end shrink-0 min-h-9 sm:min-h-10 px-3 py-1.5 rounded-lg text-[11.5px] sm:text-xs font-extrabold text-gold-300 bg-gold-500/15 border border-gold-500/30 hover:bg-gold-500/25 transition-colors"
         >
           {toast.action.label}
         </button>
       )}
-      <button
-        type="button"
-        onClick={() => onDismiss(toast.id)}
-        aria-label="Bildirimi kapat"
-        className="shrink-0 -mr-1 -mt-1 w-7 h-7 rounded-md flex items-center justify-center text-ink-400 hover:text-ink-100 hover:bg-white/5 transition-colors"
-      >
-        <X size={14} aria-hidden="true" />
-      </button>
     </div>
   );
 }
@@ -84,10 +95,14 @@ export default function Toasts({
   onDismiss?: (id: string) => void;
 }) {
   if (toasts.length === 0) return null;
+  const rightInset = 'max(0.75rem, env(safe-area-inset-right))';
   return (
     <div
-      className="fixed right-4 z-[70] flex flex-col gap-2 items-end pointer-events-none bottom-[calc(5.25rem+env(safe-area-inset-bottom))] md:bottom-[calc(1rem+var(--sv-toast-offset,0px))]"
-      style={{ ['--sv-toast-offset' as string]: `${stackOffset + 16}px` }}
+      className="fixed z-[70] flex flex-col gap-2 items-end pointer-events-none right-[max(0.75rem,env(safe-area-inset-right))] sm:right-4 bottom-[calc(5.25rem+env(safe-area-inset-bottom)+var(--sv-toast-offset,0px))] md:bottom-[calc(1rem+var(--sv-toast-offset,0px))]"
+      style={{
+        ['--sv-toast-offset' as string]: `${stackOffset > 0 ? stackOffset + 8 : 0}px`,
+        right: rightInset,
+      }}
       role="status"
       aria-live="polite"
       aria-atomic="false"

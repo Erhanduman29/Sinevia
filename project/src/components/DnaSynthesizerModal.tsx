@@ -430,7 +430,7 @@ export default function DnaSynthesizerModal({ onClose }: DnaSynthesizerModalProp
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Zevkine Göre Öner"
+        aria-label="Sinema DNA’sı"
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         className="relative w-full h-full sm:h-auto sm:max-h-[92dvh] max-w-4xl bg-ink-950/95 border-0 sm:border border-emerald-500/30 rounded-none sm:rounded-[2rem] overflow-hidden shadow-[0_25px_80px_rgba(0,0,0,0.9)] flex flex-col [padding-top:env(safe-area-inset-top)] [padding-bottom:env(safe-area-inset-bottom)] sm:!pt-0 sm:!pb-0"
@@ -471,7 +471,7 @@ export default function DnaSynthesizerModal({ onClose }: DnaSynthesizerModalProp
             )}
             <div className="min-w-0">
               <h2 className="text-base sm:text-xl font-black text-white tracking-tight truncate">
-                Film Zevkine Göre Öneryici
+                Sinema DNA’sı
               </h2>
               <p className="text-[10px] sm:text-xs text-emerald-400/90 font-medium truncate">
                 Sabit Oranlı Genetik Çaprazlama
@@ -1054,7 +1054,7 @@ export default function DnaSynthesizerModal({ onClose }: DnaSynthesizerModalProp
                       <button
                         type="button"
                         onClick={() => setDetailMovie(currentResult.movie)}
-                        title="Tam Sinema Kartını Aç"
+                        title="Künyeyi Aç"
                         className="w-36 sm:w-52 aspect-[2/3] rounded-2xl overflow-hidden bg-ink-950 border-2 border-emerald-500/50 shadow-[0_15px_40px_rgba(0,0,0,0.8)] relative group cursor-pointer"
                       >
                         {currentResult.movie.posterUrl ? (
@@ -1075,7 +1075,7 @@ export default function DnaSynthesizerModal({ onClose }: DnaSynthesizerModalProp
                             <Eye size={18} />
                           </div>
                           <span className="text-[10px] font-black text-white uppercase tracking-wider">
-                            Sinema Kartı
+                            Künyeyi Gör
                           </span>
                         </div>
                       </button>
@@ -1248,7 +1248,7 @@ export default function DnaSynthesizerModal({ onClose }: DnaSynthesizerModalProp
                       onClick={() => setDetailMovie(currentResult.movie)}
                       className="min-h-11 sm:min-h-0 bg-ink-800 hover:bg-ink-700 text-emerald-300 border border-emerald-500/30 font-bold py-2.5 sm:py-3.5 px-4 sm:px-6 rounded-xl transition-colors flex items-center justify-center gap-1.5 text-xs sm:text-sm"
                     >
-                      <Eye size={14} /> Künye
+                      <Eye size={14} /> Künyeyi Gör
                     </button>
                     <button
                       onClick={() => {
@@ -1275,10 +1275,11 @@ export default function DnaSynthesizerModal({ onClose }: DnaSynthesizerModalProp
           initialIsPastWatch={Boolean(currentResult.movie.isPastWatch || currentResult.movie.inPastQueue)}
           onRate={(rating, note, detailedRating, reviewTags, isPastWatch) => {
             watchMovie(currentResult.movie.id, rating, note, detailedRating, reviewTags, isPastWatch);
+          }}
+          onClose={() => {
             setShowRating(false);
             onClose();
           }}
-          onClose={() => setShowRating(false)}
         />
       )}
 

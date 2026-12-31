@@ -30,7 +30,7 @@ describe('ACADEMYPAGE — Sinevia Akademisi tam sayfa', () => {
   test('geri butonu + başlık + ders programı görünmeli', () => {
     const html = renderPage();
 
-    expect(html).toContain('Görev Panosu'); // title="Görev Panosu'na dön" (escape'li)
+    expect(html).toContain('Görevler'); // title="Görevler'e dön"
     expect(html).toContain('Sinevia Akademisi');
     expect(html).toContain(`${ACADEMY_QUESTS.length} Ders`);
     expect(html).toContain('Ders Programı');

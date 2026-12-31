@@ -2,7 +2,7 @@ import { useOverlayRegistration } from '../context/UiOverlayContext';
 import { useState, useEffect, useCallback } from 'react';
 import {
   Mail, Lock, Eye, EyeOff, ArrowLeft, LogOut, ShieldAlert, Users,
-  Save, Type, User, CheckCircle2, AlertTriangle, Key
+  Save, Type, User, CheckCircle2, AlertTriangle, Key, X
 } from 'lucide-react';
 import { useNetworkAuth } from '../context/NetworkAuthContext';
 import { useApp } from '../context/AppContext';
@@ -159,31 +159,39 @@ export default function NetworkAuthModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fade-in"
-      style={{ background: 'rgba(4, 4, 6, .75)', backdropFilter: 'blur(16px)' }}
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 sv-modal-scrim animate-fade-in"
       onClick={handleBackdropClick}
     >
       <div
-        className="w-full max-w-md animate-uvPop rounded-[22px] overflow-hidden border border-white/12"
-        style={{ background: 'linear-gradient(165deg, #17171C 0%, #0E0E12 60%, #0B0B0E 100%)', boxShadow: '0 50px 110px -30px rgba(0, 0, 0, .95)' }}
+        className="sv-modal-surface relative w-full max-w-md animate-uvPop rounded-[22px] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="sv-modal-hairline h-px w-full" />
+        <button
+          type="button"
+          onClick={onClose}
+          data-snd="close"
+          aria-label="Kapat"
+          className="sv-modal-close sv-tap absolute top-2.5 right-2.5 z-20 w-9 h-9 rounded-full flex items-center justify-center transition-colors"
+        >
+          <X size={16} />
+        </button>
         {/* Modal başlığı */}
-        <div className="p-6 border-b border-white/8" style={{ background: 'linear-gradient(120deg, rgba(212, 165, 60, .16), rgba(212, 165, 60, .02) 70%)' }}>
+        <div className="p-4 pr-12 sm:p-6 sm:pr-14 border-b border-[color:var(--line-2)] bg-[color:var(--color-1)]/10">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full" style={{ background: '#d4a53c', boxShadow: '0 0 8px #d4a53c' }} />
-            <span className="text-xs font-extrabold uppercase tracking-widest text-gold-300">
+            <span className="w-2 h-2 rounded-full bg-[color:var(--color-1)] shadow-[0_0_8px_var(--color-1)]" />
+            <span className="sv-accent text-xs font-extrabold uppercase tracking-widest">
               {mode === 'register' ? 'Sinevia Ağı — Hesabını Bağla' : 'Sinevia Ağı — Giriş Yap'}
             </span>
           </div>
-          <p className="text-[11px] text-ink-400 mt-2 leading-relaxed">
+          <p className="sv-muted text-[11.5px] mt-2 leading-relaxed">
             {mode === 'register'
               ? 'Kullanıcı adı ve şifre belirle. Bu cihazdaki mevcut Sinevia hesabın ağa bağlanır; kütüphanen, geçmişin ve puanların olduğu gibi kalır.'
               : 'Daha önce başka bir cihazda oluşturduğun ağ hesabına gir. Kütüphanen buluttan geri yüklenir.'}
           </p>
         </div>
 
-        <form onSubmit={handleRegister} className="p-6 space-y-5">
+        <form onSubmit={handleRegister} className="p-4 sm:p-6 space-y-4 sm:space-y-5 max-h-[calc(100dvh-7rem)] overflow-y-auto custom-scrollbar">
           {/* Hata mesajı */}
           {error && (
             <div className="flex items-start gap-3 p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-[11px] leading-relaxed">
@@ -203,7 +211,7 @@ export default function NetworkAuthModal({ onClose }: { onClose: () => void }) {
                 <li>Aşağıdaki satırı çalıştır; kullanıcı adı ve şifreyi kendine göre değiştir.</li>
                 <li>Çıkan <strong>kurtarma kodunu</strong> bir yere yaz, sonra "Zaten hesabın var mı? Giriş yap" ile gir.</li>
               </ol>
-              <pre className="text-[10px] leading-relaxed text-amber-100 bg-black/40 border border-white/10 rounded-lg p-2 overflow-x-auto select-all">{`select public.network_admin_link(
+              <pre className="text-[10.5px] leading-relaxed text-amber-100 bg-black/40 border border-[color:var(--line-2)] rounded-lg p-2 overflow-x-auto select-all">{`select public.network_admin_link(
   '${data.agentId || 'SNV-XXXX-XXXX'}',
   'erhan',
   'enAz6Karakter'
@@ -220,22 +228,22 @@ export default function NetworkAuthModal({ onClose }: { onClose: () => void }) {
           )}
 
           {/* Bu cihazdaki hesap bilgisi */}
-          <div className="rounded-xl border border-white/8 bg-white/[.03] px-3 py-2">
-            <p className="text-[9px] font-black uppercase tracking-wider text-ink-500 mb-0.5">
+          <div className="sv-panel rounded-xl px-3 py-2.5">
+            <p className="text-[10.5px] font-black uppercase tracking-wider text-ink-500 mb-0.5">
               Bu cihazdaki hesap
             </p>
-            <p className="text-[11px] text-ink-300 font-semibold">
+            <p className="text-[11.5px] text-ink-300 font-semibold">
               {data.nickname || 'Yeni Üye'}
               <span className="text-ink-500 font-normal"> · {data.agentId || 'kayıtsız'}</span>
             </p>
-            <p className="text-[9px] mt-1 text-ink-500">
+            <p className="text-[10.5px] mt-1 text-ink-500">
               Güvenlik anahtarı: {getLocalSecretToken() ? 'hazır' : 'YOK (manuel destek gerekir)'}
             </p>
           </div>
 
           {/* Kullanıcı adı */}
           <div>
-            <label className="block text-[10px] font-black uppercase tracking-wider text-ink-500 mb-1.5">
+            <label className="block text-[10.5px] font-black uppercase tracking-wider text-ink-500 mb-1.5">
               <User size={12} className="mr-1" /> Kullanıcı Adı
             </label>
             <input
@@ -245,17 +253,17 @@ export default function NetworkAuthModal({ onClose }: { onClose: () => void }) {
               placeholder="örn. erhan"
               maxLength={20}
               disabled={submitting}
-              className="w-full px-3 py-2 text-xs sm:text-sm rounded-lg transition-colors focus:outline-none focus:border-[color:var(--red,var(--color-1,#e8384f))]"
-              style={{ background: 'var(--bg-base, #0a0a0d)', border: '1px solid rgba(244,244,242,.13)' }}
+              className="w-full min-h-11 px-3 py-2.5 text-sm rounded-lg transition-colors focus:outline-none focus:border-[color:var(--red,var(--color-1,#e8384f))]"
+              style={{ background: 'var(--bg-base, #0a0a0d)', border: '1px solid var(--line-2, rgba(244,244,242,.13))' }}
             />
-            <p className="text-[9px] text-ink-500 mt-1">
+            <p className="text-[10.5px] text-ink-500 mt-1">
               3–20 karakter · harf, rakam, alt çizgi
             </p>
           </div>
 
           {/* Şifre */}
           <div>
-            <label className="block text-[10px] font-black uppercase tracking-wider text-ink-500 mb-1.5">
+            <label className="block text-[10.5px] font-black uppercase tracking-wider text-ink-500 mb-1.5">
               <Lock size={12} className="mr-1" /> Şifre
             </label>
             <div className="relative">
@@ -266,21 +274,22 @@ export default function NetworkAuthModal({ onClose }: { onClose: () => void }) {
                 placeholder="••••••"
                 minLength={6}
                 disabled={submitting}
-                className="w-full px-3 py-2 text-xs sm:text-sm pr-10 rounded-lg transition-colors focus:outline-none focus:border-[color:var(--red,var(--color-1,#e8384f))]"
-                style={{ background: 'var(--bg-base, #0a0a0d)', border: '1px solid rgba(244,244,242,.13)' }}
+                className="w-full min-h-11 px-3 py-2.5 pr-12 text-sm rounded-lg transition-colors focus:outline-none focus:border-[color:var(--red,var(--color-1,#e8384f))]"
+                style={{ background: 'var(--bg-base, #0a0a0d)', border: '1px solid var(--line-2, rgba(244,244,242,.13))' }}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 disabled={submitting}
-                className="absolute right-3 top-2.5 text-ink-500 hover:text-ink-200 transition-colors"
+                aria-label={showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
+                className="absolute right-0.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-lg text-ink-500 hover:text-ink-200 transition-colors"
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
             {mode === 'register' && (
               <div className="mt-2">
-                <label className="block text-[10px] font-black uppercase tracking-wider text-ink-500 mb-1.5">
+                <label className="block text-[10.5px] font-black uppercase tracking-wider text-ink-500 mb-1.5">
                   <Lock size={12} className="mr-1" /> Şifre (Tekrar)
                 </label>
                 <input
@@ -289,12 +298,12 @@ export default function NetworkAuthModal({ onClose }: { onClose: () => void }) {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="••••••"
                   disabled={submitting}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-lg transition-colors focus:outline-none focus:border-[color:var(--red,var(--color-1,#e8384f))]"
-                  style={{ background: 'var(--bg-base, #0a0a0d)', border: '1px solid rgba(244,244,242,.13)' }}
+                  className="w-full min-h-11 px-3 py-2.5 text-sm rounded-lg transition-colors focus:outline-none focus:border-[color:var(--red,var(--color-1,#e8384f))]"
+                  style={{ background: 'var(--bg-base, #0a0a0d)', border: '1px solid var(--line-2, rgba(244,244,242,.13))' }}
                 />
               </div>
             )}
-            <p className="text-[9px] text-ink-500 mt-1">
+            <p className="text-[10.5px] text-ink-500 mt-1">
               En az 6 karakter · şifreni unutursan kurtarma koduyla sıfırlanabilir
             </p>
           </div>
@@ -305,16 +314,14 @@ export default function NetworkAuthModal({ onClose }: { onClose: () => void }) {
               type="button"
               onClick={() => setMode(mode === 'register' ? 'login' : 'register')}
               disabled={submitting}
-              className="px-3 py-2 rounded-lg text-xs font-bold transition-colors border border-ink-700 hover:bg-white/[.05]"
-              style={{ background: 'rgba(255,255,255,.05)', color: '#ccc' }}
+              className="sv-btn-ghost min-h-11 px-3 py-2.5 rounded-xl text-xs font-bold transition-colors"
             >
               {mode === 'register' ? 'Zaten hesabın var mı? Giriş yap' : 'Yeni hesap oluştur'}
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className={`font-extrabold uppercase tracking-wider px-4 py-2.5 rounded-lg text-white transition-all hover:-translate-y-0.5 shrink-0 ${submitting ? 'opacity-50 pointer-events-none' : ''}`}
-              style={{ background: 'linear-gradient(120deg, #d4a53c, #9a7420)', boxShadow: '0 8px 22px -10px rgba(212, 165, 60, .7)' }}
+              className={`sv-btn-accent font-extrabold uppercase tracking-wider min-h-11 px-4 py-2.5 rounded-xl transition-all hover:-translate-y-0.5 shrink-0 ${submitting ? 'opacity-50 pointer-events-none' : ''}`}
             >
               {submitting ? 'İşlem yapılıyor...' : mode === 'register' ? 'Hesabımı Bağla' : 'Giriş Yap'}
             </button>
@@ -328,10 +335,10 @@ export default function NetworkAuthModal({ onClose }: { onClose: () => void }) {
           )}
         </form>
 
-        <div className="p-4 border-t border-white/8 bg-black/20 text-center">
+        <div className="p-3 border-t border-[color:var(--line-2)] text-center">
           <button
             onClick={() => { setIsOpen(false); onClose(); }}
-            className="text-xs font-bold text-ink-400 hover:text-ink-200 transition-colors underline decoration-ink-500/30"
+            className="min-h-11 px-4 text-xs font-bold text-ink-400 hover:text-ink-200 transition-colors underline decoration-ink-500/30"
           >
             Kapat
           </button>

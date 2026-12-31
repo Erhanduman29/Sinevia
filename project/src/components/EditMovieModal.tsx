@@ -93,14 +93,14 @@ export default function EditMovieModal({ movie, onClose }: Props) {
       >
         <button
           onClick={onClose}
-          className="sm:hidden fixed top-3 right-3 z-30 w-10 h-10 rounded-full bg-ink-800/90 border border-ink-700 text-ink-300 flex items-center justify-center backdrop-blur-md"
+          className="sv-modal-close sm:hidden fixed top-3 right-3 z-30 w-10 h-10 rounded-full bg-ink-800/90 border border-ink-700 text-ink-300 flex items-center justify-center backdrop-blur-md"
           aria-label="Kapat"
         >
           <X size={18} />
         </button>
 
         <div className="flex flex-1 min-h-0 flex-col">
-          <div className="flex items-center justify-between px-4 py-3.5 pr-14 sm:p-5 border-b border-ink-800 bg-ink-900 shrink-0 z-20">
+          <div className="flex items-center justify-between px-3.5 py-2.5 pr-14 sm:p-5 border-b border-ink-800 bg-ink-900 shrink-0 z-20">
             <h2 className="text-base sm:text-lg font-bold text-ink-100 truncate">
               Film Düzenle & Koleksiyon Ata
             </h2>
@@ -112,7 +112,7 @@ export default function EditMovieModal({ movie, onClose }: Props) {
             </button>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4 custom-scrollbar">
+          <div className="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-5 space-y-3.5 sm:space-y-4 custom-scrollbar">
           <div>
             <label className="block text-xs sm:text-sm font-medium text-ink-300 mb-1.5">Film Adı</label>
             <input

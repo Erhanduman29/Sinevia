@@ -8,7 +8,7 @@ import { SineCoinIcon } from './CoinPill';
 
 export default function AchievementToasts({ toasts }: { toasts: AchievementToastItem[] }) {
   return (
-    <div className="fixed bottom-4 right-4 z-[250] flex flex-col gap-3 items-end pointer-events-none" role="status" aria-live="polite" aria-atomic="false">
+    <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-[max(0.75rem,env(safe-area-inset-right))] md:bottom-4 md:right-4 z-[250] flex flex-col gap-2 sm:gap-3 items-end pointer-events-none" role="status" aria-live="polite" aria-atomic="false">
       {toasts.map((t) => (
         <AchievementToast key={t.id} toast={t} />
       ))}
@@ -38,7 +38,7 @@ function AchievementToast({ toast }: { toast: AchievementToastItem }) {
   return (
     <button
       onClick={handleClick}
-      className={`pointer-events-auto text-left flex items-center gap-3.5 bg-ink-900/95 backdrop-blur-xl border-2 rounded-2xl px-4 py-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.8)] min-w-[290px] max-w-sm transition-all duration-300 cursor-pointer hover:scale-105 active:scale-95 ${
+      className={`pointer-events-auto text-left flex items-center gap-2.5 sm:gap-3.5 bg-ink-900/95 backdrop-blur-xl border-2 rounded-xl sm:rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.8)] w-[min(22rem,calc(100vw-1.5rem))] sm:w-auto sm:min-w-[290px] sm:max-w-sm transition-all duration-300 cursor-pointer hover:scale-105 active:scale-95 ${
         phase === 'show' ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'
       } ${tierInfo?.border || 'border-gold-500'}`}
     >
@@ -56,7 +56,7 @@ function AchievementToast({ toast }: { toast: AchievementToastItem }) {
       )}
       <div className="flex-1 min-w-0">
         <div className="text-[10px] text-ink-400 uppercase tracking-widest font-black flex items-center justify-between">
-          <span>🏆 Başarım Kazanıldı!</span>
+          <span>Başarım Kazanıldı!</span>
           <span className="text-gold-400 ml-3">İncele ➔</span>
         </div>
         <div className="text-sm font-black text-ink-50 mt-0.5 truncate">

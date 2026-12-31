@@ -83,14 +83,14 @@ describe('QUESTBOARD SMOKE TESTLERİ', () => {
     expect(html).not.toContain('Henüz hiçbir görevi tamamlamadın');
   });
 
-  test('aktif görev varken görev başlığı ve "Kontratı Feshet" butonu görünmeli', () => {
+  test('aktif görev varken görev başlığı ve "Görevi Feshet" butonu görünmeli', () => {
     mocks.quest.questState.activeQuestId = 'c_action_fan'; // 'Yüksek Oktan'
     const html = renderBoard();
 
     expect(html).toContain('Yüksek Oktan');
     expect(html).toContain('+40 XP'); // aktif kontrat ödül satırı
     expect(html).toContain('Koşul sağlandığında');
-    expect(html).toContain('Kontratı Feshet');
+    expect(html).toContain('Görevi Feshet');
     expect(html).not.toContain('Görev Yuvası Boş');
   });
 

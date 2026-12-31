@@ -39,9 +39,29 @@ export default function Sini({
   const clapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const clapOffTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Sistem tercihi veya uygulama içi "hareketi azalt" açıkken JS zamanlayıcıları sustur.
+  const [reducedMotion, setReducedMotion] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReducedMotion(mq.matches || document.body.classList.contains('reduce-motion'));
+    sync();
+    mq.addEventListener?.('change', sync);
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    return () => {
+      mq.removeEventListener?.('change', sync);
+      observer.disconnect();
+    };
+  }, []);
+  const activeAnimate = animate && !reducedMotion;
+
+  useEffect(() => {
+    if (!activeAnimate) setClap(false);
+  }, [activeAnimate]);
+
   // Rastgele göz kırpma (her instance kendi zamanlayıcısına sahip)
   useEffect(() => {
-    if (!animate) return;
+    if (!activeAnimate) return;
     let cancelled = false;
     const schedule = () => {
       const delay = 2600 + Math.random() * 3600;
@@ -61,11 +81,11 @@ export default function Sini({
       if (blinkTimer.current) clearTimeout(blinkTimer.current);
       if (blinkOffTimer.current) clearTimeout(blinkOffTimer.current);
     };
-  }, [animate]);
+  }, [activeAnimate]);
 
   // happy / clap mood'unda periyodik klaket
   useEffect(() => {
-    if (!animate) return;
+    if (!activeAnimate) return;
     if (mood !== 'happy' && mood !== 'clap') return;
     let cancelled = false;
     const cycle = () => {
@@ -82,7 +102,7 @@ export default function Sini({
       if (clapTimer.current) clearTimeout(clapTimer.current);
       if (clapOffTimer.current) clearTimeout(clapOffTimer.current);
     };
-  }, [mood, animate]);
+  }, [mood, activeAnimate]);
 
   const isHappy = mood === 'happy';
   const isSad = mood === 'sad';
@@ -144,7 +164,7 @@ export default function Sini({
         viewBox="0 0 120 130"
         width={size}
         height={size * (130 / 120)}
-        className={`relative ${animate && (mood === 'idle' || mood === 'talk') ? 'sini-float' : ''}`}
+        className={`relative ${activeAnimate && (mood === 'idle' || mood === 'talk') ? 'sini-float' : ''}`}
         style={{ transform: `rotate(${pointTilt}deg)`, transformOrigin: '50% 70%' }}
       >
         <defs>

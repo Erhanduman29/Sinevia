@@ -14,6 +14,8 @@ const STORAGE_KEY = 'sinevia-tutorial-v1';
 
 /* ---------------- Durum ---------------- */
 export interface TutorialProgress {
+  /** İlk açılışta Sini eşliğindeki hızlı başlangıç turu tamamlandı mı? */
+  quickStartDone?: boolean;
   /** İlk açılışta "tutorial ister misin?" sorusu soruldu mu? */
   permissionAsked: boolean;
   /** Kullanıcı tutorialeri istiyor mu? false ise hiçbir otomatik tur başlamaz. */
@@ -33,6 +35,7 @@ export interface TutorialProgress {
 }
 
 const defaultProgress: TutorialProgress = {
+  quickStartDone: false,
   permissionAsked: false,
   enabled: false,
   welcomeDone: false,
@@ -66,6 +69,11 @@ function loadProgress(): TutorialProgress {
         merged.permissionAsked = hadActivity;
         merged.enabled = hadActivity;
       }
+      // Hızlı başlangıç alanı eklenmeden önce izin sorulmuş eski kayıtlarda
+      // tekrar göstermeyelim; yeni kullanıcıda false kalır.
+      if (typeof parsed.quickStartDone !== 'boolean') {
+        merged.quickStartDone = Boolean(merged.permissionAsked);
+      }
       // Eski kayıtlarda eventCounts yoksa benzersiz events listesinden 1'er kez tohumla.
       if (!merged.eventCounts || Object.keys(merged.eventCounts).length === 0) {
         const seeded: Record<string, number> = {};
@@ -87,6 +95,8 @@ interface TutorialContextValue {
   permissionAsked: boolean;
   /** Kullanıcı tutorialeri etkinleştirdi mi? false ise otomatik tur başlamaz. */
   tutorialsEnabled: boolean;
+  /** Sini eşliğindeki hızlı başlangıç turunu (sandbox dahil) kalıcı olarak kapatır. */
+  completeQuickStart: () => void;
   /** İlk açılış izin cevabı: true → başlat, false → hiçbirini başlatma. */
   answerPermission: (enabled: boolean) => void;
   // Adım-adım tutorial (karşılama / sayfa / pencere)
@@ -457,6 +467,11 @@ export function TutorialProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /* ------------- Sini eşliğinde hızlı başlangıç ------------- */
+  const completeQuickStart = useCallback(() => {
+    setProgress((p) => (p.quickStartDone ? p : { ...p, quickStartDone: true }));
+  }, []);
+
   /* ------------- İlk açılış izni ------------- */
   const answerPermission = useCallback(
     (enabled: boolean) => {
@@ -487,6 +502,7 @@ export function TutorialProvider({ children }: { children: ReactNode }) {
     progress,
     permissionAsked: progress.permissionAsked,
     tutorialsEnabled: progress.enabled,
+    completeQuickStart,
     answerPermission,
     activeTutorial,
     activeKind,

@@ -244,7 +244,7 @@ export default function AbandonModal({
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span style={{ color: TEXT }} className="text-[11px] sm:text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
-                <Skull size={13} style={{ color: RED }} /> Ölüm Nedeni
+                <Skull size={13} style={{ color: RED }} /> Bırakma Nedeni
               </span>
               {reasons.length > 0 && (
                 <span

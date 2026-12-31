@@ -7,6 +7,24 @@ import type { Movie, WatchHistoryItem, Series } from '../types';
 
 export type WatchedFilterMode = 'all' | 'unwatched' | 'watched' | 'past' | 'graveyard';
 export type SortMode = 'az' | 'year' | 'added' | 'rating';
+export type RuntimeFilter = 'all' | 'short' | 'medium' | 'long';
+
+export const RUNTIME_FILTER_OPTIONS: { id: RuntimeFilter; label: string }[] = [
+  { id: 'all', label: 'Tümü' },
+  { id: 'short', label: '≤90 dk' },
+  { id: 'medium', label: '91–120 dk' },
+  { id: 'long', label: '>120 dk' },
+];
+
+/** Süre filtresi: süresi bilinmeyen filmler yalnızca 'all' seçeneğinde görünür. */
+export function matchesRuntimeFilter(movie: Pick<Movie, 'runtime'>, filter: RuntimeFilter): boolean {
+  if (filter === 'all') return true;
+  const runtime = movie.runtime;
+  if (typeof runtime !== 'number' || !Number.isFinite(runtime) || runtime <= 0) return false;
+  if (filter === 'short') return runtime <= 90;
+  if (filter === 'medium') return runtime > 90 && runtime <= 120;
+  return runtime > 120;
+}
 
 /** Films arama: sadece görünür alanlar (başlık). Boş sorgu = hepsi. */
 export function movieSearchMatches(m: Movie, search: string): boolean {
@@ -21,7 +39,8 @@ export function filterAndSortMovies(
   watchedFilter: WatchedFilterMode,
   selectedGenres: Set<string> | ReadonlySet<string>,
   search: string,
-  sortMode: SortMode
+  sortMode: SortMode,
+  runtimeFilter: RuntimeFilter = 'all'
 ): Movie[] {
   let filtered = movies;
   // İzlenecek (watchlist): yarım bırakılanlar (abandoned) izlenecek listesine girmez.
@@ -35,6 +54,7 @@ export function filterAndSortMovies(
     filtered = filtered.filter((m) => Array.from(selectedGenres).every((g) => m.genres.includes(g)));
   }
   filtered = filtered.filter((m) => movieSearchMatches(m, search));
+  filtered = filtered.filter((m) => matchesRuntimeFilter(m, runtimeFilter));
 
   const sorted = [...filtered];
   sorted.sort((a, b) => {

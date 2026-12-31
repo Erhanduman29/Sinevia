@@ -5,8 +5,8 @@ import {
   Plus, Trash2, ChevronDown, ChevronUp, Filter, ArrowUpDown, User, CheckCircle2, History,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { normalize } from '../lib/utils';
 import { handleImgFallback } from '../lib/selectors';
+import { buildLibraryLookup, getExistingStatus } from '../lib/libraryLookup';
 import { tmdbGet } from '../lib/edgeApi';
 import ConfirmDialog from './ConfirmDialog';
 
@@ -58,9 +58,11 @@ interface TMDBPerson {
 
 export default function BulkAddModal({
   initialTab = 'movie',
+  initialQuery = '',
   onClose,
 }: {
   initialTab?: MediaType;
+  initialQuery?: string;
   onClose: () => void;
 }) {
   useOverlayRegistration();
@@ -69,7 +71,7 @@ export default function BulkAddModal({
   const [activeTab, setActiveTab] = useState<MediaType>(initialTab);
   const [step, setStep] = useState<Step>('browse');
 
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const [selectedGenre, setSelectedGenre] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState<string>('popularity.desc');
 
@@ -91,53 +93,12 @@ export default function BulkAddModal({
   const [importProgress, setImportProgress] = useState(0);
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
 
-  const libraryLookup = useMemo(() => {
-    const movieTmdbIds = new Map<number, { watched: boolean; isPastWatch?: boolean }>();
-    const movieTitles = new Map<string, { watched: boolean; isPastWatch?: boolean }>();
-    data.movies.forEach((m) => {
-      const info = { watched: m.watched, isPastWatch: m.isPastWatch };
-      if (m.tmdbId) movieTmdbIds.set(m.tmdbId, info);
-      movieTitles.set(normalize(m.title), info);
-    });
+  const libraryLookup = useMemo(
+    () => buildLibraryLookup(data),
+    [data.movies, data.series, data.removedSeriesTitles]
+  );
 
-    const seriesTmdbIds = new Map<number, boolean>();
-    const seriesTitles = new Map<string, boolean>();
-    data.series.forEach((s) => {
-      const allWatched = s.episodes.length > 0 && s.episodes.every((e) => e.watched);
-      if (s.tmdbId) seriesTmdbIds.set(s.tmdbId, allWatched);
-      seriesTitles.set(normalize(s.title), allWatched);
-    });
-    data.removedSeriesTitles.forEach((t) => {
-      seriesTitles.set(normalize(t), true);
-    });
-
-    return { movieTmdbIds, movieTitles, seriesTmdbIds, seriesTitles };
-  }, [data.movies, data.series, data.removedSeriesTitles]);
-
-  const getExistingStatus = (item: TMDBItem): { exists: boolean; watched: boolean; isPastWatch?: boolean } => {
-    const type = item.media_type || activeTab;
-    const rawTitle = item.title || item.name || '';
-    const normTitle = normalize(rawTitle);
-
-    if (type === 'movie') {
-      if (libraryLookup.movieTmdbIds.has(item.id)) {
-        const found = libraryLookup.movieTmdbIds.get(item.id)!;
-        return { exists: true, watched: found.watched, isPastWatch: found.isPastWatch };
-      }
-      if (normTitle && libraryLookup.movieTitles.has(normTitle)) {
-        const found = libraryLookup.movieTitles.get(normTitle)!;
-        return { exists: true, watched: found.watched, isPastWatch: found.isPastWatch };
-      }
-    } else {
-      if (libraryLookup.seriesTmdbIds.has(item.id)) {
-        return { exists: true, watched: Boolean(libraryLookup.seriesTmdbIds.get(item.id)) };
-      }
-      if (normTitle && libraryLookup.seriesTitles.has(normTitle)) {
-        return { exists: true, watched: Boolean(libraryLookup.seriesTitles.get(normTitle)) };
-      }
-    }
-    return { exists: false, watched: false };
-  };
+  const lookupStatus = (item: TMDBItem) => getExistingStatus(libraryLookup, item, activeTab);
 
   useEffect(() => {
     const scrollEl = document.getElementById('main-scroll');
@@ -268,7 +229,7 @@ export default function BulkAddModal({
   }, [query, activeTab, selectedGenre, sortBy, page, selectedPerson]);
 
   const toggleCartItem = (item: TMDBItem) => {
-    const status = getExistingStatus(item);
+    const status = lookupStatus(item);
     if (status.exists) {
       showToast(`"${item.title || item.name}" zaten kütüphanende ekli!`, 'info');
       return;
@@ -584,7 +545,7 @@ export default function BulkAddModal({
                         .filter((r) => r.poster_path)
                         .map((item) => {
                           const isSelected = cart.some((c) => c.id === item.id);
-                          const status = getExistingStatus(item);
+                          const status = lookupStatus(item);
                           const title = item.title || item.name;
                           const date = item.release_date || item.first_air_date;
 
@@ -861,7 +822,7 @@ export default function BulkAddModal({
               </div>
             </div>
 
-            <h3 className="text-xl md:text-2xl font-black text-white mb-2">Sinema Kartları & DNA Künyeleri Çekiliyor...</h3>
+            <h3 className="text-xl md:text-2xl font-black text-white mb-2">Künye Bilgileri Çekiliyor...</h3>
             <p className="text-xs md:text-sm text-ink-400 mb-6 md:mb-8 max-w-md">
               Yönetmen, oyuncu kadrosu, özet ve izleme platformları kütüphanene işleniyor.
             </p>

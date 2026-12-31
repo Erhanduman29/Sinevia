@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Plus, Tv, Trash2, ChevronDown, ChevronRight, Lock, Check, Filter,
   ArrowDownAZ, Star as StarIcon, Search, Edit2, Shuffle, RefreshCw,
@@ -732,6 +732,137 @@ const SERIES_PREMIUM_CSS = `
   .svp-btn-p--xs.svp-alt img,
   .svp-link.svp-alt img { width: 10px; height: 10px; }
 }
+
+/* ---------- v6 · KÜNYE KARTLARI — CAM YOK, EDİTORYAL SİNEVİA YÜZEYİ ---------- */
+.svp-card,
+.svp-panel,
+.svp-btn-s,
+.svp-rate-edit,
+.svp-prog-tip,
+.svp-empty,
+.svp-modal,
+.svp-search,
+.svp-link,
+.svp-btn-ghost {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.svp-panel {
+  background: var(--bg-card, #14141c);
+}
+.svp-btn-s,
+.svp-rate-edit,
+.svp-prog-tip,
+.svp-empty,
+.svp-modal,
+.svp-search,
+.svp-link,
+.svp-btn-ghost {
+  background: color-mix(in srgb, var(--bg-card, #14141c) 86%, var(--text-main, #f4f4f2) 8%);
+}
+.svp-card {
+  isolation: isolate;
+  overflow: visible;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--text-main, #f4f4f2) 11%, transparent);
+  background:
+    radial-gradient(340px 130px at 0% 0%, color-mix(in srgb, var(--svp-a1) 10%, transparent), transparent 72%),
+    linear-gradient(155deg, color-mix(in srgb, var(--bg-card, #14141c) 93%, var(--text-main, #f4f4f2) 7%), var(--bg-card, #14141c) 64%);
+  box-shadow: 0 16px 36px -24px rgba(0,0,0,.85), inset 0 1px 0 color-mix(in srgb, var(--text-main, #f4f4f2) 8%, transparent);
+  transition: transform .22s cubic-bezier(.2,.7,.3,1), border-color .22s, box-shadow .22s;
+}
+.svp-card::before {
+  inset: 0.55rem auto 0.55rem 0.4rem;
+  width: 3px;
+  height: auto;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--svp-a2), var(--svp-a1) 55%, color-mix(in srgb, #fbbf24 75%, transparent));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--svp-a1) 45%, transparent);
+  opacity: 1;
+}
+.svp-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--svp-a1) 45%, transparent);
+  box-shadow: 0 22px 42px -22px rgba(0,0,0,.9), 0 0 26px -16px color-mix(in srgb, var(--svp-a1) 55%, transparent), inset 0 1px 0 color-mix(in srgb, var(--text-main, #f4f4f2) 12%, transparent);
+}
+.svp-card-main {
+  padding-left: 1.05rem !important;
+}
+.svp-card-main:hover {
+  background: color-mix(in srgb, var(--text-main, #f4f4f2) 3.5%, transparent);
+}
+.svp-side {
+  background: color-mix(in srgb, var(--bg-card, #14141c) 72%, var(--bg-base, #09090f) 28%);
+  border-color: color-mix(in srgb, var(--text-main, #f4f4f2) 9%, transparent);
+}
+.svp-poster {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--svp-a1) 18%, #1b1b24), #0c0c11 78%);
+  border: 1px solid color-mix(in srgb, var(--text-main, #f4f4f2) 14%, transparent);
+  border-radius: 10px;
+  box-shadow: 0 8px 20px -12px rgba(0,0,0,.95), 0 0 0 1px rgba(0,0,0,.25);
+}
+.svp-poster:hover {
+  transform: translateY(-2px) scale(1.02);
+  border-color: color-mix(in srgb, var(--svp-a1) 60%, transparent);
+  box-shadow: 0 12px 26px -12px rgba(0,0,0,.95), 0 0 18px -8px color-mix(in srgb, var(--svp-a1) 65%, transparent);
+}
+.svp-poster::after {
+  border-radius: 6px;
+  background: linear-gradient(135deg, #fbbf24, var(--svp-a1));
+  color: #160d08;
+  box-shadow: none;
+}
+.svp-link {
+  border-color: color-mix(in srgb, var(--text-main, #f4f4f2) 14%, transparent);
+  color: color-mix(in srgb, var(--text-main, #f4f4f2) 80%, transparent);
+}
+.svp-link:hover {
+  background: color-mix(in srgb, var(--svp-a1) 16%, var(--bg-card, #14141c));
+  border-color: color-mix(in srgb, var(--svp-a1) 50%, transparent);
+  color: var(--text-main, #f4f4f2);
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+.svp-prog-track {
+  border-color: color-mix(in srgb, var(--text-main, #f4f4f2) 12%, transparent);
+}
+.svp-seasons {
+  background: color-mix(in srgb, var(--bg-base, #09090f) 38%, var(--bg-card, #14141c));
+}
+.svp-empty {
+  background: var(--bg-card, #14141c);
+}
+@media (max-width: 639px) {
+  .svp-card {
+    border-radius: 14px;
+    background:
+      radial-gradient(230px 100px at 0% 0%, color-mix(in srgb, var(--svp-a1) 9%, transparent), transparent 72%),
+      linear-gradient(155deg, color-mix(in srgb, var(--bg-card, #14141c) 93%, var(--text-main, #f4f4f2) 7%), var(--bg-card, #14141c) 62%);
+  }
+  .svp-card::before {
+    inset: 0.42rem auto 0.42rem 0.3rem;
+    width: 2.5px;
+  }
+  .svp-card-main {
+    padding: 0.5rem 0.5rem 0.45rem 0.78rem !important;
+  }
+  .svp-poster {
+    border-radius: 8px;
+    box-shadow: 0 6px 14px -10px rgba(0,0,0,.95);
+  }
+  .svp-side {
+    padding: 0.32rem 0.5rem 0.38rem 0.78rem !important;
+    gap: 0.35rem;
+  }
+  .svp-title {
+    font-size: 12.5px;
+    line-height: 1.15;
+  }
+  .svp-link {
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--bg-card, #14141c) 80%, var(--text-main, #f4f4f2) 8%);
+  }
+}
 `;
 
 /* ---------- PUANLAMA KORUMA DEPO'SU (localStorage aynası) ----------
@@ -769,7 +900,7 @@ function saveKeptRatings(map: Record<string, number>) {
 export default function SeriesPage() {
   const { series, history } = useLibrary();
   const { agentId, externalActions, altWatchTemplate } = useSettings();
-  const { editSeries, deleteSeries, watchEpisode, canWatchEpisode, unwatchEpisode, deleteEpisode, updateHistoryRating, showToast, abandonMedia, reviveMedia, restoreEpisodes, setSeriesRuntime, setSeriesPastQueue, rateSeriesBulk, clearSeriesRatings, clearSeriesEpisodeRatings } = useActions();
+  const { editSeries, deleteSeries, watchEpisode, watchSeriesUpTo, canWatchEpisode, unwatchEpisode, deleteEpisode, updateHistoryRating, showToast, abandonMedia, reviveMedia, restoreEpisodes, setSeriesRuntime, setSeriesPastQueue, rateSeriesBulk, clearSeriesRatings, clearSeriesEpisodeRatings } = useActions();
   const [showAdd, setShowAdd] = useState(false);
   const [showPick, setShowPick] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -785,6 +916,7 @@ export default function SeriesPage() {
 
   const [deleteTarget, setDeleteTarget] = useState<Series | null>(null);
   const [deleteEpisodeTarget, setDeleteEpisodeTarget] = useState<{ series: Series; episode: Episode } | null>(null);
+  const [watchUpToTarget, setWatchUpToTarget] = useState<{ series: Series; episode: Episode } | null>(null);
 
   // ARKADAŞA TAVSİYE MODALI (ortak SendRecommendationModal — tek kaynak)
   const [showSendModal, setShowSendModal] = useState(false);
@@ -996,7 +1128,7 @@ export default function SeriesPage() {
 
     setIsSyncing(false);
     if (addedEpisodes > 0) { showToast(`${syncedCount} künye · ${addedEpisodes} yeni bölüm eklendi!`, 'success'); }
-    else if (syncedCount > 0) { showToast(`${syncedCount} diziye Sinema Kartı eklendi!`, 'success'); }
+    else if (syncedCount > 0) { showToast(`${syncedCount} diziye Künye eklendi!`, 'success'); }
     else { showToast('Tüm künyeler ve bölümler güncel.', 'info'); }
   };
 
@@ -1218,7 +1350,7 @@ export default function SeriesPage() {
                       className="sv-btn sv-btn-ghost sv-btn-sm !justify-start w-full"
                     >
                       <Shuffle size={15} className="flex-shrink-0" />
-                      <span className="truncate min-w-0">Ne İzlesem</span>
+                      <span className="truncate min-w-0">Ne İzlesem?</span>
                     </button>
                   </div>
                 )}
@@ -1578,7 +1710,7 @@ export default function SeriesPage() {
                         </div>
                         {seriesRatingScore(s) > 0 && (
                           <span
-                            className={`shrink-0 rounded-md border px-1 py-0.5 text-[9px] font-black tabular-nums ${ratingBgClass(seriesRatingScore(s))}`}
+                            className={`shrink-0 rounded-md border px-1 py-0.5 text-[10.5px] font-black tabular-nums ${ratingBgClass(seriesRatingScore(s))}`}
                             title={s.overallRating != null ? 'Genel dizi puanı' : 'Sezon/bölüm ortalaması'}
                           >
                             ★ {seriesRatingScore(s).toFixed(1)}
@@ -2011,6 +2143,7 @@ export default function SeriesPage() {
           setRatingEditTarget({ series: s, episode: ep });
         }}
                                     onDelete={() => setDeleteEpisodeTarget({ series: s, episode: ep })}
+                                    onWatchUpTo={() => setWatchUpToTarget({ series: s, episode: ep })}
                                     displayRating={bulkDisplayRating ?? ep.rating ?? keptRatings[ep.id] ?? null}
                                   />
                                 );
@@ -2067,7 +2200,6 @@ export default function SeriesPage() {
           allowPastWatch={false}
           onRate={(rating, note, detailedRating, reviewTags) => {
             watchEpisode(pickedSeriesItem.series.id, pickedSeriesItem.episode.id, rating, note, detailedRating, reviewTags);
-            setPickedSeriesItem(null);
           }}
           onClose={() => setPickedSeriesItem(null)}
         />
@@ -2212,6 +2344,24 @@ export default function SeriesPage() {
         />
       )}
 
+      {watchUpToTarget && (
+        <ConfirmDialog
+          title="Bu Bölüme Kadar İzledim"
+          message={`"${watchUpToTarget.series.title}" dizisinin ${watchUpToTarget.episode.season}. sezon ${watchUpToTarget.episode.episode}. bölümüne kadar tüm bölümler izlendi olarak işaretlenecek. Mevcut puanlar korunur; XP veya SineCoin kazanılmaz.`}
+          confirmLabel="İşaretle"
+          cancelLabel="Vazgeç"
+          onConfirm={() => {
+            watchSeriesUpTo(
+              watchUpToTarget.series.id,
+              watchUpToTarget.episode.season,
+              watchUpToTarget.episode.episode
+            );
+            setWatchUpToTarget(null);
+          }}
+          onCancel={() => setWatchUpToTarget(null)}
+        />
+      )}
+
       {detailSeries && (
         <MediaDetailModal
           target={{ type: 'series', data: detailSeries }}
@@ -2232,6 +2382,7 @@ function EpisodeBox({
   onUnwatch,
   onEditRating,
   onDelete,
+  onWatchUpTo,
 }: {
   episode: Episode;
   canWatch: boolean;
@@ -2246,14 +2397,41 @@ function EpisodeBox({
   /** Çipteki kalem → onay uyarısı → RatingModal */
   onEditRating: () => void;
   onDelete: () => void;
+  /** Bu bölüme kadar tüm bölümleri izlendi işaretle (isteğe bağlı onay). */
+  onWatchUpTo: () => void;
 }) {
   const [showActions, setShowActions] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const longPressTimer = useRef<number | null>(null);
+
+  const clearLongPress = () => {
+    if (longPressTimer.current !== null) {
+      window.clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+  };
 
   return (
     <div
       className="relative group"
       onMouseEnter={() => setShowActions(true)}
       onMouseLeave={() => setShowActions(false)}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        setMenuOpen(true);
+      }}
+      onPointerDown={(e) => {
+        if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+          clearLongPress();
+          longPressTimer.current = window.setTimeout(() => {
+            setMenuOpen(true);
+            longPressTimer.current = null;
+          }, 500);
+        }
+      }}
+      onPointerUp={clearLongPress}
+      onPointerCancel={clearLongPress}
+      onPointerMove={clearLongPress}
     >
       {displayRating !== null && (
         <div className="absolute -top-1.5 sm:-top-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 pointer-events-none">
@@ -2333,16 +2511,80 @@ function EpisodeBox({
         ) : null}
       </div>
       {showActions && (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete();
-          }}
-          title="Bölümü sil"
-          className="svp-ep-del"
-        >
-          <Trash2 size={8} />
-        </button>
+        <>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete();
+            }}
+            title="Bölümü sil"
+            aria-label="Bölümü sil"
+            className="svp-ep-del"
+          >
+            <Trash2 size={8} />
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setMenuOpen(true);
+            }}
+            title="Bölüm seçenekleri"
+            aria-label="Bölüm seçenekleri"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            className="svp-ep-del !left-0 !right-auto !w-5 !h-5 !border-0 !bg-ink-900 !text-ink-200 hover:!text-white"
+          >
+            <MoreHorizontal size={11} />
+          </button>
+        </>
+      )}
+      {menuOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-[90] bg-black/45"
+            onClick={(e) => {
+              e.stopPropagation();
+              setMenuOpen(false);
+            }}
+            aria-hidden="true"
+          />
+          <div
+            role="menu"
+            aria-label={`${episode.episode}. bölüm seçenekleri`}
+            className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[100] rounded-2xl border border-ink-700 bg-ink-900 p-2 shadow-2xl sm:inset-x-auto sm:left-1/2 sm:w-80 sm:-translate-x-1/2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-2 pt-1.5 pb-2 text-[10.5px] font-black uppercase tracking-wider text-ink-400">
+              {episode.season}. Sezon · {episode.episode}. Bölüm
+            </div>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={(e) => {
+                e.stopPropagation();
+                setMenuOpen(false);
+                onWatchUpTo();
+              }}
+              className="flex w-full min-h-11 items-center gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-bold text-emerald-300 hover:bg-emerald-500/10 transition-colors"
+            >
+              <Check size={15} /> Bu Bölüme Kadar İzledim
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={(e) => {
+                e.stopPropagation();
+                setMenuOpen(false);
+                onDelete();
+              }}
+              className="mt-1 flex w-full min-h-11 items-center gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-bold text-rose-300 hover:bg-rose-500/10 transition-colors"
+            >
+              <Trash2 size={14} /> Bölümü Sil
+            </button>
+          </div>
+        </>
       )}
     </div>
   );

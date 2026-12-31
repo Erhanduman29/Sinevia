@@ -5,7 +5,7 @@ import type { ArchivedStats } from '../types/appState';
 import { calculateStats } from './statsLogic';
 import type { StatsScopeMode } from './statsLogic';
 import { filterAndSortMovies, filterAndSortSeries, filterAndSortHistory } from './selectors';
-import type { WatchedFilterMode, SortMode, SeriesSortMode, SeriesWatchedFilter, HistorySortMode, HistoryFilterType, HistoryViewMode } from './selectors';
+import type { WatchedFilterMode, SortMode, RuntimeFilter, SeriesSortMode, SeriesWatchedFilter, HistorySortMode, HistoryFilterType, HistoryViewMode } from './selectors';
 
 // ============================================================================
 // MEMOIZE EDİLMİŞ SELECTOR HOOK'LARI (Madde 4)
@@ -22,11 +22,12 @@ export function useFilteredMovies(
   watchedFilter: WatchedFilterMode,
   selectedGenres: Set<string> | ReadonlySet<string>,
   search: string,
-  sortMode: SortMode
+  sortMode: SortMode,
+  runtimeFilter: RuntimeFilter = 'all'
 ): Movie[] {
   return useMemo(
-    () => filterAndSortMovies(movies, watchedFilter, selectedGenres, search, sortMode),
-    [movies, watchedFilter, selectedGenres, search, sortMode]
+    () => filterAndSortMovies(movies, watchedFilter, selectedGenres, search, sortMode, runtimeFilter),
+    [movies, watchedFilter, selectedGenres, search, sortMode, runtimeFilter]
   );
 }
 

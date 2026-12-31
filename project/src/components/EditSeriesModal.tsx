@@ -61,20 +61,20 @@ export default function EditSeriesModal({ series, onClose }: Props) {
         <button
           onClick={onClose}
           data-snd="close"
-          className="sm:hidden fixed top-3 right-3 z-30 w-10 h-10 rounded-full bg-ink-800/90 border border-ink-700 text-ink-300 flex items-center justify-center backdrop-blur-md"
+          className="sv-modal-close sm:hidden fixed top-3 right-3 z-30 w-10 h-10 rounded-full bg-ink-800/90 border border-ink-700 text-ink-300 flex items-center justify-center backdrop-blur-md"
           aria-label="Kapat"
         >
           <X size={20} />
         </button>
 
         <div className="flex flex-1 min-h-0 flex-col">
-          <div className="flex items-center justify-between p-5 pr-14 sm:pr-5 border-b border-ink-700 bg-ink-900 shrink-0 z-20">
+          <div className="flex items-center justify-between px-3.5 py-2.5 pr-14 sm:p-5 sm:pr-5 border-b border-ink-700 bg-ink-900 shrink-0 z-20">
             <h2 className="text-lg font-semibold text-ink-100">Dizi Düzenle</h2>
             <button onClick={onClose} data-snd="close" className="hidden sm:inline-flex text-ink-400 hover:text-ink-200 transition-colors">
               <X size={22} />
             </button>
           </div>
-          <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-5 space-y-5">
+          <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3.5 sm:p-5 space-y-3.5 sm:space-y-5">
           <div>
             <label className="block text-sm font-medium text-ink-300 mb-1.5">Dizi Adı</label>
             <input
@@ -100,7 +100,7 @@ export default function EditSeriesModal({ series, onClose }: Props) {
               className="w-full bg-ink-800 border border-ink-700 rounded-lg px-4 py-2.5 text-ink-100 placeholder-ink-500 focus:outline-none focus:border-azure-500 transition-colors"
               onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
             />
-            <p className="text-[10px] text-ink-500 mt-1">Bu linki girerseniz, dizi kartındaki "Hemen İzle" butonu otomatik olarak buraya yönlenir.</p>
+            <p className="text-[10px] text-ink-500 mt-1">Bu linki girerseniz, künyedeki "Hemen İzle" butonu otomatik olarak buraya yönlenir.</p>
           </div>
 
           <div>

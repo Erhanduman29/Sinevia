@@ -6,7 +6,7 @@ import {
   CalendarPlus, Image as ImageIcon, RefreshCw, Dna, PlayCircle, ExternalLink, Eye,
   FolderPlus, X, Play, Pause, Timer, Zap, Lock, EyeOff, ChevronsUpDown, History,
   CheckSquare, Square, ArrowRightLeft, SlidersHorizontal, Send, Film, Skull, RotateCcw,
-  Info, MessageSquare, MonitorPlay, Scale, MoreHorizontal
+  Info, MessageSquare, MonitorPlay, Scale, MoreHorizontal, Repeat
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { getMovieTimerInfo, PAST_WATCH_COLLECTION_NAME } from '../context/AppContext';
@@ -14,9 +14,11 @@ import { useActions, useLibrary, useSettings } from '../context/slices';
 import { useVisibleNow } from '../hooks/useVisibleNow';
 import { usePagination } from '../hooks/usePagination';
 import { ratingBgClass, formatDateShort, normalize } from '../lib/utils';
+import { roundHalfRating } from '../lib/rating';
+import { getRewatchCooldown, formatRewatchRemaining } from '../lib/rewatch';
 import { normalizeActionLabel, resolveActionUrl, rewriteLegacyTemplate } from '../lib/actionBridge';
 import { searchTMDB } from '../lib/tmdb';
-import { countWatchedCurrentMovies, countPastMovies, handleImgFallback } from '../lib/selectors';
+import { countWatchedCurrentMovies, countPastMovies, handleImgFallback, matchesRuntimeFilter, RUNTIME_FILTER_OPTIONS, type RuntimeFilter } from '../lib/selectors';
 import { useFilteredMovies } from '../lib/selectorHooks';
 import { openPlatform, listLibraryPlatforms } from '../lib/platformLinks';
 import { MAX_FILTER_PRESETS, loadFilterPresets, saveFilterPreset, deleteFilterPreset, type FilterPreset } from '../lib/filterPresets';
@@ -44,6 +46,7 @@ interface MovieFilterPreset {
   platformFilter: string;
   genres: string[];
   sortMode: SortMode;
+  runtimeFilter?: RuntimeFilter;
 }
 const PAST_QUEUE_MODAL_ID = '__PAST_QUEUE__';
 
@@ -272,17 +275,17 @@ function CollectionPosterStrip({
 export default function MoviesPage() {
   const {
     editMovie, deleteMovie, startWatchingMovie, togglePauseWatchingMovie,
-    cancelWatchingMovie, canRateMovieWithTimer, watchMovie, unwatchMovie,
+    cancelWatchingMovie, canRateMovieWithTimer, watchMovie,
     setMovieCollection, setMoviePastQueue, addCollection, showToast,
     abandonMedia, reviveMedia,
   } = useActions();
-  const { movies: libMovies, collections: libCollections } = useLibrary();
+  const { movies: libMovies, collections: libCollections, history: libHistory, archivedStats: libArchivedStats } = useLibrary();
   const { agentId, altWatchTemplate, weeklyPlan, externalActions } = useSettings();
 
   const [showAdd, setShowAdd] = useState(false);
   const [showPick, setShowPick] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [unwatchTarget, setUnwatchTarget] = useState<Movie | null>(null);
+  const [rewatchTarget, setRewatchTarget] = useState<Movie | null>(null);
   const [reviveTarget, setReviveTarget] = useState<Movie | null>(null);
   const [showDna, setShowDna] = useState(false);
   const [pickedMovie, setPickedMovie] = useState<Movie | null>(null);
@@ -318,6 +321,7 @@ export default function MoviesPage() {
   const [pastMoveNewColName, setPastMoveNewColName] = useState<string>('');
 
   const [watchedFilter, setWatchedFilter] = useState<WatchedFilterMode>('unwatched');
+  const [runtimeFilter, setRuntimeFilter] = useState<RuntimeFilter>('all');
   const [platformFilter, setPlatformFilter] = useState<string>('');
   const [abandonTarget, setAbandonTarget] = useState<Movie | null>(null);
   const [selectedGenres, setSelectedGenres] = useState<Set<string>>(new Set());
@@ -335,6 +339,7 @@ export default function MoviesPage() {
       platformFilter,
       genres: Array.from(selectedGenres),
       sortMode,
+      runtimeFilter,
     });
     if (result.ok) {
       setFilterPresets(result.presets);
@@ -355,6 +360,7 @@ export default function MoviesPage() {
     setPlatformFilter(preset.value.platformFilter || '');
     setSelectedGenres(new Set(preset.value.genres || []));
     setSortMode(preset.value.sortMode || 'added');
+    setRuntimeFilter(preset.value.runtimeFilter || 'all');
   };
 
   const removeMoviePreset = (id: string) => {
@@ -445,6 +451,17 @@ export default function MoviesPage() {
     [libMovies, detailMovieId]
   );
 
+  const handleOpenRewatch = (movie: Movie) => {
+    if (!movie.isPastWatch) {
+      const cooldown = getRewatchCooldown(libHistory, movie.id, nowMs, libArchivedStats);
+      if (!cooldown.canRewatch) {
+        showToast(`Tekrar izlemek için ${formatRewatchRemaining(cooldown.remainingMs)} kaldı`, 'info');
+        return;
+      }
+    }
+    setRewatchTarget(movie);
+  };
+
   const handleRequestRate = (movie: Movie) => {
     if (!movie.inPastQueue && !canRateMovieWithTimer(movie.id)) return;
     setRatingTarget(movie);
@@ -478,7 +495,7 @@ export default function MoviesPage() {
       await new Promise((resolve) => setTimeout(resolve, 250));
     }
     setIsSyncing(false);
-    if (syncedCount > 0) showToast(`${syncedCount} filme Sinema Kartı eklendi!`, 'success');
+    if (syncedCount > 0) showToast(`${syncedCount} filme Künye eklendi!`, 'success');
     else showToast('Tüm künyeler güncel.', 'info');
   };
 
@@ -522,9 +539,20 @@ export default function MoviesPage() {
     return (m.cast || []).some((c) => c.toLocaleLowerCase('tr-TR').includes(q));
   };
 
-  const activeFilterCount = (search.trim() !== '' ? 1 : 0) + selectedGenres.size + (sortMode !== 'added' ? 1 : 0);
+  const activeFilterCount =
+    (search.trim() !== '' ? 1 : 0) +
+    selectedGenres.size +
+    (sortMode !== 'added' ? 1 : 0) +
+    (runtimeFilter !== 'all' ? 1 : 0) +
+    (platformFilter !== '' ? 1 : 0);
 
-  const resetAllFilters = () => { setSearch(''); setSelectedGenres(new Set()); setSortMode('added'); };
+  const resetAllFilters = () => {
+    setSearch('');
+    setSelectedGenres(new Set());
+    setSortMode('added');
+    setRuntimeFilter('all');
+    setPlatformFilter('');
+  };
 
   const baseBottomListMovies = useMemo(() => {
     // Yarım Bıraktıklarım: izleme durumundan bağımsız, yalnızca abandoned filmler.
@@ -549,8 +577,9 @@ export default function MoviesPage() {
     let filtered = allPastColUnratedMovies;
     if (selectedGenres.size > 0) filtered = filtered.filter((m) => Array.from(selectedGenres).every((g) => m.genres.includes(g)));
     if (search.trim() !== '') filtered = filtered.filter(searchMatches);
+    filtered = filtered.filter((m) => matchesRuntimeFilter(m, runtimeFilter));
     return filtered;
-  }, [allPastColUnratedMovies, selectedGenres, search]);
+  }, [allPastColUnratedMovies, selectedGenres, search, runtimeFilter]);
 
   const filteredCollections = useMemo(() => {
     // Yarım Bıraktıklarım filtresinde koleksiyon bölümü gizlenir (tüm abandoned filmler tek listede).
@@ -565,6 +594,7 @@ export default function MoviesPage() {
       if (watchedFilter === 'watched' && (hasUnwatched || !hasNormalWatched)) return false;
       if (watchedFilter === 'past' && (hasUnwatched || !hasPastWatched)) return false;
       if (selectedGenres.size > 0) { const hasGenreMatch = movies.some((m) => Array.from(selectedGenres).every((g) => m.genres.includes(g))); if (!hasGenreMatch) return false; }
+      if (runtimeFilter !== 'all' && !movies.some((m) => matchesRuntimeFilter(m, runtimeFilter))) return false;
       if (search.trim() !== '') {
         const q = search.toLocaleLowerCase('tr-TR');
         const matchesName = coll.name.toLocaleLowerCase('tr-TR').includes(q);
@@ -573,7 +603,7 @@ export default function MoviesPage() {
       }
       return true;
     });
-  }, [libCollections, collectionMap, watchedFilter, selectedGenres, search]);
+  }, [libCollections, collectionMap, watchedFilter, selectedGenres, search, runtimeFilter]);
 
   const toggleCollection = (id: string) => {
     setExpandedCollections((prev) => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next; });
@@ -697,7 +727,8 @@ export default function MoviesPage() {
     watchedFilter,
     selectedGenres,
     search,
-    sortMode === 'calibrated' ? 'added' : sortMode
+    sortMode === 'calibrated' ? 'added' : sortMode,
+    runtimeFilter
   );
   const sortedBottomMovies = useMemo(() => {
     const base = sortMode === 'calibrated' ? sortCalibratedMovies(filteredBottomForSort) : filteredBottomForSort;
@@ -707,7 +738,7 @@ export default function MoviesPage() {
     );
   }, [filteredBottomForSort, sortMode, platformFilter]);
   const moviePagination = usePagination(sortedBottomMovies.length, {
-    resetKey: `${watchedFilter}|${search}|${sortMode}|${platformFilter}|${Array.from(selectedGenres).sort().join(',')}`,
+    resetKey: `${watchedFilter}|${runtimeFilter}|${search}|${sortMode}|${platformFilter}|${Array.from(selectedGenres).sort().join(',')}`,
   });
   const pagedBottomMovies = useMemo(
     () => sortedBottomMovies.slice(moviePagination.start, moviePagination.end),
@@ -798,7 +829,7 @@ export default function MoviesPage() {
                       className="sv-btn sv-btn-ghost sv-btn-sm !justify-start w-full"
                     >
                       <Shuffle size={15} className="flex-shrink-0" />
-                      <span className="truncate">Ne İzlesem</span>
+                      <span className="truncate">Ne İzlesem?</span>
                     </button>
                   </div>
                 )}
@@ -819,7 +850,7 @@ export default function MoviesPage() {
                 className="sv-btn sv-btn-secondary"
               >
                 <Dna size={15} className="flex-shrink-0 text-emerald-400" />
-                <span className="truncate">DNA</span>
+                <span className="truncate">Sinema DNA’sı</span>
               </button>
               <button
                 onClick={handleSyncTMDB}
@@ -1050,6 +1081,23 @@ export default function MoviesPage() {
               >
                 <Scale size={13} /> Gerçek Sıralama
               </button>
+            </div>
+
+            <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-0.5 pt-1 border-t border-ink-800/70">
+              <div className="mpx-mono flex items-center gap-1 text-[11px] font-bold text-ink-400 mr-1 flex-shrink-0">
+                <Clock size={12} /> Süre:
+              </div>
+              {RUNTIME_FILTER_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setRuntimeFilter(opt.id)}
+                  className={`mpx-chip ${runtimeFilter === opt.id ? 'on' : ''}`}
+                  aria-pressed={runtimeFilter === opt.id}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
 
             {allGenres.length > 0 && (
@@ -1311,6 +1359,18 @@ export default function MoviesPage() {
                 const notInPastQueueUnwatched = movies.filter((m) => !m.watched && !m.inPastQueue).length;
                 const isCompletelyWatched = movies.length > 0 && watchedInCol === movies.length;
                 const isExpanded = expandedCollections.has(coll.id);
+                const nextCollectionMovie =
+                  movies
+                    .filter((m) => !m.watched && !m.abandoned)
+                    .filter((m) => matchesRuntimeFilter(m, runtimeFilter))
+                    .filter((m) => !platformFilter || (m.watchProviders || []).some((p) => p.providerName === platformFilter))
+                    .filter((m) => selectedGenres.size === 0 || Array.from(selectedGenres).every((g) => m.genres.includes(g)))
+                    .filter((m) => search.trim() === '' || searchMatches(m))
+                    .sort(
+                      (a, b) =>
+                        parseInt(a.year || '9999', 10) - parseInt(b.year || '9999', 10) ||
+                        a.title.localeCompare(b.title, 'tr')
+                    )[0] || null;
 
                 return (
                   <div
@@ -1320,6 +1380,49 @@ export default function MoviesPage() {
                       isCompletelyWatched ? 'is-done' : 'mpx-card-hover'
                     }`}
                   >
+                    {nextCollectionMovie && (
+                      <div className="flex items-center gap-2.5 sm:gap-3 px-3 py-2 border-b border-ink-700/40 bg-ink-950/30">
+                        <button
+                          type="button"
+                          onClick={() => handleRequestRate(nextCollectionMovie)}
+                          className="flex items-center gap-2.5 min-w-0 flex-1 text-left"
+                        >
+                          <span className="w-9 h-12 rounded-md overflow-hidden bg-ink-950 border border-ink-700/60 flex-shrink-0 flex items-center justify-center">
+                            {nextCollectionMovie.posterUrl ? (
+                              <img
+                                loading="lazy"
+                                decoding="async"
+                                src={nextCollectionMovie.posterUrl}
+                                alt={nextCollectionMovie.title}
+                                className="w-full h-full object-cover"
+                                onError={handleImgFallback}
+                              />
+                            ) : (
+                              <Film size={15} className="text-ink-600" />
+                            )}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-gold-400">
+                              <PlayCircle size={11} /> Sıradaki Film
+                            </span>
+                            <span className="block text-xs sm:text-sm font-bold text-ink-100 truncate">
+                              {nextCollectionMovie.title}
+                            </span>
+                            <span className="block text-[10.5px] text-ink-400">
+                              {nextCollectionMovie.year || 'Yıl yok'}
+                              {nextCollectionMovie.runtime ? ` · ${nextCollectionMovie.runtime} dk` : ''}
+                            </span>
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRequestRate(nextCollectionMovie)}
+                          className="mpx-btn mpx-btn-s min-h-10 px-3 text-xs font-black flex-shrink-0"
+                        >
+                          <StarIcon size={13} /> Başlat / Puanla
+                        </button>
+                      </div>
+                    )}
                     <div className="mpx-headrow">
                       <button type="button" onClick={() => toggleCollection(coll.id)} className="flex items-center gap-2.5 flex-1 text-left min-w-0">
                         {isExpanded ? <ChevronDown size={18} className="text-ink-500 flex-shrink-0" /> : <ChevronRight size={18} className="text-ink-500 flex-shrink-0" />}
@@ -1384,7 +1487,7 @@ export default function MoviesPage() {
                               onStartWatch={startWatchingMovie}
                               onTogglePause={togglePauseWatchingMovie}
                               onCancelWatch={cancelWatchingMovie}
-                              onUnwatch={(id) => setUnwatchTarget(libMovies.find((m) => m.id === id) ?? null)}
+                              onRewatch={handleOpenRewatch}
                               onEdit={(movie) => setEditTarget(movie)}
                               onAssignCollection={(movie) => setCollectionTargetMovie(movie)}
                               onSelectDetail={(movie) => setDetailMovieId(movie.id)}
@@ -1463,7 +1566,7 @@ export default function MoviesPage() {
                   onStartWatch={startWatchingMovie}
                   onTogglePause={togglePauseWatchingMovie}
                   onCancelWatch={cancelWatchingMovie}
-                  onUnwatch={(id) => setUnwatchTarget(libMovies.find((m) => m.id === id) ?? null)}
+                  onRewatch={handleOpenRewatch}
                   onEdit={(movie) => setEditTarget(movie)}
                   onAssignCollection={(movie) => setCollectionTargetMovie(movie)}
                   onSelectDetail={(movie) => setDetailMovieId(movie.id)}
@@ -1497,7 +1600,8 @@ export default function MoviesPage() {
           <div onClick={(e) => e.stopPropagation()} className="mpx-modal relative w-full max-w-md h-[100dvh] sm:h-auto max-h-none sm:max-h-[85dvh] rounded-none sm:rounded-[26px] shadow-2xl overflow-hidden flex flex-col [padding-top:env(safe-area-inset-top)] [padding-bottom:env(safe-area-inset-bottom)] sm:!pt-0 sm:!pb-0">
             <button
               onClick={() => setCollectionTargetMovie(null)}
-              className="sm:hidden fixed top-3 right-3 sm:top-3 sm:right-3 z-20 w-10 h-10 rounded-full bg-ink-900/90 border border-ink-700 text-ink-300 hover:text-white flex items-center justify-center backdrop-blur-md"
+              className="sv-modal-close absolute top-3 right-3 z-30 w-10 h-10 rounded-full border flex items-center justify-center shadow-lg"
+              style={{ background: 'var(--bg-card, #14141c)' }}
               aria-label="Kapat"
             >
               <X size={18} />
@@ -1586,16 +1690,8 @@ export default function MoviesPage() {
         return (
           <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-3 md:p-4 animate-fade-in" onClick={() => setAddMoviesToCollectionId(null)}>
             <div onClick={(e) => e.stopPropagation()} className="mpx-modal relative w-full max-w-4xl h-[100dvh] sm:h-auto max-h-none sm:max-h-[88svh] rounded-none sm:rounded-[26px] flex flex-col overflow-hidden animate-fade-in-up [padding-top:env(safe-area-inset-top)] [padding-bottom:env(safe-area-inset-bottom)] sm:!pt-0 sm:!pb-0">
-              <button
-                onClick={() => setAddMoviesToCollectionId(null)}
-                className="sm:hidden fixed top-3 right-3 z-20 w-10 h-10 rounded-full bg-ink-900/90 border border-ink-700 text-ink-300 flex items-center justify-center backdrop-blur-md"
-                aria-label="Kapat"
-              >
-                <X size={18} />
-              </button>
-
               <div className="flex flex-1 min-h-0 flex-col">
-                <div className="mpx-modal-bar p-3.5 pr-14 sm:p-4 sm:pr-4 flex items-center justify-between shrink-0">
+                <div className="mpx-modal-bar p-3.5 pr-12 sm:p-4 sm:pr-14 flex items-center justify-between shrink-0">
                   <div className="min-w-0 pr-2">
                     <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-tight text-white flex items-center gap-2">
                       {isTargetPast ? <History size={16} className="text-violet-400 flex-shrink-0" /> : <Boxes size={16} className="text-gold-400 flex-shrink-0" />}
@@ -1607,7 +1703,7 @@ export default function MoviesPage() {
                         : 'Üstten koleksiyon veya alttan istediğin filmleri topluca seç'}
                     </p>
                   </div>
-                  <button onClick={() => setAddMoviesToCollectionId(null)} className="mpx-ibtn shrink-0 hidden sm:inline-flex"><X size={18} /></button>
+                  <button onClick={() => setAddMoviesToCollectionId(null)} className="sv-modal-close mpx-ibtn shrink-0 inline-flex" aria-label="Kapat"><X size={18} /></button>
                 </div>
 
               {modalOtherCollections.length > 0 && (
@@ -1749,16 +1845,8 @@ export default function MoviesPage() {
         return (
           <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-3 md:p-4 animate-fade-in" onClick={() => setShowMoveFromPastModal(false)}>
             <div onClick={(e) => e.stopPropagation()} className="mpx-modal relative w-full max-w-4xl h-[100dvh] sm:h-auto max-h-none sm:max-h-[88svh] rounded-none sm:rounded-[26px] flex flex-col overflow-hidden animate-fade-in-up [padding-top:env(safe-area-inset-top)] [padding-bottom:env(safe-area-inset-bottom)] sm:!pt-0 sm:!pb-0">
-              <button
-                onClick={() => setShowMoveFromPastModal(false)}
-                className="sm:hidden fixed top-3 right-3 z-20 w-10 h-10 rounded-full bg-ink-900/90 border border-ink-700 text-ink-300 flex items-center justify-center backdrop-blur-md"
-                aria-label="Kapat"
-              >
-                <X size={18} />
-              </button>
-
               <div className="flex flex-1 min-h-0 flex-col">
-                <div className="mpx-modal-bar p-3.5 pr-14 sm:p-4 sm:pr-4 flex items-center justify-between shrink-0">
+                <div className="mpx-modal-bar p-3.5 pr-12 sm:p-4 sm:pr-14 flex items-center justify-between shrink-0">
                   <div className="min-w-0 pr-2">
                     <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-tight text-white flex items-center gap-2">
                       <ArrowRightLeft size={16} className="text-amber-400 flex-shrink-0" />
@@ -1768,7 +1856,7 @@ export default function MoviesPage() {
                       Seçtiğin filmleri sıradan çıkarabilir veya başka bir koleksiyona aktarabilirsin
                     </p>
                   </div>
-                  <button onClick={() => setShowMoveFromPastModal(false)} className="mpx-ibtn shrink-0 hidden sm:inline-flex"><X size={18} /></button>
+                  <button onClick={() => setShowMoveFromPastModal(false)} className="sv-modal-close mpx-ibtn shrink-0 inline-flex" aria-label="Kapat"><X size={18} /></button>
                 </div>
 
               <div className="p-3 border-b border-ink-800 bg-ink-950/40 flex items-center gap-2 shrink-0">
@@ -1947,7 +2035,6 @@ export default function MoviesPage() {
           initialIsPastWatch={Boolean(pickedMovie.isPastWatch || pickedMovie.inPastQueue)}
           onRate={(rating, note, detailedRating, reviewTags, isPastWatch) => {
             watchMovie(pickedMovie.id, rating, note, detailedRating, reviewTags, isPastWatch);
-            setPickedMovie(null);
           }}
           onClose={() => setPickedMovie(null)}
         />
@@ -2005,17 +2092,6 @@ export default function MoviesPage() {
         />
       )}
 
-      {unwatchTarget && (
-        <ConfirmDialog
-          title="İzlemeyi Geri Al"
-          message={`"${unwatchTarget.title}" izlenmemiş olarak işaretlenecek; puanı, notu ve izleme bilgileri silinecek. Emin misin?`}
-          confirmLabel="Evet, Geri Al"
-          cancelLabel="Vazgeç"
-          onConfirm={() => { unwatchMovie(unwatchTarget.id); setUnwatchTarget(null); }}
-          onCancel={() => setUnwatchTarget(null)}
-        />
-      )}
-
       {reviveTarget && (
         <ConfirmDialog
           title="Operasyonu Geri Al"
@@ -2028,12 +2104,18 @@ export default function MoviesPage() {
       )}
 
       {detailMovie && <MediaDetailModal target={{ type: 'movie', data: detailMovie }} onClose={() => setDetailMovieId(null)} />}
+      {rewatchTarget && (
+        <MediaDetailModal
+          target={{ type: 'movie', data: rewatchTarget, rewatch: true }}
+          onClose={() => setRewatchTarget(null)}
+        />
+      )}
     </div>
   );
 }
 
 function MovieRow({
-  movie, isHighlighted, nowMs, anotherTimerActive, isPlanned, collectionName, onDelete, onRate, onStartWatch, onTogglePause, onCancelWatch, onUnwatch, onEdit, onAssignCollection, onSelectDetail, onSendToFriend, onPastQueue, altWatchTemplate, externalActions, onAbandon, onRevive,
+  movie, isHighlighted, nowMs, anotherTimerActive, isPlanned, collectionName, onDelete, onRate, onStartWatch, onTogglePause, onCancelWatch, onRewatch, onEdit, onAssignCollection, onSelectDetail, onSendToFriend, onPastQueue, altWatchTemplate, externalActions, onAbandon, onRevive,
 }: {
   movie: Movie;
   isHighlighted?: boolean;
@@ -2046,7 +2128,7 @@ function MovieRow({
   onStartWatch: (id: string, silent?: boolean) => void;
   onTogglePause: (id: string) => void;
   onCancelWatch: (id: string) => void;
-  onUnwatch: (id: string) => void;
+  onRewatch?: (movie: Movie) => void;
   onEdit: (movie: Movie) => void;
   onAssignCollection: (movie: Movie) => void;
   onSelectDetail: (movie: Movie) => void;
@@ -2132,13 +2214,13 @@ function MovieRow({
   return (
     <div
       id={`movie-row-${movie.id}`}
-      className={`mpx-row group flex flex-row items-center gap-2 md:gap-4 mb-1.5 md:mb-2 p-1.5 sm:p-3 ${isHighlighted ? 'is-hl' : ''} ${openMenu ? 'z-[70]' : ''}`}
+      className={`mpx-row group flex flex-row items-center gap-2 md:gap-4 mb-1.5 md:mb-2 p-1.5 sm:p-3 ${(movie.rewatchCount || 0) > 0 ? 'is-rewatched' : ''} ${isHighlighted ? 'is-hl' : ''} ${openMenu ? 'z-[70]' : ''}`}
     >
       <div className="flex gap-2.5 sm:gap-3.5 flex-1 min-w-0">
         <button
           type="button"
           onClick={() => onSelectDetail(movie)}
-          title="Sinema Kartını & Detayları Gör"
+          title="Künyeyi & Detayları Gör"
           className="mpx-poster mpx-poster-sm w-12 sm:w-16 flex-shrink-0 aspect-[2/3] flex items-center justify-center group/poster cursor-pointer focus:outline-none self-start md:self-center"
         >
           {movie.posterUrl ? (
@@ -2160,13 +2242,26 @@ function MovieRow({
               type="button"
               onClick={() => onSelectDetail(movie)}
               className={`max-w-full font-bold text-[12.5px] sm:text-sm truncate text-left hover:text-gold-400 transition-colors ${movie.watched ? 'text-ink-500 line-through' : 'text-ink-100'}`}
-              title="Sinema Kartını Gör"
+              title="Künyeyi Gör"
             >
               {movie.title}
             </button>
             {movie.watched && movie.isPastWatch && (
               <span className="mpx-tag is-past">
                 <History size={9} /> Önceden
+              </span>
+            )}
+            {movie.watched && (movie.rewatchCount || 0) > 0 && (
+              <span
+                className="mpx-tag is-rewatch"
+                title={`${movie.rewatchCount} kez tekrar izlendi — kart yenilendi`}
+              >
+                <Repeat size={9} /> {movie.rewatchCount}× Tekrar
+              </span>
+            )}
+            {movie.rewatchStartedAt && (
+              <span className="mpx-tag is-rewatch" title="Tekrar izleme sayacı aktif">
+                <Repeat size={9} /> Tekrar izleniyor
               </span>
             )}
             {!movie.watched && movie.inPastQueue && (
@@ -2413,8 +2508,13 @@ function MovieRow({
               <RotateCcw size={11} /> Operasyonu Geri Al
             </button>
           ) : movie.watched ? (
-            <button onClick={() => onUnwatch(movie.id)} className="mpx-btn mpx-btn-g mpx-btn-xs w-full md:w-auto">
-              Geri Al
+            <button
+              type="button"
+              onClick={() => onRewatch?.(movie)}
+              title={movie.rating != null ? `Önceki puan ★ ${roundHalfRating(movie.rating).toFixed(1)} · tekrar izle` : 'Tekrar İzle'}
+              className="mpx-btn mpx-btn-s mpx-btn-xs w-full md:w-auto"
+            >
+              <Repeat size={11} /> Tekrar İzle
             </button>
           ) : movie.inPastQueue ? (
             <button

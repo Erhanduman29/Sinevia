@@ -293,7 +293,7 @@ export default function PickModal({
                 <Sparkles size={10} /> Sinema Ruleti & Karar Stüdyosu
               </div>
               <h2 className="text-base sm:text-xl font-black text-ink-50 leading-tight truncate">
-                Bugün Ne İzlesem?
+                Ne İzlesem?
               </h2>
             </div>
           </div>
@@ -569,7 +569,7 @@ export default function PickModal({
                               : { type: 'series', data: winner.series }
                           )
                         }
-                        title="Sinema Kartını Gör"
+                        title={meta.isMovie ? 'Künyeyi Gör' : 'Künyeyi Gör'}
                         className="w-32 sm:w-44 aspect-[2/3] flex-shrink-0 rounded-2xl overflow-hidden bg-ink-950 border-2 border-gold-500/60 shadow-2xl relative group cursor-pointer"
                       >
                         {meta.posterUrl ? (
@@ -581,7 +581,7 @@ export default function PickModal({
                         )}
                         <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1">
                           <Eye size={18} className="text-gold-400" />
-                          <span className="text-[10px] font-black text-white uppercase">Tam Künye</span>
+                          <span className="text-[10px] font-black text-white uppercase">{meta.isMovie ? 'Künye' : 'Künye'}</span>
                         </div>
                       </div>
 
@@ -721,7 +721,7 @@ export default function PickModal({
                           )
                         }
                         className="py-3 sm:py-3.5 px-4 min-h-11 sm:min-h-0 rounded-xl font-bold text-xs sm:text-sm bg-ink-900 hover:bg-ink-800 text-gold-400 border border-gold-500/30 transition-all flex items-center justify-center gap-1.5"
-                        title="Tam Sinema Kartını Aç"
+                        title={meta.isMovie ? 'Künyeyi Aç' : 'Künyeyi Aç'}
                       >
                         <Eye size={15} />
                         <span>Detay</span>

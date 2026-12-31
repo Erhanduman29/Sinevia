@@ -1129,7 +1129,7 @@ export default function StatsPage() {
       <PageHeader
         icon={<BarChart3 size={20} />}
         title="İstatistik"
-        subtitle="İzleme alışkanlıkların, puanların ve sinema DNA'n tek bakışta."
+        subtitle="İzleme alışkanlıkların, puanların ve Sinema DNA’sı tek bakışta."
         tone="red"
         actions={
           <div data-tutorial="stats-header" className="flex items-center gap-2 flex-wrap">
@@ -1355,7 +1355,7 @@ export default function StatsPage() {
 
         <div className={`${PREMIUM_PANEL} ${PREMIUM_GLOW} !p-3.5 sm:!p-4 flex flex-col justify-between`}>
           <div className="flex items-center justify-between">
-            <span className="text-[11px] sm:text-xs font-bold text-ink-400 uppercase tracking-wider">Kazanılan Kupa</span>
+            <span className="text-[11px] sm:text-xs font-bold text-ink-400 uppercase tracking-wider">Kazanılan Başarım</span>
             <Award size={16} className="text-gold-400" />
           </div>
           <div className={`${PREMIUM_NUM} text-2xl sm:text-3xl text-ink-50 mt-1.5`}>{achievements.reduce((s, a) => s + a.unlockedTiers.length, 0)}</div>
@@ -1924,7 +1924,7 @@ export default function StatsPage() {
       <div className={PREMIUM_PANEL}>
         <div className="mb-3.5">
           <h2 className="text-base sm:text-lg font-extrabold uppercase tracking-tight text-ink-100 flex items-center gap-2">
-            <Skull size={18} className="text-red-400" /> Yarım Bırakma &amp; Tahammül Analizi
+            <Skull size={18} className="text-red-400" /> Yarım Bıraktıklarım &amp; Tahammül Analizi
           </h2>
           <p className="text-xs text-ink-400 mt-0.5">
             Yarım bırakılan yapımlar, kurtarılan zaman ve ölüm nedenleri
@@ -1989,7 +1989,7 @@ export default function StatsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-2.5">
                 <h3 className="text-xs font-black uppercase tracking-widest text-ink-300 flex items-center gap-1.5">
-                  <Tag size={13} className="text-red-400" /> Ölüm Nedeni Dağılımı
+                  <Tag size={13} className="text-red-400" /> Bırakma Nedeni Dağılımı
                 </h3>
                 {autopsy.reasons.length === 0 ? (
                   <p className="text-xs text-ink-500">Neden kaydı girilmemiş.</p>

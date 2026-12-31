@@ -22,7 +22,7 @@ export default function AcademyPage({ onBack }: { onBack: () => void }) {
         <button
           onClick={onBack}
           className="w-11 h-11 rounded-2xl bg-ink-950 border border-ink-800 text-ink-300 hover:text-white hover:border-gold-500/40 flex items-center justify-center transition-all shadow-md shrink-0"
-          title="Görev Panosu'na dön"
+          title="Görevler'e dön"
         >
           <ArrowLeft size={20} />
         </button>

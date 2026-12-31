@@ -198,15 +198,18 @@ export default function RecommendationModals({
               className="w-full max-w-5xl bg-ink-950 border border-violet-500/35 rounded-3xl overflow-hidden flex flex-col max-h-[min(90dvh,100%)] shadow-2xl"
             >
               {/* ÜST BİLGİ VE TOPLU AKSİYON BARI */}
-              <div className="p-5 sm:p-6 border-b border-ink-800 bg-gradient-to-r from-violet-950/35 via-ink-900/60 to-ink-950 relative shrink-0">
+              <div className="px-3.5 pt-3 pb-3 sm:p-6 border-b border-ink-800 bg-gradient-to-r from-violet-950/35 via-ink-900/60 to-ink-950 relative shrink-0">
                 <button
                   onClick={() => setViewingList(null)}
-                  className="absolute top-5 right-5 text-ink-400 hover:text-white bg-ink-900 hover:bg-ink-800 p-2 rounded-full transition-colors"
+                  aria-label="Kapat"
+                  title="Kapat"
+                  data-snd="close"
+                  className="sv-modal-close absolute top-2.5 right-2.5 sm:top-5 sm:right-5 z-10 w-9 h-9 flex items-center justify-center text-ink-400 hover:text-white bg-ink-900 hover:bg-ink-800 rounded-full transition-colors"
                 >
                   <X size={18} />
                 </button>
 
-                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pr-10">
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4 pr-10">
                   <div>
                     <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                       <span className="text-[10px] font-black text-violet-300 bg-violet-500/20 border border-violet-500/30 px-2.5 py-0.5 rounded-full uppercase tracking-widest flex items-center gap-1">
@@ -289,7 +292,7 @@ export default function RecommendationModals({
                             <>
                               <Eye size={22} className="text-gold-400 mb-1" />
                               <span className="text-[10px] font-black uppercase tracking-wider text-white">
-                                Künye
+                                Künyeyi Gör
                               </span>
                             </>
                           ) : (

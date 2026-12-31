@@ -29,6 +29,7 @@ import {
 import { useActions, useLibrary, useSettings } from '../context/slices';
 import { ratingBgClass, formatDateTime, formatDateShort, localDayKey } from '../lib/utils';
 import { getRewatchCooldown, formatRewatchRemaining, resolvePreviousWatch } from '../lib/rewatch';
+import { buildHistoryMonthlySummaries, formatHistoryMonthLabel, getHistoryMonthKey } from '../lib/historyMonthlySummary';
 import type { PreviousWatchInfo } from '../lib/rewatch';
 import { roundHalfRating } from '../lib/rating';
 import { MAX_FILTER_PRESETS, loadFilterPresets, saveFilterPreset, deleteFilterPreset, type FilterPreset } from '../lib/filterPresets';
@@ -65,7 +66,7 @@ interface HistoryFilterPreset {
 
 /* Premium tokenlar yalnızca premium-dark temasında tanımlı; plain-dark gibi
    diğer temalarda fallback taban değişkenlere düşer (var(--x, var(--y))). */
-const monoLabel = 'text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--red-hi,var(--color-1))]';
+const monoLabel = 'text-[10.5px] font-bold uppercase tracking-[0.22em] text-[color:var(--red-hi,var(--color-1))]';
 
 const accent = 'var(--red, var(--color-1, #e8384f))';
 
@@ -308,6 +309,12 @@ export default function HistoryPage() {
     arr.push(d);
     groupedByDate.set(dateKey, arr);
   });
+
+  const monthlySummaries = useMemo(
+    () => buildHistoryMonthlySummaries(processedItems),
+    [processedItems]
+  );
+  let lastRenderedMonthKey: string | null = null;
 
   const toggleSeries = (sid: string) => {
     setExpandedSeries((prev) => {
@@ -558,7 +565,7 @@ export default function HistoryPage() {
 
               <div className="pt-2 border-t border-[color:var(--line,var(--border-dim))] space-y-2">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-ink-500">Filtre ön ayarları</span>
+                  <span className="text-[10.5px] font-black uppercase tracking-wider text-ink-500">Filtre ön ayarları</span>
                   {filterPresets.map((preset) => (
                     <span key={preset.id} className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--line-2,var(--border-dim))] bg-[color:var(--surface,var(--bg-surface))] pl-2 pr-1 py-1">
                       <button
@@ -597,7 +604,7 @@ export default function HistoryPage() {
                     Kaydet ({filterPresets.length}/{MAX_FILTER_PRESETS})
                   </button>
                 </div>
-                {presetError && <p className="text-[10px] text-red-400">{presetError}</p>}
+                {presetError && <p className="text-[10.5px] text-red-400">{presetError}</p>}
               </div>
 
               {usedReviewTags.length > 0 && (
@@ -701,9 +708,6 @@ export default function HistoryPage() {
                     : undefined
                 }
                 previousWatch={resolvePreviousWatch(item, history, movieData, archivedStats)}
-                watchHistory={history
-                  .filter((h) => h.kind === 'movie' && (h.itemId || h.id) === (item.itemId || item.id))
-                  .sort((a, b) => a.watchedAt.localeCompare(b.watchedAt))}
               />
             );
           })}
@@ -746,7 +750,7 @@ export default function HistoryPage() {
                     </div>
                   )}
 
-                  <div className="absolute top-2 left-2 bg-black/80 backdrop-blur-md text-white text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-lg border border-white/15 flex items-center gap-1">
+                  <div className="absolute top-2 left-2 bg-black/80 backdrop-blur-md text-white text-[10.5px] sm:text-[10.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded-lg border border-white/15 flex items-center gap-1">
                     {isMovie ? (
                       <><Film size={10} className="text-[color:var(--red-hi,var(--color-1))]" /> Film</>
                     ) : (
@@ -762,14 +766,14 @@ export default function HistoryPage() {
 
                   <div className="absolute bottom-2 inset-x-2 flex items-center justify-between gap-1">
                     {item.note ? (
-                      <span className="bg-emerald-500/90 text-ink-950 text-[9px] font-black px-1.5 py-0.5 rounded-md flex items-center gap-1 shadow">
+                      <span className="bg-emerald-500/90 text-ink-950 text-[10.5px] font-black px-1.5 py-0.5 rounded-md flex items-center gap-1 shadow">
                         <StickyNote size={9} /> Notlu
                       </span>
                     ) : (
                       <span />
                     )}
                     {!isMovie && epsCount > 1 && (
-                      <span className="bg-azure-500/90 text-white text-[9px] font-black px-1.5 py-0.5 rounded-md shadow">
+                      <span className="bg-azure-500/90 text-white text-[10.5px] font-black px-1.5 py-0.5 rounded-md shadow">
                         {epsCount} Böl.
                       </span>
                     )}
@@ -782,7 +786,7 @@ export default function HistoryPage() {
                       {item.title}
                     </h3>
                     {item.isRewatch && prevWatch && (
-                      <div className="mt-0.5 text-[9px] sm:text-[10px] font-mono text-ink-500 truncate">
+                      <div className="mt-0.5 text-[10.5px] sm:text-[10.5px] font-mono text-ink-500 truncate">
                         Önceki ★ {roundHalfRating(prevWatch.rating).toFixed(1)}
                       </div>
                     )}
@@ -795,20 +799,20 @@ export default function HistoryPage() {
                     {item.reviewTags && item.reviewTags.length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-1">
                         {item.reviewTags.slice(0, 2).map((t) => (
-                          <span key={t} className="text-[9px] font-bold uppercase tracking-wider bg-[color:var(--blob-1,var(--color-1))] text-[color:var(--red-hi,var(--color-1))] border border-[color:var(--red, var(--color-1, #e8384f))]/30 px-1.5 py-0.5 rounded truncate">
+                          <span key={t} className="text-[10.5px] font-bold uppercase tracking-wider bg-[color:var(--blob-1,var(--color-1))] text-[color:var(--red-hi,var(--color-1))] border border-[color:var(--red, var(--color-1, #e8384f))]/30 px-1.5 py-0.5 rounded truncate">
                             {t}
                           </span>
                         ))}
                       </div>
                     )}
                     {item.note && (
-                      <p className="text-[10px] sm:text-[11px] text-ink-400 italic line-clamp-1 mt-1">
+                      <p className="text-[10.5px] sm:text-[11px] text-ink-400 italic line-clamp-1 mt-1">
                         "{item.note}"
                       </p>
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between text-[10px] text-ink-500 font-semibold mt-2 pt-1.5 border-t border-[color:var(--line,var(--border-dim))]">
+                  <div className="flex items-center justify-between text-[10.5px] text-ink-500 font-semibold mt-2 pt-1.5 border-t border-[color:var(--line,var(--border-dim))]">
                     <span className="tabular-nums">{formatDateShort(item.watchedAt)}</span>
                     <button
                       type="button"
@@ -831,14 +835,47 @@ export default function HistoryPage() {
         <div className="relative pl-2.5 sm:pl-6 space-y-6 sm:space-y-8">
           <div className="absolute left-0.5 sm:left-2.5 top-3 bottom-3 w-px bg-gradient-to-b from-[color:var(--red, var(--color-1, #e8384f))] via-[color:var(--line-2,var(--border-dim))] to-transparent pointer-events-none" />
 
-          {Array.from(groupedByDate.entries()).map(([dateLabel, items]) => (
+          {Array.from(groupedByDate.entries()).map(([dateLabel, items]) => {
+            const monthKey = getHistoryMonthKey(items[0].item);
+            const showMonthHeader = Boolean(monthKey) && monthKey !== lastRenderedMonthKey;
+            const monthSummary = monthKey ? monthlySummaries.get(monthKey) : undefined;
+            if (showMonthHeader && monthKey) lastRenderedMonthKey = monthKey;
+            return (
             <div key={dateLabel} className="relative animate-fade-in-up">
+              {showMonthHeader && monthKey && monthSummary && (
+                <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+                  <span className="absolute -left-[13px] sm:-left-[23px] w-1.5 h-6 sm:h-7 rounded-full bg-[color:var(--red,var(--color-1))] shadow-[0_0_10px_var(--red,var(--color-1))]" />
+                  <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                    <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-ink-100">
+                      {formatHistoryMonthLabel(monthKey)}
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-1 text-[10.5px] sm:text-[11px] font-bold">
+                      {monthSummary.movieCount > 0 && (
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[color:var(--surface,var(--bg-surface))] border border-[color:var(--line-2,var(--border-dim))] text-ink-300">
+                          <Film size={10} /> {monthSummary.movieCount} film
+                        </span>
+                      )}
+                      {monthSummary.episodeCount > 0 && (
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[color:var(--surface,var(--bg-surface))] border border-[color:var(--line-2,var(--border-dim))] text-ink-300">
+                          <Tv size={10} /> {monthSummary.episodeCount} bölüm
+                        </span>
+                      )}
+                      {monthSummary.averageRating != null && (
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-300 tabular-nums">
+                          <StarIcon size={10} className="fill-current" /> Ort. {monthSummary.averageRating.toFixed(1)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex-1 h-px bg-gradient-to-r from-[color:var(--line-2,var(--border-dim))] to-transparent" />
+                </div>
+              )}
               <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
                 <div className="absolute -left-[10px] sm:-left-[20px] w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[color:var(--bg-base,#0a0a0d)] border-2 border-[color:var(--red, var(--color-1, #e8384f))] shadow-[0_0_10px_var(--red, var(--color-1, #e8384f))]" />
                 <div className="inline-flex items-center gap-1.5 sm:gap-2 bg-[color:var(--surface2,var(--bg-card))] border border-[color:var(--line-2,var(--border-dim))] px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg backdrop-blur-md shadow-[var(--shadow,0_1px_3px_rgba(0,0,0,0.25))]">
                   <Calendar size={12} className="text-[color:var(--red-hi,var(--color-1))] flex-shrink-0" />
                   <span className={`${monoLabel} text-ink-100 truncate`}>{dateLabel}</span>
-                  <span className="text-[10px] font-bold tabular-nums text-[color:var(--red-hi,var(--color-1))] bg-[color:var(--blob-1,var(--color-1))] px-1.5 py-0.5 rounded ml-0.5 flex-shrink-0">
+                  <span className="text-[10.5px] font-bold tabular-nums text-[color:var(--red-hi,var(--color-1))] bg-[color:var(--blob-1,var(--color-1))] px-1.5 py-0.5 rounded ml-0.5 flex-shrink-0">
                     {String(items.length).padStart(2, '0')}
                   </span>
                 </div>
@@ -873,9 +910,6 @@ export default function HistoryPage() {
                             : undefined
                         }
                         previousWatch={resolvePreviousWatch(item, history, movieData, archivedStats)}
-                        watchHistory={history
-                          .filter((h) => h.kind === 'movie' && (h.itemId || h.id) === (item.itemId || item.id))
-                          .sort((a, b) => a.watchedAt.localeCompare(b.watchedAt))}
                       />
                     );
                   } else {
@@ -923,7 +957,7 @@ export default function HistoryPage() {
                                 e.stopPropagation();
                                 openSeriesDetail(item, seriesData);
                               }}
-                              title="Künye"
+                              title="Künyeyi Gör"
                               className="flex-shrink-0 w-14 sm:w-20 aspect-[2/3] rounded-xl sm:rounded-2xl bg-[color:var(--surface,var(--bg-surface))] border-2 border-[color:var(--line-2,var(--border-dim))] group-hover/poster:border-[color:var(--red, var(--color-1, #e8384f))]/60 flex items-center justify-center overflow-hidden shadow-xl relative group/poster cursor-pointer transition-colors"
                             >
                               {seriesData?.posterUrl ? (
@@ -1005,7 +1039,7 @@ export default function HistoryPage() {
                                           <span className="w-2 h-2 rounded-full bg-[color:var(--red, var(--color-1, #e8384f))]" />
                                           <span>{ep.season}. Sezon {ep.episode}. Bölüm</span>
                                         </button>
-                                        <div className="text-[10px] text-ink-500 mt-0.5 flex items-center gap-1 tabular-nums">
+                                        <div className="text-[10.5px] text-ink-500 mt-0.5 flex items-center gap-1 tabular-nums">
                                           <Clock size={10} /> {formatDateTime(ep.watchedAt)}
                                         </div>
                                       </div>
@@ -1026,7 +1060,7 @@ export default function HistoryPage() {
                                     {ep.reviewTags && ep.reviewTags.length > 0 && (
                                       <div className="flex flex-wrap gap-1">
                                         {ep.reviewTags.map((t) => (
-                                          <span key={t} className="text-[10px] font-bold uppercase tracking-wider bg-[color:var(--blob-2,var(--color-2))] text-azure-300 border border-azure-500/30 px-2 py-0.5 rounded-md">
+                                          <span key={t} className="text-[10.5px] font-bold uppercase tracking-wider bg-[color:var(--blob-2,var(--color-2))] text-azure-300 border border-azure-500/30 px-2 py-0.5 rounded-md">
                                             {t}
                                           </span>
                                         ))}
@@ -1056,7 +1090,8 @@ export default function HistoryPage() {
                 })}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
       </div>
@@ -1091,7 +1126,6 @@ export default function HistoryPage() {
           onRate={(rating, note, detailedRating, reviewTags, isPastWatch) => {
             updateHistoryRating(editingItem.id, rating, note, detailedRating, reviewTags, isPastWatch);
             notifyEvent('history_rating_edited');
-            setEditingItem(null);
           }}
           onClose={() => setEditingItem(null)}
         />
@@ -1340,7 +1374,7 @@ function RatingChangeChip({ rating, previousRating, size = 'md' }: { rating: num
       </div>
       <span
         title="Puan değişti"
-        className="flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-black/60 border border-white/15 text-white/75 text-[9px] sm:text-[10px] font-black uppercase tracking-wider whitespace-nowrap"
+        className="flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-black/60 border border-white/15 text-white/75 text-[10.5px] sm:text-[10.5px] font-black uppercase tracking-wider whitespace-nowrap"
       >
         <History size={s.marker} />
         {(size === 'md' || size === 'lg') && <span className="hidden sm:inline">Puan değişti</span>}
@@ -1361,7 +1395,6 @@ function MovieHistoryCard({
   onRewatch,
   rewatch,
   previousWatch,
-  watchHistory,
 }: {
   item: WatchHistoryItem;
   movieData?: Movie;
@@ -1374,7 +1407,6 @@ function MovieHistoryCard({
   onRewatch?: () => void;
   rewatch?: { canRewatch: boolean; remainingMs: number; lastWatchedAt?: string | null; fromArchive?: boolean };
   previousWatch?: PreviousWatchInfo | null;
-  watchHistory?: WatchHistoryItem[];
 }) {
   const hasDetailed = item.detailedRating && Object.keys(item.detailedRating).length > 0;
   const hasTags = item.reviewTags && item.reviewTags.length > 0;
@@ -1382,7 +1414,6 @@ function MovieHistoryCard({
   // Masaüstünde (sm:) grid her zaman açık kalır, buton gizlenir.
   const [showCrit, setShowCrit] = useState(false);
   const [showTags, setShowTags] = useState(false);
-  const [showWatchHistory, setShowWatchHistory] = useState(false);
   const isSeries = Boolean(seriesData) || item.kind === 'series' || item.type === 'series';
   const posterUrl = movieData?.posterUrl || seriesData?.posterUrl;
   const isPast = Boolean(item.isPastWatch || item.rewatchedFromPast || movieData?.isPastWatch || seriesData?.isPastWatch);
@@ -1408,7 +1439,7 @@ function MovieHistoryCard({
           <button
             type="button"
             onClick={onSelectDetail}
-            title="Künye"
+            title="Künyeyi Gör"
             className="flex-shrink-0 w-14 sm:w-20 aspect-[2/3] rounded-xl sm:rounded-2xl bg-[color:var(--surface,var(--bg-surface))] border-2 border-[color:var(--line-2,var(--border-dim))] group-hover/poster:border-[color:var(--red, var(--color-1, #e8384f))]/60 flex items-center justify-center overflow-hidden shadow-xl relative group/poster cursor-pointer transition-colors"
           >
             {posterUrl ? (
@@ -1422,57 +1453,16 @@ function MovieHistoryCard({
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
-              {isRewatch && (
-                <span className={`${monoLabel} inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30`}>
-                  <Repeat size={10} /> Tekrar İzleme
+              {isRewatch ? (
+                <span
+                  className={`${monoLabel} inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30`}
+                  title={previousWatch?.watchedAt ? `Önceki izleme: ${formatDateTime(previousWatch.watchedAt)}` : 'Önceki izleme'}
+                >
+                  <Repeat size={10} />
+                  Tekrar İzleme{item.watchNumber != null ? ` · ${item.watchNumber}. izleme` : ''}
+                  {previousWatch ? ` · önceki ★ ${roundHalfRating(previousWatch.rating).toFixed(1)}` : ''}
                 </span>
-              )}
-              {isRewatch && item.watchNumber != null && (
-                <span className="relative inline-flex">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setShowWatchHistory((v) => !v);
-                    }}
-                    className={`${monoLabel} inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[color:var(--surface,var(--bg-surface))] text-ink-300 border border-[color:var(--line-2,var(--border-dim))] hover:border-[color:var(--red,var(--color-1))]/50 transition-colors`}
-                    title="İzleme geçmişini göster"
-                    aria-expanded={showWatchHistory}
-                  >
-                    {item.watchNumber}. izleme
-                  </button>
-                  {showWatchHistory && (
-                    <div
-                      className="absolute z-30 top-full left-0 mt-1 w-56 rounded-xl border border-[color:var(--line-2,var(--border-dim))] bg-[color:var(--surface2,var(--bg-card))] shadow-xl p-2.5 text-left"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <div className={`${monoLabel} text-ink-500 mb-1.5`}>İzleme geçmişi</div>
-                      <div className="space-y-1">
-                        {(watchHistory || []).map((h) => (
-                          <div key={h.id} className="flex items-center justify-between gap-2 text-[11px] text-ink-300">
-                            <span className="truncate">{formatDateShort(h.watchedAt)}</span>
-                            <span className="font-mono font-bold text-ink-100 shrink-0">
-                              {h.rating != null ? `★ ${roundHalfRating(h.rating).toFixed(1)}` : '—'}
-                            </span>
-                          </div>
-                        ))}
-                        {previousWatch?.fromArchive && (
-                          <div className="text-[11px] text-ink-500 pt-1 border-t border-[color:var(--line-2,var(--border-dim))]">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="truncate">Arşivdeki önceki izleme{previousWatch.watchedAt ? ` · ${formatDateShort(previousWatch.watchedAt)}` : ''}</span>
-                              <span className="font-mono font-bold shrink-0">★ {roundHalfRating(previousWatch.rating).toFixed(1)}</span>
-                            </div>
-                            {!previousWatch.note && !(previousWatch.reviewTags?.length) && (
-                              <div className="mt-0.5 text-[10px] italic text-ink-600">Arşivde ayrıntı yok</div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </span>
-              )}
-              {isPast ? (
+              ) : isPast ? (
                 <span className={`${monoLabel} inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-violet-500/20 text-violet-300 border border-violet-500/30`}>
                   <History size={10} /> {item.rewatchedFromPast && !item.isPastWatch ? 'Önceden İzlenmişti' : 'Daha Önce İzlendi'}
                 </span>
@@ -1502,7 +1492,7 @@ function MovieHistoryCard({
               {item.title}
             </button>
             {revivedAutopsy && (revivedAutopsy.note || (revivedAutopsy.reasons && revivedAutopsy.reasons.length > 0)) && (
-              <p className="mt-1 text-[10px] sm:text-[11px] text-amber-200/70 italic line-clamp-1">
+              <p className="mt-1 text-[10.5px] sm:text-[11px] text-amber-200/70 italic line-clamp-1">
                 İptal edilen DNF notu: {[revivedAutopsy.reasons?.join(', '), revivedAutopsy.note].filter(Boolean).join(' — ')}
               </p>
             )}
@@ -1546,13 +1536,13 @@ function MovieHistoryCard({
                   type="button"
                   onClick={() => setShowTags((v) => !v)}
                   aria-expanded={showTags}
-                  className="sm:hidden mt-2 w-full flex items-center justify-between gap-2 text-left bg-[color:var(--surface,var(--bg-surface))] hover:bg-[color:var(--surface2,var(--bg-card))] text-ink-300 px-2.5 py-1.5 rounded-xl border border-[color:var(--line-2,var(--border-dim))] transition-colors"
+                  className="sm:hidden mt-2 w-full min-h-10 flex items-center justify-between gap-2 text-left bg-[color:var(--surface,var(--bg-surface))] hover:bg-[color:var(--surface2,var(--bg-card))] text-ink-300 px-2.5 py-1.5 rounded-xl border border-[color:var(--line-2,var(--border-dim))] transition-colors"
                 >
-                  <span className="min-w-0 text-[9.5px] font-bold uppercase tracking-wider leading-tight">
+                  <span className="min-w-0 text-[10.5px] font-bold uppercase tracking-wider leading-tight">
                     Değerlendirme Başlıkları
                   </span>
                   <span className="flex items-center gap-1.5 flex-shrink-0">
-                    <span className="text-[9px] font-mono tabular-nums text-ink-400">
+                    <span className="text-[10.5px] font-mono tabular-nums text-ink-400">
                       {item.reviewTags!.length}
                     </span>
                     <ChevronDown
@@ -1563,7 +1553,7 @@ function MovieHistoryCard({
                 </button>
                 <div className={`${showTags ? 'flex' : 'hidden'} sm:flex mt-2 flex-wrap items-center gap-1`}>
                   {item.reviewTags!.map((tag) => (
-                    <span key={tag} className="text-[9px] sm:text-xs font-bold uppercase tracking-wider bg-[color:var(--blob-1,var(--color-1))] text-[color:var(--red-hi,var(--color-1))] border border-[color:var(--red, var(--color-1, #e8384f))]/30 px-1.5 sm:px-2 py-0.5 rounded-lg">
+                    <span key={tag} className="text-[10.5px] sm:text-xs font-bold uppercase tracking-wider bg-[color:var(--blob-1,var(--color-1))] text-[color:var(--red-hi,var(--color-1))] border border-[color:var(--red, var(--color-1, #e8384f))]/30 px-1.5 sm:px-2 py-0.5 rounded-lg">
                       {tag}
                     </span>
                   ))}
@@ -1578,13 +1568,13 @@ function MovieHistoryCard({
                   type="button"
                   onClick={() => setShowCrit((v) => !v)}
                   aria-expanded={showCrit}
-                  className="sm:hidden mt-2 w-full flex items-center justify-between gap-2 text-left bg-[color:var(--surface,var(--bg-surface))] hover:bg-[color:var(--surface2,var(--bg-card))] text-ink-300 px-2.5 py-1.5 rounded-xl border border-[color:var(--line-2,var(--border-dim))] transition-colors"
+                  className="sm:hidden mt-2 w-full min-h-10 flex items-center justify-between gap-2 text-left bg-[color:var(--surface,var(--bg-surface))] hover:bg-[color:var(--surface2,var(--bg-card))] text-ink-300 px-2.5 py-1.5 rounded-xl border border-[color:var(--line-2,var(--border-dim))] transition-colors"
                 >
-                  <span className="min-w-0 text-[9.5px] font-bold uppercase tracking-wider leading-tight">
+                  <span className="min-w-0 text-[10.5px] font-bold uppercase tracking-wider leading-tight">
                     Detaylı Kriterler
                   </span>
                   <span className="flex items-center gap-1.5 flex-shrink-0">
-                    <span className="text-[9px] font-mono tabular-nums text-ink-400">
+                    <span className="text-[10.5px] font-mono tabular-nums text-ink-400">
                       {Object.keys(item.detailedRating!).length}
                     </span>
                     <ChevronDown
@@ -1597,7 +1587,7 @@ function MovieHistoryCard({
                   {Object.entries(item.detailedRating!).map(([critId, score]) => {
                     const critName = criteriaList.find((c) => c.id === critId)?.name || critId;
                     return (
-                      <span key={critId} className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-[color:var(--surface,var(--bg-surface))] text-ink-200 px-1.5 sm:px-2 py-0.5 rounded-lg border border-[color:var(--line-2,var(--border-dim))]">
+                      <span key={critId} className="text-[10.5px] sm:text-[10.5px] font-bold uppercase tracking-wider bg-[color:var(--surface,var(--bg-surface))] text-ink-200 px-1.5 sm:px-2 py-0.5 rounded-lg border border-[color:var(--line-2,var(--border-dim))]">
                         {critName}: <strong className="text-[color:var(--red-hi,var(--color-1))] tabular-nums">{score}</strong>
                       </span>
                     );
@@ -1633,19 +1623,6 @@ function MovieHistoryCard({
                   </span>
                 )}
               </div>
-              {isRewatch && previousWatch && (
-                <span
-                  className={`${monoLabel} inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-dashed border-[color:var(--line-2,var(--border-dim))] text-ink-400 bg-transparent`}
-                  title={
-                    previousWatch.watchedAt
-                      ? `Önceki izleme: ${formatDateTime(previousWatch.watchedAt)}`
-                      : 'Önceki izleme'
-                  }
-                >
-                  <Repeat size={10} className="opacity-70" />
-                  Önceki izleme · ★ {roundHalfRating(previousWatch.rating).toFixed(1)}
-                </span>
-              )}
             </div>
           ) : null}
 
@@ -1669,15 +1646,10 @@ function MovieHistoryCard({
                 <Repeat size={13} /> <span>Tekrar İzle</span>
               </button>
             )}
-            {!isSeries && movieData && rewatch && !rewatch.canRewatch && rewatch.lastWatchedAt && (
-              <span className="text-[10px] font-semibold text-ink-400 basis-full text-right">
-                Son izleme {formatDateTime(rewatch.lastWatchedAt)}{rewatch.fromArchive ? ' (arşiv)' : ''}
-              </span>
-            )}
             <button
               type="button"
               onClick={onSelectDetail}
-              title="Künye"
+              title="Künyeyi Gör"
               className="flex items-center gap-1 text-xs font-bold uppercase tracking-wider bg-[color:var(--surface,var(--bg-surface))] hover:bg-[color:var(--surface2,var(--bg-card))] text-ink-300 hover:text-white px-2.5 py-1.5 min-h-11 sm:min-h-0 rounded-xl border border-[color:var(--line-2,var(--border-dim))] transition-colors"
             >
               <Eye size={13} /> <span>Künye</span>

@@ -118,7 +118,7 @@ export function ContractCelebrationOverlay({ contractId, xp, coins, onClose }: P
       `}</style>
 
       <div
-        className="absolute inset-0"
+        className="cco-bg absolute inset-0"
         style={{
           background: `radial-gradient(circle at 50% 46%, ${visual.accent}2e 0%, ${visual.accentSoft}18 28%, rgba(2,6,23,.62) 58%, rgba(2,6,23,.9) 100%)`,
           animation: 'cco-bg 2.8s ease-in-out forwards',

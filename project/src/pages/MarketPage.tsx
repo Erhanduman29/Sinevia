@@ -72,7 +72,7 @@ interface PurchaseTarget {
 
 const TABS: { id: Tab; label: string; icon: typeof ShoppingBag }[] = [
   { id: 'pazar', label: 'Pazar', icon: Store },
-  { id: 'gorevler', label: 'Görevler', icon: ScrollText },
+  { id: 'gorevler', label: 'Kontratlar', icon: ScrollText },
   { id: 'envanter', label: 'Envanter', icon: Package },
   { id: 'cuzdan', label: 'Cüzdan', icon: History },
 ];
@@ -139,7 +139,7 @@ const KIND_LABELS: Record<string, string> = {
   badge: 'Profil Rozeti',
   collectible: 'Koleksiyon Kartı',
   utility: 'İşlevsel İtem',
-  contract: 'Pazar Kontratı',
+  contract: 'Sezon Kontratı',
   background: 'Profil Arka Planı',
   nameEffect: 'İsim Efekti',
   perk: 'Kalıcı Gelişim',
@@ -147,16 +147,16 @@ const KIND_LABELS: Record<string, string> = {
 
 const EFFECT_LABELS: Record<string, string> = {
   streak_shield: 'Seri koruması',
-  contract_reroll: 'Görev yenileme',
+  contract_reroll: 'Kontrat yenileme',
   double_reward: 'Çifte coin ödülü',
   market_coupon: '%20 indirim',
-  contract_extension: 'Görev süresi uzatma',
+  contract_extension: 'Kontrat süresi uzatma',
   penalty_waiver: 'Ceza affı',
-  single_reroll: 'Günlük görev yenileme',
-  selective_reroll: 'Haftalık görev yenileme',
-  contract_pin: 'Görev sabitleme',
-  xp_boost: 'Görev XP ×1,5',
-  contract_insurance: '%50 görev iadesi',
+  single_reroll: 'Günlük kontrat yenileme',
+  selective_reroll: 'Haftalık kontrat yenileme',
+  contract_pin: 'Kontrat sabitleme',
+  xp_boost: 'Kontrat XP ×1,5',
+  contract_insurance: '%50 kontrat iadesi',
   streak_freeze: '7 günlük seri dondurma',
   collectible_unlock: 'Koleksiyon kartı açma',
   discovery_ticket: 'Keşif önerisi + XP',
@@ -411,7 +411,7 @@ export default function MarketPage() {
     if (isSoldOut(target)) {
       showToast(
         target.contract
-          ? 'Bu görev bu hafta için tükendi. Haftaya yeniden satın alabilirsin.'
+          ? 'Bu kontrat bu hafta için tükendi. Haftaya yeniden satın alabilirsin.'
           : target.item?.weeklyLimit
             ? 'Bu ürünün haftalık alım limiti doldu. Haftaya tekrar alabilirsin.'
             : 'Bu ürün zaten envanterinde.',
@@ -420,7 +420,7 @@ export default function MarketPage() {
       return;
     }
     if (!canAfford) {
-      showToast('Yetersiz SineCoin. Görev ve başarımlardan coin kazanabilirsin.', 'error');
+      showToast('Yetersiz SineCoin. Kontrat ve başarımlardan coin kazanabilirsin.', 'error');
       return;
     }
     const consumable = target.kind === 'utility' || target.kind === 'contract';
@@ -548,7 +548,7 @@ export default function MarketPage() {
         (a, b) => rank[b.rarity] - rank[a.rarity],
       )[0];
       if (!best) {
-        showToast('Sabitlenecek bir görev bulunamadı.', 'info');
+        showToast('Sabitlenecek bir kontrat bulunamadı.', 'info');
         return;
       }
       pinContract(best.id, weekKey(nextWeekStart()));
@@ -608,19 +608,19 @@ export default function MarketPage() {
                               className="relative h-11 w-11 sm:h-16 sm:w-16"
                             />
                           </div>
-                          <p className="line-clamp-2 min-h-[22px] text-center text-[9px] font-black leading-tight text-white sm:min-h-[28px] sm:text-[11px]">
+                          <p className="line-clamp-2 min-h-[22px] text-center text-[10.5px] font-black leading-tight text-white sm:min-h-[28px] sm:text-[11px]">
                             {contract.title}
                           </p>
-                          <p className="text-center text-[9px] font-bold uppercase tracking-wide text-ink-400 sm:text-[9px]">
+                          <p className="text-center text-[10.5px] font-bold uppercase tracking-wide text-ink-400 sm:text-[10.5px]">
                             {style.label} · {entry.quantity}x
                           </p>
-                          <p className="mt-1 line-clamp-2 text-center text-[9px] leading-tight text-ink-300 sm:text-[9px]">
+                          <p className="mt-1 line-clamp-2 text-center text-[10.5px] leading-tight text-ink-300 sm:text-[10.5px]">
                             {contract.description}
                           </p>
                           <button
                             onClick={(e) => { e.stopPropagation(); activateContract(contract.id); }}
                             disabled={Boolean(activeContract)}
-                            className="mt-1 w-full rounded-md bg-gradient-to-r from-gold-400 to-amber-500 px-1 py-1 text-[9px] font-black text-ink-950 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 sm:rounded-lg sm:py-1.5 sm:text-[10px]"
+                            className="mt-1 inline-flex min-h-[40px] w-full items-center justify-center rounded-md bg-gradient-to-r from-gold-400 to-amber-500 px-1 py-1 text-[10.5px] font-black text-ink-950 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-0 sm:rounded-lg sm:py-1.5 sm:text-[10.5px]"
                           >
                             {activeContract ? 'Dolu' : 'Başlat'}
                           </button>
@@ -672,19 +672,19 @@ export default function MarketPage() {
                             </span>
                           )}
                         </div>
-                        <p className="line-clamp-2 min-h-[22px] text-center text-[9px] font-black leading-tight text-white sm:min-h-[28px] sm:text-[11px]">
+                        <p className="line-clamp-2 min-h-[22px] text-center text-[10.5px] font-black leading-tight text-white sm:min-h-[28px] sm:text-[11px]">
                           {item.name}
                         </p>
-                        <p className="text-center text-[9px] font-bold uppercase tracking-wide text-ink-400 sm:text-[9px]">
+                        <p className="text-center text-[10.5px] font-bold uppercase tracking-wide text-ink-400 sm:text-[10.5px]">
                           {style.label} · {entry.quantity}x
                         </p>
-                        <p className="mt-1 line-clamp-2 text-center text-[9px] leading-tight text-ink-300 sm:text-[9px]">
+                        <p className="mt-1 line-clamp-2 text-center text-[10.5px] leading-tight text-ink-300 sm:text-[10.5px]">
                           {item.description}
                         </p>
                         {canEquip ? (
                           <button
                             onClick={(e) => { e.stopPropagation(); handleEquip(item); }}
-                            className={`mt-1 w-full rounded-md px-1 py-1 text-[9px] font-black transition sm:rounded-lg sm:py-1.5 sm:text-[10px] ${
+                            className={`mt-1 inline-flex min-h-[40px] w-full items-center justify-center rounded-md px-1 py-1 text-[10.5px] font-black transition sm:min-h-0 sm:rounded-lg sm:py-1.5 sm:text-[10.5px] ${
                               isEquipped
                                 ? 'border border-emerald-400/50 bg-emerald-500/15 text-emerald-200'
                                 : 'border border-white/15 bg-white/5 text-white hover:bg-white/10'
@@ -695,16 +695,16 @@ export default function MarketPage() {
                         ) : item.kind === 'utility' && item.effect ? (
                           <button
                             onClick={(e) => { e.stopPropagation(); handleUse(item); }}
-                            className="mt-1 w-full rounded-md bg-gradient-to-r from-azure-500 to-cyan-500 px-1 py-1 text-[9px] font-black text-white shadow transition hover:brightness-110 sm:rounded-lg sm:py-1.5 sm:text-[10px]"
+                            className="mt-1 inline-flex min-h-[40px] w-full items-center justify-center rounded-md bg-gradient-to-r from-azure-500 to-cyan-500 px-1 py-1 text-[10.5px] font-black text-white shadow transition hover:brightness-110 sm:min-h-0 sm:rounded-lg sm:py-1.5 sm:text-[10.5px]"
                           >
                             Kullan
                           </button>
                         ) : item.kind === 'perk' ? (
-                          <span className="mt-1 w-full rounded-md border border-emerald-400/30 bg-emerald-500/10 px-1 py-1 text-center text-[9px] font-black text-emerald-300 sm:rounded-lg sm:py-1.5 sm:text-[10px]">
+                          <span className="mt-1 w-full rounded-md border border-emerald-400/30 bg-emerald-500/10 px-1 py-1 text-center text-[10.5px] font-black text-emerald-300 sm:rounded-lg sm:py-1.5 sm:text-[10.5px]">
                             Kalıcı
                           </span>
                         ) : (
-                          <span className="mt-1 w-full rounded-md border border-white/10 bg-white/5 px-1 py-1 text-center text-[9px] font-black text-ink-400 sm:rounded-lg sm:py-1.5 sm:text-[10px]">
+                          <span className="mt-1 w-full rounded-md border border-white/10 bg-white/5 px-1 py-1 text-center text-[10.5px] font-black text-ink-400 sm:rounded-lg sm:py-1.5 sm:text-[10.5px]">
                             Koleksiyon
                           </span>
                         )}
@@ -729,7 +729,7 @@ export default function MarketPage() {
               SineCoin ile Tanış
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-300">
-              Başarımların ve tamamladığın görevler artık SineCoin kazandırıyor. Birikimin hesabına
+              Başarımların ve tamamladığın kontratlar artık SineCoin kazandırıyor. Birikimin hesabına
               eklendi. Pazarda özel kozmetikler, koleksiyon kartları ve zamanlı kontratlar seni
               bekliyor.
             </p>
@@ -757,7 +757,7 @@ export default function MarketPage() {
         <PageHeader
           icon={<Store size={20} strokeWidth={2.4} />}
           title="Pazar"
-          subtitle="Kozmetik, güçlendirme ve görev tekliflerini SineCoin ile aç."
+          subtitle="Kozmetik, güçlendirme ve sezon kontratlarını SineCoin ile aç."
           tone="gold"
           actions={
             <>
@@ -765,7 +765,7 @@ export default function MarketPage() {
                 <CoinPill amount={coins} size="md" onClick={() => setTab('cuzdan')} />
               </span>
               {couponActive ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold text-emerald-300 sm:text-[11px]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1 text-[10.5px] font-bold text-emerald-300 sm:text-[11px]">
                   <Tag className="h-3 w-3" /> %20 Kupon Aktif
                 </span>
               ) : (
@@ -811,11 +811,11 @@ export default function MarketPage() {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-black uppercase tracking-[0.22em] text-gold-300">
-                    Aktif Pazar Kontratı
+                  <span className="text-[10.5px] font-black uppercase tracking-[0.22em] text-gold-300">
+                    Aktif Sezon Kontratı
                   </span>
                   <span
-                    className={`rounded-full border px-2 py-0.5 text-[9px] font-black uppercase tracking-widest ${CONTRACT_RARITY_STYLES[activeDef.rarity].badgeBg}`}
+                    className={`rounded-full border px-2 py-0.5 text-[10.5px] font-black uppercase tracking-widest ${CONTRACT_RARITY_STYLES[activeDef.rarity].badgeBg}`}
                   >
                     {CONTRACT_RARITY_STYLES[activeDef.rarity].label}
                   </span>
@@ -892,7 +892,7 @@ export default function MarketPage() {
             <>
               <GridSection
                 title="İşlevsel İtemler"
-                subtitle="Görev, seri ve XP akışını doğrudan etkileyen güçlendirmeler."
+                subtitle="Kontrat, seri ve XP akışını doğrudan etkileyen güçlendirmeler."
               >
                 {MARKET_ITEMS.filter((item) => item.kind === 'utility').map(renderItemCard)}
               </GridSection>
@@ -974,7 +974,7 @@ export default function MarketPage() {
           <div className="rounded-2xl border border-white/10 bg-ink-900/60 p-4 sm:p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-lg font-black text-white sm:text-xl">Görev Panosu</h2>
+                <h2 className="text-lg font-black text-white sm:text-xl">Sezon Kontratları</h2>
                 <p className="mt-0.5 text-[11px] text-ink-400 sm:text-xs">
                   {weekLabel} dönemi · Sonraki yenilenme: {nextWeek}
                 </p>
@@ -982,14 +982,14 @@ export default function MarketPage() {
               <button
                 onClick={() => {
                   if (inventoryQuantity(market, 'util_contract_reroll') <= 0) {
-                    showToast('Görev yenileme jetonun yok. Pazar → İşlevsel bölümünden alabilirsin.', 'info');
+                    showToast('Kontrat yenileme jetonun yok. Pazar → İşlevsel bölümünden alabilirsin.', 'info');
                     return;
                   }
-                  activateItem('util_contract_reroll', 'contract_reroll', 'Görev yenileme');
+                  activateItem('util_contract_reroll', 'contract_reroll', 'Kontrat yenileme');
                 }}
                 className="inline-flex items-center gap-2 rounded-xl border border-gold-500/30 bg-gold-500/10 px-4 py-2.5 text-xs font-black text-gold-200 transition hover:border-gold-400/60 hover:bg-gold-500/20"
               >
-                <RefreshCw className="h-3.5 w-3.5" /> Görevleri Yenile (
+                <RefreshCw className="h-3.5 w-3.5" /> Kontratları Yenile (
                 {inventoryQuantity(market, 'util_contract_reroll')})
               </button>
             </div>
@@ -1005,7 +1005,7 @@ export default function MarketPage() {
                   key={entry.label}
                   className="rounded-xl border border-white/10 bg-ink-950/55 px-3 py-2.5"
                 >
-                  <p className="text-[9px] font-black uppercase tracking-widest text-ink-500">
+                  <p className="text-[10.5px] font-black uppercase tracking-widest text-ink-500">
                     {entry.label}
                   </p>
                   <p className="mt-0.5 text-sm font-black tabular-nums text-white">{entry.value}</p>
@@ -1014,7 +1014,7 @@ export default function MarketPage() {
             </div>
 
             <p className="mt-3 rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-3 py-2 text-[11px] font-bold leading-relaxed text-emerald-200">
-              Her gün ilk günlük görev ücretsizdir; XP verir, coin iadesi yoktur.
+              Her gün ilk günlük kontrat ücretsizdir; XP verir, coin iadesi yoktur.
               {freeDailyAvailable
                 ? ` Bugün ${freeDailyLimit - freeDailyUsed} ücretsiz başlatma hakkın var.`
                 : ' Bugünkü ücretsiz başlatma hakkın kullanıldı.'}
@@ -1022,7 +1022,7 @@ export default function MarketPage() {
           </div>
 
           <ContractGroup
-            title="Günlük Görevler"
+            title="Günlük Kontratlar"
             contracts={offers.daily}
             onBuy={openContract}
             onFreeStart={(contract) => activateContract(contract.id)}
@@ -1033,7 +1033,7 @@ export default function MarketPage() {
           />
 
           <ContractGroup
-            title="Haftalık Görevler"
+            title="Haftalık Kontratlar"
             contracts={offers.weekly}
             onBuy={openContract}
             onFreeStart={(contract) => activateContract(contract.id)}
@@ -1061,7 +1061,7 @@ export default function MarketPage() {
           ) : (
              <>
             {sortedInventory.some((e) => parseContractItemId(e.itemId)) && (
-              <h3 className="mt-4 text-sm font-black uppercase tracking-widest text-gold-300">Görevler (Pazar)</h3>
+              <h3 className="mt-4 text-sm font-black uppercase tracking-widest text-gold-300">Kontratlar</h3>
             )}
             {sortedInventory.some((e) => parseContractItemId(e.itemId)) && (
               <div className="mt-2 grid grid-cols-3 gap-1.5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-5 xl:grid-cols-6">
@@ -1089,7 +1089,7 @@ export default function MarketPage() {
               <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-gold-400/20 blur-2xl" />
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#FCD34D] sm:text-[11px] sm:tracking-[0.25em]">
+                  <p className="text-[10.5px] font-black uppercase tracking-[0.2em] text-[#FCD34D] sm:text-[11px] sm:tracking-[0.25em]">
                     SineCoin Hazinesi
                   </p>
                   <p className="mt-2 break-words text-3xl font-black tabular-nums text-white sm:text-4xl">
@@ -1100,7 +1100,7 @@ export default function MarketPage() {
                 <SineCoinIcon className="h-10 w-10 shrink-0 drop-shadow-[0_0_24px_rgba(245,158,11,0.65)] sm:h-16 sm:w-16" />
               </div>
               <p className="mt-3 text-xs text-ink-300">
-                Başarımlar, koleksiyon hedefleri ve zamanlı pazar kontratlarıyla kazanılır.
+                Başarımlar, koleksiyon hedefleri ve zamanlı sezon kontratlarıyla kazanılır.
               </p>
             </div>
 
@@ -1138,7 +1138,7 @@ export default function MarketPage() {
 
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 <div className="rounded-2xl border border-gold-400/25 bg-gold-500/10 p-3.5">
-                  <p className="text-[9px] font-black uppercase tracking-widest text-amber-300/80">
+                  <p className="text-[10.5px] font-black uppercase tracking-widest text-amber-300/80">
                     Günlük seri
                   </p>
                   <p className="mt-1 text-lg font-black text-white">
@@ -1149,7 +1149,7 @@ export default function MarketPage() {
                   </p>
                 </div>
                 <div className="rounded-2xl border border-azure-400/25 bg-azure-500/10 p-3.5">
-                  <p className="text-[9px] font-black uppercase tracking-widest text-azure-300/80">
+                  <p className="text-[10.5px] font-black uppercase tracking-widest text-azure-300/80">
                     Bu hafta pazar
                   </p>
                   <p className="mt-1 text-lg font-black text-white">
@@ -1162,7 +1162,7 @@ export default function MarketPage() {
               </div>
 
               <p className="mt-3 rounded-xl border border-white/5 bg-ink-950/70 px-3 py-2.5 text-[11px] leading-relaxed text-ink-400">
-                Her gün ilk günlük görev ücretsiz. Görev fiyatı kadar XP kazandırır; tamamlanınca
+                Her gün ilk günlük kontrat ücretsiz. Kontrat fiyatı kadar XP kazandırır; tamamlanınca
                 fiyatın %12’si kadar coin iadesi verir.
               </p>
             </div>
@@ -1191,7 +1191,7 @@ export default function MarketPage() {
                       <p className="truncate text-[11px] font-bold text-ink-100 sm:text-xs">
                         {tx.label}
                       </p>
-                      <p className="text-[10px] text-ink-500">
+                      <p className="text-[10.5px] text-ink-500">
                         {new Date(tx.createdAt).toLocaleDateString('tr-TR')}
                       </p>
                     </div>
@@ -1210,7 +1210,7 @@ export default function MarketPage() {
         </section>
       )}
 
-      {/* Tamamlanan Görev Teklifleri Özeti */}
+      {/* Tamamlanan Kontratlar Özeti */}
       {tab === 'gorevler' && contractHistory.length > 0 && (
         <section className="mt-6 rounded-3xl border border-emerald-500/25 bg-emerald-500/5 p-5">
           <h3 className="flex items-center gap-2 text-sm font-black text-white">
@@ -1250,14 +1250,14 @@ export default function MarketPage() {
               type="button"
               onClick={() => setTarget(null)}
               aria-label="Kapat"
-              className="absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-ink-950/70 text-ink-300 backdrop-blur transition hover:bg-white/10 hover:text-white"
+              className="absolute right-2.5 top-2.5 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-ink-950/70 text-ink-300 backdrop-blur transition hover:bg-white/10 hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
 
-            <div className="flex-1 overflow-y-auto overscroll-contain px-1">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-0.5">
             {/* Sahne: büyük 3D ikon + nadirlik ışıltısı */}
-            <div className="relative flex h-44 items-center justify-center overflow-hidden pt-2 sm:h-48">
+            <div className="relative flex h-32 items-center justify-center overflow-hidden pt-1 sm:h-48">
               <div
                 className={`pointer-events-none absolute h-40 w-40 rounded-full bg-gradient-radial ${CONTRACT_RARITY_STYLES[target.rarity].glow} opacity-80 blur-2xl`}
               />
@@ -1270,24 +1270,24 @@ export default function MarketPage() {
               {target.contract ? (
                 <ContractArtwork
                   contract={target.contract}
-                  className="relative z-10 h-32 w-32 drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)] sm:h-36 sm:w-36"
+                  className="relative z-10 h-24 w-24 drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)] sm:h-36 sm:w-36"
                 />
               ) : target.item ? (
                 <MarketArtwork
                   item={target.item}
-                  className="relative z-10 h-32 w-32 drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)] sm:h-36 sm:w-36"
+                  className="relative z-10 h-24 w-24 drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)] sm:h-36 sm:w-36"
                 />
               ) : null}
             </div>
 
-            <div className="px-5 text-center sm:px-6">
+            <div className="px-4 text-center sm:px-6">
               <span
-                className={`inline-block rounded-full border px-2.5 py-0.5 text-[9px] font-black uppercase tracking-widest ${CONTRACT_RARITY_STYLES[target.rarity].badgeBg}`}
+                className={`inline-block rounded-full border px-2.5 py-0.5 text-[10.5px] font-black uppercase tracking-widest ${CONTRACT_RARITY_STYLES[target.rarity].badgeBg}`}
               >
                 {CONTRACT_RARITY_STYLES[target.rarity].label} ·{' '}
                 {KIND_LABELS[target.kind] || target.kind}
               </span>
-              <h3 className="mt-2 text-xl font-black leading-tight text-white sm:text-2xl">
+              <h3 className="mt-1.5 text-lg font-black leading-tight text-white sm:text-2xl">
                 {target.name}
               </h3>
               <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-ink-300 sm:text-sm">
@@ -1296,23 +1296,23 @@ export default function MarketPage() {
             </div>
 
             {target.contract ? (
-              <div className="mx-5 mt-5 grid grid-cols-2 gap-2.5 sm:mx-6">
+              <div className="mx-4 mt-3 grid grid-cols-2 gap-2 sm:mx-6 sm:mt-5 sm:gap-2.5">
                 <div className="rounded-xl border border-white/10 bg-ink-950/60 px-3 py-2.5 text-left">
-                  <p className="text-[9px] font-black uppercase tracking-widest text-ink-500">Süre</p>
+                  <p className="text-[10.5px] font-black uppercase tracking-widest text-ink-500">Süre</p>
                   <p className="mt-0.5 text-sm font-black text-white">
                     {target.contract.durationHours === 24 ? '24 Saat' : '7 Gün'}
                   </p>
                 </div>
                 <div className="rounded-xl border border-white/10 bg-ink-950/60 px-3 py-2.5 text-left">
-                  <p className="text-[9px] font-black uppercase tracking-widest text-ink-500">
-                    Görev Tipi
+                  <p className="text-[10.5px] font-black uppercase tracking-widest text-ink-500">
+                    Kontrat Tipi
                   </p>
                   <p className="mt-0.5 text-sm font-black text-white">
                     {target.contract.type === 'daily' ? 'Günlük' : 'Haftalık'}
                   </p>
                 </div>
                 <div className="rounded-xl border border-azure-400/25 bg-azure-500/10 px-3 py-2.5 text-left">
-                  <p className="text-[9px] font-black uppercase tracking-widest text-azure-300/70">
+                  <p className="text-[10.5px] font-black uppercase tracking-widest text-azure-300/70">
                     XP Ödülü
                   </p>
                   <p className="mt-0.5 text-sm font-black text-azure-200">
@@ -1320,7 +1320,7 @@ export default function MarketPage() {
                   </p>
                 </div>
                 <div className="rounded-xl border border-gold-400/25 bg-gold-500/10 px-3 py-2.5 text-left">
-                  <p className="text-[9px] font-black uppercase tracking-widest text-amber-300/70">
+                  <p className="text-[10.5px] font-black uppercase tracking-widest text-amber-300/70">
                     Coin İadesi (%12)
                   </p>
                   <p className="mt-0.5 inline-flex items-center gap-1 text-sm font-black text-amber-200">
@@ -1328,27 +1328,27 @@ export default function MarketPage() {
                   </p>
                 </div>
                 <div className="col-span-2 rounded-xl border border-white/10 bg-ink-950/60 px-3 py-2.5 text-left">
-                  <p className="text-[9px] font-black uppercase tracking-widest text-ink-500">Hedef</p>
+                  <p className="text-[10.5px] font-black uppercase tracking-widest text-ink-500">Hedef</p>
                   <p className="mt-0.5 text-sm font-bold text-white">
                     {target.contract.requirements
                       .map((req) => `${req.target} ${METRIC_LABELS[req.metric]}`)
                       .join(' + ')}
                   </p>
                 </div>
-                <p className="col-span-2 text-center text-[10px] font-bold text-rose-300/80">
+                <p className="col-span-2 text-center text-[10.5px] font-bold text-rose-300/80">
                   Süre dolarsa −{CONTRACT_FAILURE_PENALTY[target.contract.rarity]} SC ceza uygulanır.
                 </p>
               </div>
             ) : (
-              <div className="mx-5 mt-5 grid grid-cols-2 gap-2.5 sm:mx-6">
+              <div className="mx-4 mt-3 grid grid-cols-2 gap-2 sm:mx-6 sm:mt-5 sm:gap-2.5">
                 <div className="rounded-xl border border-white/10 bg-ink-950/60 px-3 py-2.5 text-left">
-                  <p className="text-[9px] font-black uppercase tracking-widest text-ink-500">Tür</p>
+                  <p className="text-[10.5px] font-black uppercase tracking-widest text-ink-500">Tür</p>
                   <p className="mt-0.5 text-sm font-black text-white">
                     {KIND_LABELS[target.kind] || target.kind}
                   </p>
                 </div>
                 <div className="rounded-xl border border-white/10 bg-ink-950/60 px-3 py-2.5 text-left">
-                  <p className="text-[9px] font-black uppercase tracking-widest text-ink-500">
+                  <p className="text-[10.5px] font-black uppercase tracking-widest text-ink-500">
                     Nadirlik
                   </p>
                   <p className="mt-0.5 text-sm font-black text-white">
@@ -1356,7 +1356,7 @@ export default function MarketPage() {
                   </p>
                 </div>
                 <div className="col-span-2 rounded-xl border border-white/10 bg-ink-950/60 px-3 py-2.5 text-left">
-                  <p className="text-[9px] font-black uppercase tracking-widest text-ink-500">
+                  <p className="text-[10.5px] font-black uppercase tracking-widest text-ink-500">
                     Kullanım
                   </p>
                   <p className="mt-0.5 text-sm font-bold text-white">
@@ -1369,7 +1369,7 @@ export default function MarketPage() {
                 </div>
                 {targetWeeklyLimit && (
                   <div className="col-span-2 rounded-xl border border-azure-400/25 bg-azure-500/10 px-3 py-2.5 text-left">
-                    <p className="text-[9px] font-black uppercase tracking-widest text-azure-300">
+                    <p className="text-[10.5px] font-black uppercase tracking-widest text-azure-300">
                       Haftalık Alım Limiti
                     </p>
                     <p className="mt-0.5 text-sm font-bold text-white">
@@ -1388,7 +1388,7 @@ export default function MarketPage() {
                 <span className="text-xs font-medium text-ink-400">Fiyat</span>
                 <div className="text-right">
                   {couponActive && (
-                    <p className="text-[10px] font-bold text-ink-500 line-through">
+                    <p className="text-[10.5px] font-bold text-ink-500 line-through">
                       {formatCoins(basePrice)} SC
                     </p>
                   )}
@@ -1398,7 +1398,7 @@ export default function MarketPage() {
                     }`}
                   >
                     <SineCoinIcon className="h-4 w-4" /> {formatCoins(finalPrice)}
-                    <span className="text-[10px] font-black text-ink-400">SC</span>
+                    <span className="text-[10.5px] font-black text-ink-400">SC</span>
                   </p>
                 </div>
               </div>
@@ -1413,18 +1413,18 @@ export default function MarketPage() {
                 </span>
               </div>
               {couponActive && (
-                <p className="mt-2 text-[10px] font-bold text-emerald-300">
+                <p className="mt-2 text-[10.5px] font-bold text-emerald-300">
                   %20 Pazar kuponu uygulandı.
                 </p>
               )}
               {couponActive && basePrice < 2750 && (
-                <p className="mt-1 text-[10px] font-bold text-amber-300">
+                <p className="mt-1 text-[10.5px] font-bold text-amber-300">
                   Kupon 550 SC; bu alışverişte indirim {formatCoins(basePrice - finalPrice)} SC.
                   Kuponu 2.750 SC üzeri bir alışverişte kullanmak daha avantajlı.
                 </p>
               )}
               {target.contract && (
-                <p className="mt-2 rounded-lg border border-azure-400/20 bg-azure-500/10 px-2.5 py-2 text-[10px] font-bold leading-relaxed text-azure-200">
+                <p className="mt-2 rounded-lg border border-azure-400/20 bg-azure-500/10 px-2.5 py-2 text-[10.5px] font-bold leading-relaxed text-azure-200">
                   Bu bedel kadar XP kazanırsın. Tamamlanınca fiyatın %12’si coin olarak geri döner.
                 </p>
               )}
@@ -1433,7 +1433,7 @@ export default function MarketPage() {
             {targetSoldOut ? (
               <p className="mx-5 mt-2.5 flex items-center justify-center gap-1.5 rounded-xl border border-rose-400/25 bg-rose-500/10 px-3 py-2 text-center text-[11px] font-bold text-rose-300 sm:mx-6">
                 {target.contract
-                  ? 'Bu görev bu hafta için tükendi. Haftaya yeniden satın alabilirsin.'
+                  ? 'Bu kontrat bu hafta için tükendi. Haftaya yeniden satın alabilirsin.'
                   : targetWeeklyLimit
                     ? 'Bu ürünün haftalık alım limiti doldu. Haftaya tekrar alabilirsin.'
                     : 'Bu ürün zaten envanterinde.'}
@@ -1489,8 +1489,8 @@ export default function MarketPage() {
         >
           <div className="mb-4 flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-widest text-ink-500">
-                {detailEntry.kind === 'contract' ? 'Görev Teklifi' : 'Envanter Eşyası'}
+              <p className="text-[10.5px] font-black uppercase tracking-widest text-ink-500">
+                {detailEntry.kind === 'contract' ? 'Sezon Kontratı' : 'Envanter Eşyası'}
               </p>
               <h3 className="mt-1 text-lg font-black text-white">
                 {detailEntry.kind === 'contract' ? detailEntry.contract.title : detailEntry.item.name}
@@ -1528,7 +1528,7 @@ export default function MarketPage() {
               disabled={Boolean(activeContract)}
               className="w-full rounded-xl bg-gradient-to-r from-gold-400 to-amber-500 px-4 py-3 text-sm font-black text-ink-950 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {activeContract ? 'Aktif görev var' : 'Görevi Başlat'}
+              {activeContract ? 'Aktif kontrat var' : 'Kontratı Başlat'}
             </button>
           ) : detailEntry.item.kind === 'utility' && detailEntry.item.effect ? (
             <button
@@ -1617,8 +1617,8 @@ function ContractGroup({
         <h3 className="text-base font-black uppercase tracking-tight text-white sm:text-lg">
           {title}
         </h3>
-        <span className="rounded-full border border-gold-500/30 bg-gold-500/10 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-widest text-[#FDE68A]">
-          {contracts.length} Görev
+        <span className="rounded-full border border-gold-500/30 bg-gold-500/10 px-2.5 py-0.5 text-[10.5px] font-black uppercase tracking-widest text-[#FDE68A]">
+          {contracts.length} Kontrat
         </span>
       </div>
       <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
@@ -1683,14 +1683,14 @@ function ContractCard({
       />
 
       {canStartFree && (
-        <span className="absolute left-2 top-2 z-20 rounded-full border border-emerald-400/50 bg-emerald-500/20 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-emerald-200 sm:left-3 sm:top-3 sm:text-[9px]">
+        <span className="absolute left-2 top-2 z-20 rounded-full border border-emerald-400/50 bg-emerald-500/20 px-2 py-0.5 text-[10.5px] font-black uppercase tracking-widest text-emerald-200 sm:left-3 sm:top-3 sm:text-[10.5px]">
           Ücretsiz
         </span>
       )}
 
       {soldOut && (
         <div className="pointer-events-none absolute inset-x-0 top-10 z-20 flex -translate-y-1/2 justify-center sm:top-16">
-          <span className="rotate-[-10deg] rounded-md border-2 border-rose-400/60 bg-ink-950/90 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] text-rose-200 shadow-[0_6px_18px_rgba(0,0,0,0.55)] sm:px-3 sm:py-1 sm:text-xs">
+          <span className="rotate-[-10deg] rounded-md border-2 border-rose-400/60 bg-ink-950/90 px-2 py-0.5 text-[10.5px] font-black uppercase tracking-[0.18em] text-rose-200 shadow-[0_6px_18px_rgba(0,0,0,0.55)] sm:px-3 sm:py-1 sm:text-xs">
             Tükendi
           </span>
         </div>
@@ -1710,17 +1710,17 @@ function ContractCard({
         {contract.title}
       </h3>
 
-      <p className="mt-0.5 line-clamp-2 min-h-[24px] text-center text-[9px] leading-tight text-ink-300 sm:mt-1.5 sm:min-h-[32px] sm:text-[11px] sm:leading-snug">
+      <p className="mt-0.5 line-clamp-2 min-h-[24px] text-center text-[10.5px] leading-tight text-ink-300 sm:mt-1.5 sm:min-h-[32px] sm:text-[11px] sm:leading-snug">
         {contract.description}
       </p>
 
-      <p className="mt-0.5 text-center text-[9px] font-bold text-emerald-300/80 sm:text-[10px]">
+      <p className="mt-0.5 text-center text-[10.5px] font-bold text-emerald-300/80 sm:text-[10.5px]">
         +{formatCoins(contract.xpReward)} XP · +{formatCoins(contract.coinReward)} SC iade
       </p>
 
       <div className="mt-auto flex items-center justify-between gap-1.5 border-t border-white/5 pt-2 sm:gap-2 sm:pt-3">
         <span
-          className={`inline-flex items-center gap-0.5 text-[10px] font-black tabular-nums sm:gap-1 sm:text-sm ${
+          className={`inline-flex items-center gap-0.5 text-[10.5px] font-black tabular-nums sm:gap-1 sm:text-sm ${
             soldOut
               ? 'text-ink-500 line-through'
               : canStartFree
@@ -1747,7 +1747,7 @@ function ContractCard({
             event.stopPropagation();
             primaryAction();
           }}
-          className={`rounded-md px-1.5 py-1 text-[9px] font-black leading-none transition sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-[11px] ${
+          className={`inline-flex min-h-[40px] items-center justify-center rounded-md px-1.5 py-1 text-[10.5px] font-black leading-none transition sm:min-h-0 sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-[11px] ${
             soldOut
               ? 'cursor-default border border-rose-400/30 bg-rose-500/10 text-rose-300'
               : canStartFree
@@ -1821,7 +1821,7 @@ function ItemCard({
 
       {item.weeklyLimit && (
         <span
-          className={`absolute right-1 top-1 z-20 rounded-full border px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide sm:right-2 sm:top-2 sm:text-[9px] ${
+          className={`absolute right-1 top-1 z-20 rounded-full border px-1.5 py-0.5 text-[10.5px] font-black uppercase tracking-wide sm:right-2 sm:top-2 sm:text-[10.5px] ${
             limitReached
               ? 'border-rose-400/50 bg-rose-500/20 text-rose-200'
               : 'border-azure-400/40 bg-azure-500/15 text-azure-200'
@@ -1833,7 +1833,7 @@ function ItemCard({
 
       {soldOut && (
         <div className="pointer-events-none absolute inset-x-0 top-8 z-20 flex -translate-y-1/2 justify-center sm:top-16">
-          <span className="rotate-[-10deg] rounded-md border-2 border-rose-400/60 bg-ink-950/90 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] text-rose-200 shadow-[0_6px_18px_rgba(0,0,0,0.55)] sm:px-3 sm:py-1 sm:text-xs">
+          <span className="rotate-[-10deg] rounded-md border-2 border-rose-400/60 bg-ink-950/90 px-2 py-0.5 text-[10.5px] font-black uppercase tracking-[0.18em] text-rose-200 shadow-[0_6px_18px_rgba(0,0,0,0.55)] sm:px-3 sm:py-1 sm:text-xs">
             Tükendi
           </span>
         </div>
@@ -1849,13 +1849,13 @@ function ItemCard({
         />
       </div>
 
-      <h3 className="mt-1.5 line-clamp-2 min-h-[24px] text-center text-[10px] font-black leading-tight text-white transition-colors group-hover:text-[#FDE68A] sm:mt-2 sm:min-h-0 sm:line-clamp-1 sm:text-sm sm:leading-snug">
+      <h3 className="mt-1.5 line-clamp-2 min-h-[24px] text-center text-[10.5px] font-black leading-tight text-white transition-colors group-hover:text-[#FDE68A] sm:mt-2 sm:min-h-0 sm:line-clamp-1 sm:text-sm sm:leading-snug">
         {item.name}
       </h3>
 
       <div className="mt-auto flex items-center justify-between gap-1 border-t border-white/5 pt-1.5 sm:gap-2 sm:pt-3">
         <span
-          className={`inline-flex items-center gap-0.5 text-[9px] font-black tabular-nums sm:gap-1 sm:text-sm ${
+          className={`inline-flex items-center gap-0.5 text-[10.5px] font-black tabular-nums sm:gap-1 sm:text-sm ${
             soldOut ? 'text-ink-500 line-through' : affordable ? 'text-white' : 'text-rose-400'
           }`}
         >
@@ -1879,7 +1879,7 @@ function ItemCard({
                   ? 'Satın al'
                   : 'Yetersiz bakiye'
           }
-          className={`rounded-md px-1.5 py-1 text-[9px] font-black leading-none transition sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-[11px] ${
+          className={`inline-flex min-h-[40px] items-center justify-center rounded-md px-1.5 py-1 text-[10.5px] font-black leading-none transition sm:min-h-0 sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-[11px] ${
             soldOut
               ? 'cursor-default border border-rose-400/30 bg-rose-500/10 text-rose-300'
               : affordable

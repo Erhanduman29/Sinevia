@@ -120,7 +120,7 @@ export function renderChatMessageBubble({
             <div>
               <div className="flex items-center gap-1.5 mb-1">
                 <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/30">
-                  {item.type === 'series' ? 'Dizi Kartı' : 'Film Kartı'}
+                  {'Künye'}
                 </span>
                 {item.rating && (
                   <span className="text-[10px] font-black text-gold-400 bg-gold-500/10 px-1.5 py-0.5 rounded border border-gold-500/20 flex items-center gap-0.5">
@@ -1014,7 +1014,7 @@ export default function ChatHubModal({
                   <Film size={18} />
                 </div>
                 <div>
-                  <h2 className="text-base sm:text-lg font-black text-white">Sohbette Film / Dizi Kartı Paylaş</h2>
+                  <h2 className="text-base sm:text-lg font-black text-white">Sohbette Künye Paylaş</h2>
                   <p className="text-[11px] text-ink-400">
                     Tıkladığın yapım afişi ve puanıyla birlikte sohbete şık bir kart olarak düşer.
                   </p>
@@ -1064,7 +1064,7 @@ export default function ChatHubModal({
                       )}
                       <div className="absolute inset-0 bg-violet-950/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-2 text-center">
                         <Send size={22} className="text-violet-300 mb-1" />
-                        <span className="text-[10px] font-black uppercase tracking-wider text-white">Kartı Gönder</span>
+                        <span className="text-[10px] font-black uppercase tracking-wider text-white">Künyeyi Gönder</span>
                       </div>
                       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-950 via-ink-950/85 to-transparent p-2 pt-6">
                         <h4 className="text-[10px] font-bold text-white line-clamp-2 leading-tight">{item.title}</h4>
@@ -1225,6 +1225,9 @@ export default function ChatHubModal({
           >
             <button
               onClick={onClose}
+              data-snd="close"
+              aria-label="Kapat"
+              title="Kapat"
               className="fixed top-3 right-3 sm:top-4 sm:right-4 z-[70] text-white bg-ink-900/90 sm:bg-transparent sm:text-ink-400 hover:text-white p-2.5 min-h-11 min-w-11 flex items-center justify-center rounded-hover bg-ink-800 transition-colors shadow-lg sm:shadow-none"
             >
               <X size={18} />
@@ -1236,8 +1239,8 @@ export default function ChatHubModal({
                 hubActiveChat || hubCreateMode ? 'hidden md:flex' : 'flex'
               }`}
             >
-              <div className="p-4 pr-14 sm:pr-4 border-b border-ink-800">
-                <h2 className="text-lg font-black text-white flex items-center gap-2 mb-4">
+              <div className="p-3 pr-14 sm:p-4 border-b border-ink-800">
+                <h2 className="text-base sm:text-lg font-black text-white flex items-center gap-2 mb-3">
                   <MessageCircle className="text-azure-400" /> Mesajlar
                 </h2>
 
@@ -1610,7 +1613,7 @@ export default function ChatHubModal({
                       <button
                         onClick={() => setShowInternalMediaShare(true)}
                         className="p-3 min-h-11 min-w-11 flex items-center justify-center bg-violet-500/15 hover:bg-violet-500/25 text-violet-400 border border-violet-500/30 rounded-2xl transition-colors shrink-0"
-                        title="Film / Dizi Kartı Paylaş"
+                        title="Künye Paylaş"
                       >
                         <Film size={18} />
                       </button>

@@ -58,25 +58,28 @@ import { buildSyncSummary } from '../lib/syncContract';
 import type { Movie, Series, WatchHistoryItem } from '../types';
 
 describe('v5.8 puan bantları (A5)', () => {
-  test('beş standart bant + puanlanmadı, isim ve renkler Geçmiş paletiyle aynı', () => {
+  test('altı standart bant + puanlanmadı, isim ve renkler Geçmiş paletiyle aynı', () => {
     expect(RATING_BANDS.map((b) => b.label)).toEqual([
       'Başyapıt',
       'Çok İyi',
       'İyi',
       'Orta',
-      'Düşük',
+      'Kötü',
+      'Çok Kötü',
       'Puanlanmadı',
     ]);
-    expect(RATED_RATING_BANDS).toHaveLength(5);
+    expect(RATED_RATING_BANDS).toHaveLength(6);
     expect(getRatingBand(10).id).toBe('masterpiece');
     expect(getRatingBand(9.5).id).toBe('great');
-    expect(getRatingBand(8).id).toBe('great');
-    expect(getRatingBand(7.9).id).toBe('good');
-    expect(getRatingBand(5.5).id).toBe('good');
-    expect(getRatingBand(5.4).id).toBe('average');
-    expect(getRatingBand(3.5).id).toBe('average');
-    expect(getRatingBand(3.4).id).toBe('low');
-    expect(getRatingBand(1).id).toBe('low');
+    expect(getRatingBand(9).id).toBe('great');
+    expect(getRatingBand(8.5).id).toBe('good');
+    expect(getRatingBand(7).id).toBe('good');
+    expect(getRatingBand(6.5).id).toBe('average');
+    expect(getRatingBand(5.5).id).toBe('average');
+    expect(getRatingBand(5).id).toBe('low');
+    expect(getRatingBand(3.5).id).toBe('low');
+    expect(getRatingBand(3).id).toBe('terrible');
+    expect(getRatingBand(1).id).toBe('terrible');
     expect(getRatingBand(0.5).id).toBe('unrated');
     expect(getRatingBand(null).id).toBe('unrated');
     expect(getRatingBand(undefined).label).toBe('Puanlanmadı');
@@ -85,15 +88,16 @@ describe('v5.8 puan bantları (A5)', () => {
   test('ratingBgClass / ratingBorderClass tek tabloyu kullanır', () => {
     for (const band of RATING_BANDS) {
       if (band.id === 'masterpiece') expect(ratingBgClass(10)).toBe(band.bgClass);
-      if (band.id === 'great') expect(ratingBgClass(8.5)).toBe(band.bgClass);
-      if (band.id === 'good') expect(ratingBgClass(7)).toBe(band.bgClass);
-      if (band.id === 'average') expect(ratingBgClass(4.5)).toBe(band.bgClass);
-      if (band.id === 'low') expect(ratingBgClass(2)).toBe(band.bgClass);
+      if (band.id === 'great') expect(ratingBgClass(9)).toBe(band.bgClass);
+      if (band.id === 'good') expect(ratingBgClass(8)).toBe(band.bgClass);
+      if (band.id === 'average') expect(ratingBgClass(6)).toBe(band.bgClass);
+      if (band.id === 'low') expect(ratingBgClass(4)).toBe(band.bgClass);
+      if (band.id === 'terrible') expect(ratingBgClass(2)).toBe(band.bgClass);
       if (band.id === 'unrated') expect(ratingBgClass(0)).toBe(band.bgClass);
     }
     expect(ratingBorderClass(10)).toBe('border-blue-500');
     expect(ratingBorderClass(4)).toBe('border-orange-400');
-    expect(ratingBandBgClass(9)).toBe('bg-gradient-to-br from-green-500 to-green-600 text-white');
+    expect(ratingBandBgClass(9)).toBe('bg-gradient-to-br from-emerald-600 to-emerald-700 text-white');
     expect(HIGH_RATING_BAND.label).toBe('Çok İyi');
   });
 });

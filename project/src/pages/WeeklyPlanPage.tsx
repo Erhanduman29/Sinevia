@@ -652,7 +652,6 @@ export default function WeeklyPlanPage() {
           initialIsPastWatch={false}
           onRate={(rating, note, detailedRating, reviewTags) => {
             watchMovie(ratingTarget.movie.id, rating, note, detailedRating, reviewTags, false);
-            setRatingTarget(null);
           }}
           onClose={() => setRatingTarget(null)}
         />

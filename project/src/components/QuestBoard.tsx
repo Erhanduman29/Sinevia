@@ -156,7 +156,7 @@ export default function QuestBoard() {
       );
 
       if (availableQuests.length === 0) {
-        setBoardNotice('Ağdaki tüm görevleri temizledin. Yeni kontratlar bekleniyor...');
+        setBoardNotice('Ağdaki tüm görevleri temizledin. Yeni görevler bekleniyor...');
         setIsDrawing(false);
         return;
       }
@@ -249,7 +249,7 @@ export default function QuestBoard() {
               Sistem Kilitli
             </h2>
             <p className="text-[10px] sm:text-sm font-medium text-ink-400 mb-4 sm:mb-8 max-w-md mx-auto leading-relaxed line-clamp-2 sm:line-clamp-none">
-              Üst üste 3 kontratı reddettiğin için ağa erişimin askıya alındı. Cihaz soğuyana kadar yeni bir görev alamazsın.
+              Üst üste 3 görevi reddettiğin için ağa erişimin askıya alındı. Cihaz soğuyana kadar yeni bir görev alamazsın.
             </p>
             <div className="bg-ink-950 border-2 border-red-500/40 px-5 sm:px-8 py-2.5 sm:py-4 rounded-xl sm:rounded-2xl flex items-center gap-3 sm:gap-4 shadow-inner">
               <Timer className="text-red-500 animate-pulse" size={18} />
@@ -263,7 +263,7 @@ export default function QuestBoard() {
             <div className="flex items-center justify-center mb-3 sm:mb-5 gap-2 sm:gap-3">
               <AlertTriangle className="text-amber-400 animate-pulse" size={15} />
               <h2 className="text-[12.5px] sm:text-2xl font-black text-white uppercase tracking-widest text-center">
-                Gelen Kontrat İletisi
+                Gelen Görev İletisi
               </h2>
               <AlertTriangle className="text-amber-400 animate-pulse" size={15} />
             </div>
@@ -287,7 +287,7 @@ export default function QuestBoard() {
                     <span
                       className={`text-[9px] sm:text-xs font-black uppercase tracking-widest px-1.5 sm:px-2.5 py-0.5 rounded-full bg-ink-950/90 border ${RARITY_STYLES[offeredDef.rarity].border} ${RARITY_STYLES[offeredDef.rarity].color}`}
                     >
-                      {RARITY_LABELS[offeredDef.rarity]} Kontrat
+                      {RARITY_LABELS[offeredDef.rarity]} Görev
                     </span>
                   </div>
                   <h3 className="text-sm sm:text-3xl font-black text-white mb-1 sm:mb-2 leading-tight drop-shadow-md">
@@ -307,7 +307,7 @@ export default function QuestBoard() {
                   onClick={handleAcceptOffer}
                   className="w-full sm:flex-1 py-2.5 sm:py-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-ink-950 text-emerald-400 border border-emerald-500/50 font-black text-[10px] sm:text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 sm:gap-2 shadow-lg"
                 >
-                  <Check strokeWidth={3} size={15} /> Kontratı Kabul Et
+                  <Check strokeWidth={3} size={15} /> Görevi Kabul Et
                 </button>
                 <button
                   onClick={handleRejectOffer}
@@ -340,7 +340,7 @@ export default function QuestBoard() {
             <div className="flex items-center justify-between gap-2 mb-2 sm:mb-4">
               <div className="text-[9px] sm:text-[11px] font-black uppercase tracking-widest text-ink-400 flex items-center gap-1.5 sm:gap-2 truncate">
                 <Crosshair size={12} className={`shrink-0 ${RARITY_STYLES[activeDef.rarity].color}`} />
-                <span className="truncate">Aktif Operasyon Kontratı</span>
+                <span className="truncate">Aktif Görev</span>
               </div>
               <div className="flex items-center gap-1.5 sm:gap-2 bg-ink-900 border border-ink-800 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg shadow-sm shrink-0">
                 <span className="relative flex h-2 w-2 sm:h-2.5 sm:w-2.5">
@@ -387,7 +387,7 @@ export default function QuestBoard() {
                   <div className="inline-flex items-center gap-1.5 bg-ink-950/90 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-ink-800 text-[9px] sm:text-xs font-bold text-ink-300 max-w-full">
                     <Sparkles size={11} className="shrink-0 text-gold-400" />
                     <span className="sm:hidden">Koşul sağlanınca otomatik işlenir</span>
-                    <span className="hidden sm:inline">Koşul sağlandığında arma ve XP otomatik olarak hesabına işlenir.</span>
+                    <span className="hidden sm:inline">Koşul sağlandığında görev arması ve XP otomatik olarak hesabına işlenir.</span>
                   </div>
                 </div>
               </div>
@@ -398,7 +398,7 @@ export default function QuestBoard() {
                 onClick={() => setShowRejectConfirm(true)}
                 className="min-h-9 sm:min-h-10 px-2.5 sm:px-3 py-1.5 rounded-xl bg-ink-900/60 border border-ink-800 hover:border-red-500/40 text-[9px] sm:text-[10px] font-black text-ink-400 hover:text-red-400 transition-all uppercase tracking-widest flex items-center gap-1.5"
               >
-                <Trash2 size={12} /> Kontratı Feshet
+                <Trash2 size={12} /> Görevi Feshet
               </button>
             </div>
           </div>
@@ -414,7 +414,7 @@ export default function QuestBoard() {
                   Ağ Taranıyor...
                 </h3>
                 <p className="text-[9px] sm:text-[10px] text-ink-500 mt-1.5 sm:mt-2 font-semibold uppercase tracking-widest">
-                  Şifreli görev kontratı çözülüyor
+                  Şifreli görev arması çözülüyor
                 </p>
               </div>
             ) : (
@@ -426,7 +426,7 @@ export default function QuestBoard() {
                   Görev Yuvası Boş
                 </h2>
                 <p className="text-[10px] sm:text-sm font-medium text-ink-400 mb-4 sm:mb-7 max-w-sm leading-relaxed line-clamp-2 sm:line-clamp-none">
-                  Şu an takip ettiğin aktif bir kontrat bulunmuyor. Ağa bağlanarak rastgele bir operasyon çek.
+                  Şu an takip ettiğin aktif bir görev bulunmuyor. Ağa bağlanarak rastgele bir görev çek.
                 </p>
                 <button
                   onClick={handleDrawQuest}
@@ -460,10 +460,10 @@ export default function QuestBoard() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
           <div className="min-w-0">
             <h3 className="text-sm sm:text-xl font-black uppercase tracking-tight text-white flex items-center gap-1.5 sm:gap-2.5">
-              <ShieldAlert size={22} className="w-4 h-4 sm:w-[22px] sm:h-[22px] text-rose-400 shrink-0" /> Özel Arma &amp; Rozet Vitrini
+              <ShieldAlert size={22} className="w-4 h-4 sm:w-[22px] sm:h-[22px] text-rose-400 shrink-0" /> Özel Görev Arması &amp; Rozet Vitrini
             </h3>
             <p className="text-[10px] sm:text-xs text-ink-400 mt-0.5 font-medium line-clamp-2 sm:line-clamp-none">
-              Tamamlanan operasyonlardan kazanılan özel tasarım armalar. Profilinde sergilemek için bir armaya tıkla.
+              Tamamlanan görevlerden kazanılan özel tasarım görev armaları. Profilinde sergilemek için bir görev armasına tıkla.
             </p>
           </div>
 
@@ -635,11 +635,11 @@ export default function QuestBoard() {
       {/* KONTRAT FESİH ONAYI */}
       {showRejectConfirm && (
         <ConfirmDialog
-          title="Kontratı Feshet"
+          title="Görevi Feshet"
           message={
             questState.isPenaltyEnabled
-              ? 'Bu kontratı feshetmek istediğine emin misin? Bu işlem bir reddetme (pas) hakkına mal olacak.'
-              : 'Bu kontratı feshetmek istediğine emin misin?'
+              ? 'Bu görevi feshetmek istediğine emin misin? Bu işlem bir reddetme (pas) hakkına mal olacak.'
+              : 'Bu görevi feshetmek istediğine emin misin?'
           }
           confirmLabel="Evet, Feshet"
           cancelLabel="Vazgeç"

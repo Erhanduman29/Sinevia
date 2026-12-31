@@ -532,7 +532,7 @@ export default function CalibrationDuelModal({ onClose }: CalibrationDuelModalPr
               style={{ color: RED }}
               className="inline-flex items-center gap-1.5 text-[9px] sm:text-[10px] font-black uppercase tracking-widest mb-0.5"
             >
-              <Swords size={12} /> Kör Puan Düellosu
+              <Swords size={12} /> Puan Düellosu
             </div>
             <h2
               style={{ color: TEXT }}
@@ -542,7 +542,7 @@ export default function CalibrationDuelModal({ onClose }: CalibrationDuelModalPr
                 ? 'Düello Modu'
                 : step === 'setup'
                   ? 'Düello Filtresi'
-                  : 'Düelloya Başla'}
+                  : 'Puan Düellosuna Başla'}
             </h2>
           </div>
 
@@ -860,7 +860,7 @@ export default function CalibrationDuelModal({ onClose }: CalibrationDuelModalPr
                 style={{ background: RED, color: ON_RED, borderColor: RED }}
                 className="w-full py-3.5 sm:py-4 min-h-12 rounded-xl border font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50"
               >
-                <Swords size={16} /> Düelloya Başla
+                <Swords size={16} /> Puan Düellosuna Başla
               </button>
               <p style={{ color: MUTED }} className="text-[10px] text-center leading-relaxed">
                 Eşleşme bulunamazsa (±0.5 puan bandında yapım yoksa) düello boş durumu gösterir.

@@ -7,8 +7,8 @@ import TabBar, { getTabIndexForKey } from '../components/TabBar';
 // ============================================================================
 
 const ITEMS = [
-  { id: 'trophies', label: 'Kupalar' },
-  { id: 'quests', label: 'Görev Panosu' },
+  { id: 'trophies', label: 'Başarımlar' },
+  { id: 'quests', label: 'Görevler' },
   { id: 'titles', label: 'Unvanlar' },
 ];
 

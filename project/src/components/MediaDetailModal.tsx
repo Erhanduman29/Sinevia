@@ -281,592 +281,590 @@ export default function MediaDetailModal({ target, onClose, senderRating }: Medi
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center p-0 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in"
+      className="mdm-root fixed inset-0 z-[120] flex items-center justify-center animate-fade-in"
       onClick={onClose}
     >
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Yapım detayı"
+        aria-label="Künye"
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className={`relative w-full max-w-4xl h-[100dvh] sm:h-auto bg-ink-900/95 rounded-none sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-none sm:max-h-[min(90dvh,100%)] animate-fade-in-up pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:pt-0 sm:pb-0 ${senderRating != null ? 'border-0 sm:border border-gold-500/40' : 'border-0 sm:border border-ink-700/80'}`}
+        className={`mdm-surface relative w-full overflow-hidden flex flex-col ${senderRating != null ? 'mdm-surface--recommended' : ''}`}
       >
-        {posterUrl && (
-          <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-20">
-            <img loading="lazy" decoding="async" src={posterUrl} alt="" className="w-full h-full object-cover blur-3xl scale-125 saturate-150"  onError={handleImgFallback}/>
-            <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-900/80 to-transparent" />
+        {/* ÜST BAR — Künye etiketi + sağ üstte sabit kapatma */}
+        <div className="mdm-topbar">
+          <div className="mdm-topbar-left">
+            <span className="mdm-kicker">Künye</span>
+            <span className="mdm-kicker-dot" aria-hidden="true" />
+            <span className="mdm-type">
+              {isMovie ? <Film size={11} /> : <Tv size={11} />}
+              {isMovie ? 'Film' : 'Dizi'}
+            </span>
+            {isMovie && movieHistory.length > 1 && (
+              <span className="mdm-rewatch-chip">
+                <Repeat size={10} /> {movieHistory.length}. izleme
+              </span>
+            )}
           </div>
-        )}
+          <button
+            onClick={onClose}
+            data-snd="close"
+            aria-label="Kapat"
+            title="Kapat"
+            className="mdm-close"
+          >
+            <X size={17} />
+          </button>
+        </div>
 
-        <button
-          onClick={onClose}
-          className="sv-tap fixed top-3 right-3 sm:top-4 sm:right-4 z-40 w-10 h-10 rounded-full bg-ink-950/90 hover:bg-ink-800 text-ink-200 hover:text-white border border-ink-700/80 flex items-center justify-center transition-all hover:scale-110 shadow-lg"
-          title="Kapat"
-        >
-          <X size={18} />
-        </button>
-
-        <div className="relative z-10 flex-1 overflow-y-auto p-4 pt-14 sm:p-8 sm:pt-8 space-y-5 sm:space-y-6 custom-scrollbar">
-          <div className="flex flex-col md:flex-row gap-4 sm:gap-6 items-center md:items-start">
-            <div className="w-32 sm:w-48 md:w-52 aspect-[2/3] flex-shrink-0 rounded-2xl overflow-hidden bg-ink-950 border-2 border-ink-700/60 shadow-2xl relative group">
+        <div className="mdm-body custom-scrollbar">
+          {/* HERO — afiş + kimlik + puan */}
+          <div className="mdm-hero">
+            <div className="mdm-poster">
               {posterUrl ? (
-                <img loading="lazy" decoding="async" src={posterUrl} alt={title} className="w-full h-full object-cover"  onError={handleImgFallback}/>
+                <img loading="lazy" decoding="async" src={posterUrl} alt={title} onError={handleImgFallback} />
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center text-ink-600 gap-2">
-                  {isMovie ? <Film size={40} /> : <Tv size={40} />}
-                  <span className="text-xs font-medium">Afiş Yok</span>
+                <div className="mdm-poster-empty">
+                  {isMovie ? <Film size={28} /> : <Tv size={28} />}
+                  <span>Afiş Yok</span>
                 </div>
               )}
-              <div className="absolute top-2 left-2 bg-black/75 backdrop-blur-md text-white text-[9px] sm:text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-lg border border-white/10 flex items-center gap-1">
-                {isMovie ? <Film size={10} className="text-gold-400" /> : <Tv size={10} className="text-azure-400" />}
-                {isMovie ? 'Film' : 'Dizi'}
-              </div>
             </div>
 
-            <div className="flex-1 min-w-0 flex flex-col text-center md:text-left w-full">
-              <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 sm:gap-4 pr-0 md:pr-10">
-                <div>
-                  <div className="flex items-center justify-center md:justify-start gap-1.5 flex-wrap mb-1.5">
-                    {collectionName && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-gold-400 bg-gold-500/10 border border-gold-500/30 px-2.5 py-0.5 rounded-full">
-                        <Layers size={11} /> {collectionName}
-                      </span>
-                    )}
-                    {isPastWatchMovie && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-violet-300 bg-violet-500/20 border border-violet-500/35 px-2.5 py-0.5 rounded-full">
-                        <History size={11} /> Daha Önce İzlendi
-                      </span>
-                    )}
-                    {isInPastQueue && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-violet-300 bg-violet-500/15 border border-violet-500/30 px-2.5 py-0.5 rounded-full">
-                        <History size={11} /> Önceden İzlenenler Sırasında
-                      </span>
-                    )}
-                    {senderRating != null && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-violet-300 bg-violet-500/20 border border-violet-500/35 px-2.5 py-0.5 rounded-full">
-                        <Star size={11} className="fill-current" /> Tavsiye Edenin Puanı: {senderRating}/10
-                      </span>
-                    )}
-                    {revivedAutopsy && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
-                        <History size={11} /> İptal edilen DNF
-                      </span>
-                    )}
-                  </div>
-                  <h2 className="text-xl sm:text-3xl font-black text-ink-50 tracking-tight leading-tight">{title}</h2>
+            <div className="mdm-hero-main">
+              <div className="mdm-headline">
+                <div className="mdm-headline-text">
+                  {(collectionName || isPastWatchMovie || isInPastQueue || senderRating != null || revivedAutopsy) && (
+                    <div className="mdm-badges">
+                      {collectionName && (
+                        <span className="mdm-badge mdm-badge--gold">
+                          <Layers size={10} /> {collectionName}
+                        </span>
+                      )}
+                      {isPastWatchMovie && (
+                        <span className="mdm-badge mdm-badge--violet">
+                          <History size={10} /> Daha Önce İzlendi
+                        </span>
+                      )}
+                      {isInPastQueue && (
+                        <span className="mdm-badge mdm-badge--violet">
+                          <History size={10} /> Önceden İzlenenler Sırasında
+                        </span>
+                      )}
+                      {senderRating != null && (
+                        <span className="mdm-badge mdm-badge--violet">
+                          <Star size={10} className="fill-current" /> Tavsiye Edenin Puanı: {senderRating}/10
+                        </span>
+                      )}
+                      {revivedAutopsy && (
+                        <span className="mdm-badge mdm-badge--amber">
+                          <History size={10} /> İptal edilen DNF
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  <h2 className="mdm-title">{title}</h2>
+
+                  {directorsOrCreators && directorsOrCreators.length > 0 && (
+                    <p className="mdm-byline">
+                      <span>{isMovie ? 'Yönetmen' : 'Yaratıcı'}</span>
+                      {directorsOrCreators.slice(0, 2).join(', ')}
+                    </p>
+                  )}
+
                   {revivedAutopsy && (revivedAutopsy.note || (revivedAutopsy.reasons && revivedAutopsy.reasons.length > 0)) && (
-                    <p className="mt-1.5 text-[11px] sm:text-xs text-amber-200/70 italic">
+                    <p className="mdm-revived-note">
                       İptal edilen DNF notu: {[revivedAutopsy.reasons?.join(', '), revivedAutopsy.note].filter(Boolean).join(' — ')}
                     </p>
                   )}
                   {liveHistoryItem && liveHistoryItem.season != null && (
-                    <div className="mt-1.5 inline-block text-xs font-bold text-azure-300 bg-azure-500/20 border border-azure-500/30 px-2.5 py-1 rounded-lg">
+                    <div className="mdm-episode-badge">
                       İzlenen: {liveHistoryItem.season}. Sezon {liveHistoryItem.episode}. Bölüm
                     </div>
                   )}
                 </div>
 
-                <div className="flex flex-col items-center md:items-end gap-2 flex-shrink-0 mx-auto md:mx-0">
-                  {displayRating !== null && displayRating !== undefined && (
-                    <div className="flex flex-col items-center md:items-end">
-                      <div className={`flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl font-black text-lg sm:text-xl shadow-lg ${ratingBgClass(displayRating)}`}>
-                        <Star size={18} className="fill-current" />
-                        <span>{isMovie ? roundHalfRating(displayRating).toFixed(1) : displayRating}</span>
-                        <span className="text-xs opacity-75 font-bold">/ 10</span>
-                      </div>
-                      <span className="text-[10px] text-ink-400 mt-1 font-semibold uppercase tracking-wider">
-                        {!isMovie && !liveHistoryItem ? 'Ortalama Puan' : 'Senin Puanın'}
-                      </span>
-                      {isRewatchContext && previousWatchInfo && (
-                        <span
-                          className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-dashed border-[color:var(--line-2,var(--border-dim))] text-[10px] font-bold uppercase tracking-wider text-ink-400"
-                          title={
-                            previousWatchInfo.watchedAt
-                              ? `Önceki izleme: ${formatDateTime(previousWatchInfo.watchedAt)}`
-                              : 'Önceki izleme'
-                          }
-                        >
-                          <Repeat size={10} className="opacity-70" />
-                          Önceki izleme · ★ {roundHalfRating(previousWatchInfo.rating).toFixed(1)}
-                        </span>
-                      )}
-                      {isMovie && previousWatchInfo && isRewatchContext && (
-                        <div className="mt-2 w-full max-w-xs rounded-xl border border-[color:var(--line-2,var(--border-dim))] bg-[color:var(--surface,var(--bg-surface))] px-3 py-2 text-left">
-                          <div className="text-[10px] font-black uppercase tracking-[0.16em] text-ink-500">Önceki İzleme Özeti</div>
-                          <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] font-bold text-ink-200">
-                            <span className="text-amber-300">★ {roundHalfRating(previousWatchInfo.rating).toFixed(1)}</span>
-                            {previousWatchInfo.watchedAt && (
-                              <span className="text-ink-400">{formatDateTime(previousWatchInfo.watchedAt)}</span>
-                            )}
-                            {previousWatchInfo.fromArchive && (
-                              <span className="text-[10px] font-semibold text-ink-500">Arşiv kaydı</span>
-                            )}
-                          </div>
-                          {previousWatchInfo.note && (
-                            <p className="mt-1.5 text-[11px] leading-relaxed text-ink-300 line-clamp-3">{previousWatchInfo.note}</p>
-                          )}
-                          {previousWatchInfo.reviewTags && previousWatchInfo.reviewTags.length > 0 && (
-                            <div className="mt-1.5 flex flex-wrap gap-1">
-                              {previousWatchInfo.reviewTags.slice(0, 4).map((tag) => (
-                                <span key={tag} className="rounded-md border border-ink-700 bg-ink-850 px-1.5 py-0.5 text-[9px] font-bold text-ink-300">{tag}</span>
-                              ))}
-                            </div>
-                          )}
-                          {previousWatchInfo.fromArchive && !previousWatchInfo.note && !previousWatchInfo.reviewTags?.length && (
-                            <p className="mt-1 text-[10px] italic text-ink-500">Arşivde ayrıntı yok</p>
-                          )}
-                        </div>
-                      )}
-                      {isMovie && duelRating !== null && displayRating !== null && Math.abs(duelRating - roundHalfRating(displayRating)) >= 0.5 && (
-                        <span className="text-[10px] text-amber-300 mt-0.5 font-bold">Düello: {duelRating.toFixed(1)}</span>
-                      )}
+                {displayRating !== null && displayRating !== undefined && (
+                  <div className="mdm-score-wrap">
+                    <div className={`mdm-score ${ratingBgClass(displayRating)}`}>
+                      <Star size={13} className="fill-current" />
+                      <span>{isMovie ? roundHalfRating(displayRating).toFixed(1) : displayRating}</span>
+                      <small>/10</small>
                     </div>
-                  )}
-
-                  {isMovie && liveMovie && (
-                    <div className="flex items-center gap-2 flex-wrap justify-center mt-2">
-                      {rewatchTimerInfo && (
-                        <div className="flex items-center gap-1.5 bg-sky-500/15 border border-sky-500/40 text-sky-300 px-3 py-2 rounded-xl text-xs font-bold">
-                          <Timer size={14} className={rewatchTimerInfo.isPaused ? 'text-amber-400' : 'animate-pulse text-sky-400'} />
-                          <span className="tabular-nums">{rewatchTimerInfo.formattedRemaining}</span>
-                          <button
-                            type="button"
-                            onClick={() => togglePauseRewatchingMovie(liveMovie.id)}
-                            title={rewatchTimerInfo.isPaused ? 'Devam Et' : 'Duraklat'}
-                            className="ml-1 text-amber-300 hover:text-white"
-                          >
-                            {rewatchTimerInfo.isPaused ? <Play size={13} className="fill-current" /> : <Pause size={13} />}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => cancelRewatchingMovie(liveMovie.id)}
-                            title="Sayacı İptal Et"
-                            className="ml-0.5 text-ink-400 hover:text-red-400"
-                          >
-                            <X size={14} />
-                          </button>
-                        </div>
-                      )}
-                      {isRewatchFlow && !rewatchTimerInfo && (
-                        <button
-                          type="button"
-                          onClick={() => startRewatchingMovie(liveMovie.id, isPastForRewatch)}
-                          disabled={anotherTimerActive}
-                          title={anotherTimerActive ? 'Başka bir filmin sayacı açık!' : 'İsterseniz tekrar izleme sayacını başlatın'}
-                          className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
-                            anotherTimerActive
-                              ? 'bg-ink-900 text-ink-500 border-ink-800 cursor-not-allowed'
-                              : 'bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border-sky-500/30'
-                          }`}
-                        >
-                          {anotherTimerActive ? <Lock size={13} /> : <Play size={13} className="fill-current" />} Sayaç Başlat (Opsiyonel)
-                        </button>
-                      )}
-                      {!liveMovie.watched && !liveHistoryItem && (
-                        isPlanned ? (
-                          // YENİ: HAFTALIK PLANA EKLENMİŞ FİLM İÇİN KİLİTLİ BUTON
-                          <div 
-                            title="Bu film haftalık planda. Puanlamak veya izlemek için Planlayıcı sekmesine gidin."
-                            className="flex items-center justify-center gap-1 text-[11px] px-3.5 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-400 font-bold w-full md:w-auto whitespace-nowrap cursor-not-allowed"
-                          >
-                            <Lock size={12} /> Takvime Planlandı
-                          </div>
-                        ) : timerInfo ? (
-                          <div className="flex items-center gap-1.5 bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 px-3 py-2 rounded-xl text-xs font-bold">
-                            <Timer size={14} className={timerInfo.isPaused ? 'text-amber-400' : 'animate-pulse text-emerald-400'} />
-                            <span className="tabular-nums">{timerInfo.formattedRemaining}</span>
-                            <button
-                              type="button"
-                              onClick={() => togglePauseWatchingMovie(liveMovie.id)}
-                              title={timerInfo.isPaused ? 'Devam Et' : 'Duraklat'}
-                              className="ml-1 text-amber-300 hover:text-white"
-                            >
-                              {timerInfo.isPaused ? <Play size={13} className="fill-current" /> : <Pause size={13} />}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => cancelWatchingMovie(liveMovie.id)}
-                              title="Sayacı İptal Et"
-                              className="ml-0.5 text-ink-400 hover:text-red-400"
-                            >
-                              <X size={14} />
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => startWatchingMovie(liveMovie.id, false)}
-                            title={anotherTimerActive ? 'Başka bir filmin sayacı açık!' : 'Geri Sayımı Başlat'}
-                            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
-                              anotherTimerActive
-                                ? 'bg-ink-900 text-ink-500 border-ink-800 cursor-not-allowed'
-                                : 'bg-ink-800 hover:bg-emerald-900/30 text-emerald-400 border-emerald-500/30'
-                            }`}
-                          >
-                            {anotherTimerActive ? <Lock size={13} /> : <Play size={13} className="fill-current" />} Başlat
-                          </button>
-                        )
-                      )}
-
-                      {!isPlanned && (
-                        <button
-                          type="button"
-                          onClick={handleOpenMovieRating}
-                          className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-md ${
-                            liveMovie.watched || liveHistoryItem
-                              ? 'bg-ink-800 hover:bg-ink-700 text-gold-400 border border-gold-500/30 hover:scale-105'
-                              : timerInfo && !timerInfo.canRateWithTimer
-                              ? 'bg-ink-800 text-ink-500 border border-ink-700 cursor-not-allowed'
-                              : 'bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-ink-950 font-black shadow-gold-500/20 hover:scale-105'
-                          }`}
-                        >
-                          {rewatchTimerInfo ? (
-                            rewatchTimerInfo.canRateWithTimer ? (
-                              <><CheckCircle2 size={13} /> Bitir &amp; Puanla</>
-                            ) : (
-                              <><Lock size={13} /> Kilitli ({rewatchTimerInfo.minRequiredMins - rewatchTimerInfo.elapsedMins} dk)</>
-                            )
-                          ) : isRewatchFlow ? (
-                            <><CheckCircle2 size={13} /> Bitir &amp; Puanla</>
-                          ) : liveMovie.watched || liveHistoryItem ? (
-                            <><Edit2 size={13} /> Puanı / Notu Düzenle</>
-                          ) : timerInfo && !timerInfo.canRateWithTimer ? (
-                            <><Lock size={13} /> Kilitli ({timerInfo.minRequiredMins - timerInfo.elapsedMins} dk)</>
-                          ) : (
-                            <><Star size={14} className="fill-current" /> Puanla</>
-                          )}
-                        </button>
-                      )}
-
-                      {liveMovie.watched && !rewatchTimerInfo && !isRewatchFlow && (
-                        <button
-                          type="button"
-                          onClick={() => startRewatchingMovie(liveMovie.id, isPastForRewatch)}
-                          disabled={!isPastForRewatch && Boolean(rewatchCooldown && !rewatchCooldown.canRewatch)}
-                          title={
-                            !isPastForRewatch && rewatchCooldown && !rewatchCooldown.canRewatch
-                              ? `Tekrar izlemek için ${formatRewatchRemaining(rewatchCooldown.remainingMs)} kaldı`
-                              : 'Filmi tekrar izle'
-                          }
-                          className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all shadow-md ${
-                            !isPastForRewatch && rewatchCooldown && !rewatchCooldown.canRewatch
-                              ? 'bg-ink-800 text-ink-500 border-ink-700 cursor-not-allowed'
-                              : 'bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border-sky-500/30 hover:scale-105'
-                          }`}
-                        >
-                          <Repeat size={13} /> Tekrar İzle
-                        </button>
-                      )}
-                      {liveMovie.watched && !rewatchTimerInfo && !isRewatchFlow && !isPastForRewatch && rewatchCooldown && !rewatchCooldown.canRewatch && rewatchCooldown.lastWatchedAt && (
-                        <p className="mt-1.5 text-[10px] font-semibold text-ink-400">
-                          Son izleme {formatDateTime(rewatchCooldown.lastWatchedAt)}
-                          {rewatchCooldown.fromArchive ? ' (arşiv)' : ''} · {formatRewatchRemaining(rewatchCooldown.remainingMs)} kaldı
-                        </p>
-                      )}
-                    </div>
-                  )}
-
-                  {isMovie && liveMovie && firstWatch && movieHistory.length > 1 && (
-                    <div className="mt-2 inline-flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-ink-300 bg-[color:var(--surface,var(--bg-surface))] border border-[color:var(--line-2,var(--border-dim))] px-2.5 py-1.5 rounded-xl">
-                      <History size={11} className="text-violet-300" />
-                      <span>İlk izleme: {formatDateShort(firstWatch.watchedAt)}</span>
-                      {firstWatch.rating != null && (
-                        <span className="text-ink-400">· {roundHalfRating(firstWatch.rating).toFixed(1)}/10</span>
-                      )}
-                      {firstWatch.note && <span className="text-ink-500 truncate max-w-[220px]">· {firstWatch.note}</span>}
-                    </div>
-                  )}
-
-                  {!isMovie && liveHistoryItem && (
-                    <button
-                      type="button"
-                      onClick={handleOpenHistoryItemRating}
-                      className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-ink-800 hover:bg-ink-700 text-azure-400 border border-azure-500/30 transition-all shadow-md hover:scale-105 mt-2"
-                    >
-                      <Edit2 size={13} /> Bölüm Puanını Düzenle
-                    </button>
-                  )}
-
-                  {!isMovie && liveSeries && nextEpisodeToWatch && (
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEpisodeRating(nextEpisodeToWatch, false)}
-                      className="flex items-center gap-1.5 bg-gradient-to-r from-azure-500 to-azure-600 hover:from-azure-400 hover:to-azure-500 text-white px-3.5 py-2 rounded-xl text-xs font-black transition-all shadow-lg shadow-azure-500/20 hover:scale-105 mt-2"
-                    >
-                      <Star size={14} className="fill-current" />
-                      Sıradaki: S{nextEpisodeToWatch.season} B{nextEpisodeToWatch.episode} Puanla
-                    </button>
-                  )}
-
-                  {!isMovie && liveSeries && !nextEpisodeToWatch && liveSeries.episodes.length > 0 && (
-                    <div className="flex items-center gap-1 text-xs font-bold text-green-400 bg-green-500/10 border border-green-500/20 px-3 py-1.5 rounded-xl mt-2">
-                      <CheckCircle2 size={14} /> Tüm Bölümler Puanlandı
-                    </div>
-                  )}
-                </div>
+                    <span className="mdm-score-label">
+                      {!isMovie && !liveHistoryItem ? 'ORTALAMA PUAN' : 'SENİN PUANIN'}
+                    </span>
+                    {isMovie && duelRating !== null && displayRating !== null && Math.abs(duelRating - roundHalfRating(displayRating)) >= 0.5 && (
+                      <span className="mdm-duel">Düello: {duelRating.toFixed(1)}</span>
+                    )}
+                  </div>
+                )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 sm:gap-3 mt-3 text-xs text-ink-300 font-medium">
+              <div className="mdm-meta">
                 {year && (
-                  <span className="flex items-center gap-1.5 bg-ink-800/70 px-2.5 py-1 rounded-lg border border-ink-700/50">
-                    <Calendar size={13} className="text-gold-400" /> {year}
-                  </span>
+                  <span><Calendar size={12} />{year}</span>
                 )}
                 {runtime && (
-                  <span className="flex items-center gap-1.5 bg-ink-800/70 px-2.5 py-1 rounded-lg border border-ink-700/50">
-                    <Clock size={13} className="text-gold-400" /> {runtime} dk
-                  </span>
+                  <span><Clock size={12} />{runtime} dk</span>
                 )}
                 {isMovie && !isPastWatchMovie && actualRuntime && runtime && actualRuntime < runtime && (
-                  <span className="flex items-center gap-1.5 bg-emerald-500/15 text-emerald-300 px-2.5 py-1 rounded-lg border border-emerald-500/30 font-bold">
-                    <Zap size={13} className="text-emerald-400" /> {actualRuntime} dk'da bitti ({runtime - actualRuntime} dk kâr)
+                  <span className="mdm-meta--success">
+                    <Zap size={12} />{actualRuntime} dk'da bitti (+{runtime - actualRuntime} dk)
                   </span>
                 )}
                 {!isMovie && liveSeries && (
-                  <span className="flex items-center gap-1.5 bg-ink-800/70 px-2.5 py-1 rounded-lg border border-ink-700/50">
-                    <Tv size={13} className="text-azure-400" /> {watchedEpisodes.length} / {liveSeries.episodes.length} Bölüm
-                  </span>
+                  <span><Tv size={12} />{watchedEpisodes.length}/{liveSeries.episodes.length} Bölüm</span>
                 )}
                 {watchedAt && !isPastWatchMovie && (
-                  <span className="flex items-center gap-1.5 bg-emerald-500/10 text-emerald-300 px-2.5 py-1 rounded-lg border border-emerald-500/20">
-                    <Sparkles size={13} /> {liveHistoryItem ? formatDateTime(watchedAt) : formatDateShort(watchedAt)}
+                  <span className="mdm-meta--success">
+                    <Sparkles size={12} />{liveHistoryItem ? formatDateTime(watchedAt) : formatDateShort(watchedAt)}
                   </span>
                 )}
               </div>
 
               {genres && genres.length > 0 && (
-                <div className="flex flex-wrap items-center justify-center md:justify-start gap-1.5 mt-2.5">
+                <div className="mdm-genres">
                   {genres.map((g) => (
-                    <span key={g} className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500/10 text-gold-300 border border-gold-500/20">{g}</span>
+                    <span key={g}>{g}</span>
                   ))}
                 </div>
               )}
 
               {reviewTags && reviewTags.length > 0 && (
-                <div className="flex flex-wrap items-center justify-center md:justify-start gap-1.5 mt-2.5">
+                <div className="mdm-tags">
                   {reviewTags.map((tag) => (
-                    <span key={tag} className="text-[11px] sm:text-xs font-black px-2.5 py-1 rounded-xl bg-gold-500/20 text-gold-300 border border-gold-500/40 shadow-sm">{tag}</span>
+                    <span key={tag}>{tag}</span>
                   ))}
-                </div>
-              )}
-
-              <div className="mt-4 bg-ink-950/60 border border-ink-800/80 rounded-2xl p-3.5 sm:p-4 text-left shadow-inner">
-                <div className="text-[10px] font-black uppercase tracking-widest text-ink-400 mb-1.5">Konu & Özet</div>
-                {overview ? (
-                  <p className="text-xs sm:text-sm text-ink-200 leading-relaxed">{overview}</p>
-                ) : (
-                  <p className="text-xs text-ink-500 italic">
-                    Bu yapım için henüz bir özet bilgisi bulunmuyor. Filmler/Diziler sayfasındaki "Eksikleri Tamamla" butonunu kullanarak TMDB verilerini çekebilirsin.
-                  </p>
-                )}
-              </div>
-
-              <div className="mt-3.5 flex flex-wrap items-center justify-center md:justify-start gap-1.5 sm:gap-2">
-                {watchLinks.map((link, idx) => {
-                  const Icon = link.icon;
-                  if (link.isTrailer) {
-                    return (
-                      <a key={idx} href={link.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold transition-all shadow-lg shadow-red-600/20">
-                        <Icon size={14} /> {link.text}
-                      </a>
-                    );
-                  }
-                  return (
-                    <a
-                      key={idx}
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 bg-ink-800 hover:bg-ink-700 text-gold-400 border border-gold-500/30 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs font-semibold transition-all"
-                    >
-                      {link.logo ? <img loading="lazy" decoding="async" src={link.logo} alt={link.text} className="w-3.5 h-3.5 rounded-sm object-cover"  onError={handleImgFallback}/> : <Icon size={13} />}
-                      {link.text}
-                    </a>
-                  );
-                })}
-              </div>
-
-              {quickActions.length > 0 && (
-                <div className="mt-3.5">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-ink-400 mb-1.5 text-center md:text-left">
-                    Hızlı Aksiyonlar
-                  </div>
-                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-1.5 sm:gap-2">
-                    {quickActions.map(({ tpl, href }) => {
-                      const Icon = QUICK_ACTION_ICONS[tpl.icon] || ExternalLink;
-                      if (!href) {
-                        // Eksik alan (örn. tmdbId) → disabled + tooltip
-                        return (
-                          <span
-                            key={tpl.id}
-                            title="Eksik bilgi (örn. tmdbId)"
-                            aria-disabled="true"
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs font-semibold border opacity-50 cursor-not-allowed select-none"
-                            style={{ background: 'var(--bg-surface, #12121a)', borderColor: 'var(--line, var(--border-dim))', color: 'var(--muted, #9a9a96)' }}
-                          >
-                            <Icon size={13} /> {normalizeActionLabel(tpl.label)}
-                          </span>
-                        );
-                      }
-                      const primary = !!tpl.isPrimary;
-                      return (
-                        <a
-                          key={tpl.id}
-                          href={href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title={`${normalizeActionLabel(tpl.label)} — yeni sekmede açılır`}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs font-bold transition-all border"
-                          style={primary
-                            ? { background: 'var(--blob-1, rgba(232, 56, 79, .14))', borderColor: 'var(--red, var(--color-1, #e8384f))', color: 'var(--text-main, #f4f4f2)' }
-                            : { background: 'var(--bg-surface, #12121a)', borderColor: 'var(--line, var(--border-dim))', color: 'var(--muted, #9a9a96)' }}
-                        >
-                          <Icon size={13} style={primary ? { color: 'var(--red, var(--color-1, #e8384f))' } : undefined} />
-                          {normalizeActionLabel(tpl.label)}
-                        </a>
-                      );
-                    })}
-                  </div>
                 </div>
               )}
             </div>
           </div>
 
-          {(displayNote || (detailedRating && Object.keys(detailedRating).length > 0)) && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 pt-2 border-t border-ink-800/60">
-              {displayNote && (
-                <div
-                  onClick={() => setIsMainNoteExpanded(!isMainNoteExpanded)}
-                  title={isMainNoteExpanded ? 'Küçültmek için tıkla' : 'Tamamını okumak için tıkla'}
-                  className="bg-ink-950/70 hover:bg-ink-950 border border-gold-500/30 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between cursor-pointer transition-colors"
-                >
-                  <div>
-                    <div className="flex items-center justify-between text-xs font-black uppercase tracking-widest text-gold-400 mb-2">
-                      <span className="flex items-center gap-1.5"><StickyNote size={14} /> Kişisel İnceleme & Notun</span>
-                      <span className="text-[10px] text-ink-500 font-semibold">{isMainNoteExpanded ? 'Küçült' : 'Büyüt'}</span>
-                    </div>
-                    <p className={`text-xs sm:text-sm text-ink-100 italic leading-relaxed ${isMainNoteExpanded ? 'whitespace-pre-wrap break-words' : 'line-clamp-2'}`}>"{displayNote}"</p>
-                  </div>
+          {/* AKSİYON ŞERİDİ */}
+          {isMovie && liveMovie && (
+            <div className="mdm-actionbar">
+              {isRewatchFlow && rewatchTimerInfo && (
+                <div className="mdm-timer mdm-timer--sky">
+                  <Timer size={14} className={rewatchTimerInfo.isPaused ? 'text-amber-400' : 'animate-pulse'} />
+                  <span className="mdm-timer-num">{rewatchTimerInfo.formattedRemaining}</span>
+                  <button
+                    type="button"
+                    onClick={() => togglePauseRewatchingMovie(liveMovie.id)}
+                    title={rewatchTimerInfo.isPaused ? 'Devam Et' : 'Duraklat'}
+                    className="mdm-timer-btn"
+                  >
+                    {rewatchTimerInfo.isPaused ? <Play size={12} className="fill-current" /> : <Pause size={12} />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => cancelRewatchingMovie(liveMovie.id)}
+                    title="Sayacı İptal Et"
+                    className="mdm-timer-btn mdm-timer-btn--cancel"
+                  >
+                    <X size={13} />
+                  </button>
                 </div>
               )}
 
-              {detailedRating && Object.keys(detailedRating).length > 0 && (
-                <div className="bg-ink-950/70 border border-ink-800 rounded-2xl p-3.5 sm:p-4">
-                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-azure-400 mb-3">
-                    <SlidersHorizontal size={14} /> Detaylı Kriter Analizi
+              {isRewatchFlow && !rewatchTimerInfo && (
+                <button
+                  type="button"
+                  onClick={() => startRewatchingMovie(liveMovie.id, isPastForRewatch)}
+                  disabled={anotherTimerActive}
+                  title={anotherTimerActive ? 'Başka bir filmin sayacı açık!' : 'İsterseniz tekrar izleme sayacını başlatın'}
+                  className="mdm-btn mdm-btn--sky"
+                >
+                  {anotherTimerActive ? <Lock size={13} /> : <Play size={13} className="fill-current" />}
+                  Sayaç Başlat
+                </button>
+              )}
+
+              {!isRewatchFlow && !liveMovie.watched && !liveHistoryItem && (
+                isPlanned ? (
+                  <div
+                    title="Bu film haftalık planda. Puanlamak veya izlemek için Planlayıcı sekmesine gidin."
+                    className="mdm-btn mdm-btn--locked"
+                  >
+                    <Lock size={12} /> Takvime Planlandı
                   </div>
-                  <div className="space-y-2">
+                ) : timerInfo ? (
+                  <div className="mdm-timer mdm-timer--emerald">
+                    <Timer size={14} className={timerInfo.isPaused ? 'text-amber-400' : 'animate-pulse'} />
+                    <span className="mdm-timer-num">{timerInfo.formattedRemaining}</span>
+                    <button
+                      type="button"
+                      onClick={() => togglePauseWatchingMovie(liveMovie.id)}
+                      title={timerInfo.isPaused ? 'Devam Et' : 'Duraklat'}
+                      className="mdm-timer-btn"
+                    >
+                      {timerInfo.isPaused ? <Play size={12} className="fill-current" /> : <Pause size={12} />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => cancelWatchingMovie(liveMovie.id)}
+                      title="Sayacı İptal Et"
+                      className="mdm-timer-btn mdm-timer-btn--cancel"
+                    >
+                      <X size={13} />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => startWatchingMovie(liveMovie.id, false)}
+                    disabled={anotherTimerActive}
+                    title={anotherTimerActive ? 'Başka bir filmin sayacı açık!' : 'Geri Sayımı Başlat'}
+                    className="mdm-btn mdm-btn--emerald"
+                  >
+                    {anotherTimerActive ? <Lock size={13} /> : <Play size={13} className="fill-current" />}
+                    Başlat
+                  </button>
+                )
+              )}
+
+              {!isPlanned && (
+                <button
+                  type="button"
+                  onClick={handleOpenMovieRating}
+                  disabled={
+                    (rewatchTimerInfo && !rewatchTimerInfo.canRateWithTimer) ||
+                    (!isRewatchFlow && !liveMovie.watched && !liveHistoryItem && Boolean(timerInfo && !timerInfo.canRateWithTimer))
+                  }
+                  className={`mdm-btn ${
+                    liveMovie.watched || liveHistoryItem || isRewatchFlow
+                      ? 'mdm-btn--gold-ghost'
+                      : 'mdm-btn--primary'
+                  }`}
+                >
+                  {rewatchTimerInfo ? (
+                    rewatchTimerInfo.canRateWithTimer ? (
+                      <><CheckCircle2 size={13} /> Bitir &amp; Puanla</>
+                    ) : (
+                      <><Lock size={13} /> Kilitli ({rewatchTimerInfo.minRequiredMins - rewatchTimerInfo.elapsedMins} dk)</>
+                    )
+                  ) : isRewatchFlow ? (
+                    <><CheckCircle2 size={13} /> Bitir &amp; Puanla</>
+                  ) : liveMovie.watched || liveHistoryItem ? (
+                    <><Edit2 size={13} /> Puanı / Notu Düzenle</>
+                  ) : timerInfo && !timerInfo.canRateWithTimer ? (
+                    <><Lock size={13} /> Kilitli ({timerInfo.minRequiredMins - timerInfo.elapsedMins} dk)</>
+                  ) : (
+                    <><Star size={14} className="fill-current" /> Puanla</>
+                  )}
+                </button>
+              )}
+
+              {liveMovie.watched && !rewatchTimerInfo && !isRewatchFlow && (
+                <button
+                  type="button"
+                  onClick={() => startRewatchingMovie(liveMovie.id, isPastForRewatch)}
+                  disabled={!isPastForRewatch && Boolean(rewatchCooldown && !rewatchCooldown.canRewatch)}
+                  title={
+                    !isPastForRewatch && rewatchCooldown && !rewatchCooldown.canRewatch
+                      ? `Tekrar izlemek için ${formatRewatchRemaining(rewatchCooldown.remainingMs)} kaldı`
+                      : 'Filmi tekrar izle'
+                  }
+                  className="mdm-btn mdm-btn--sky"
+                >
+                  <Repeat size={13} /> Tekrar İzle
+                </button>
+              )}
+            </div>
+          )}
+
+          {isMovie && liveMovie && liveMovie.watched && !rewatchTimerInfo && !isRewatchFlow && !isPastForRewatch && rewatchCooldown && !rewatchCooldown.canRewatch && rewatchCooldown.lastWatchedAt && (
+            <p className="mdm-cooldown">
+              Son izleme {formatDateTime(rewatchCooldown.lastWatchedAt)}
+              {rewatchCooldown.fromArchive ? ' (arşiv)' : ''} · {formatRewatchRemaining(rewatchCooldown.remainingMs)} kaldı
+            </p>
+          )}
+
+          {/* DİZİ AKSİYONLARI */}
+          {!isMovie && (
+            <div className="mdm-actionbar">
+              {liveHistoryItem && (
+                <button
+                  type="button"
+                  onClick={handleOpenHistoryItemRating}
+                  className="mdm-btn mdm-btn--azure-ghost"
+                >
+                  <Edit2 size={13} /> Bölüm Puanını Düzenle
+                </button>
+              )}
+              {liveSeries && nextEpisodeToWatch && (
+                <button
+                  type="button"
+                  onClick={() => handleOpenEpisodeRating(nextEpisodeToWatch, false)}
+                  className="mdm-btn mdm-btn--azure"
+                >
+                  <Star size={14} className="fill-current" />
+                  Sıradaki: S{nextEpisodeToWatch.season} B{nextEpisodeToWatch.episode} Puanla
+                </button>
+              )}
+              {liveSeries && !nextEpisodeToWatch && liveSeries.episodes.length > 0 && (
+                <div className="mdm-btn mdm-btn--done">
+                  <CheckCircle2 size={14} /> Tüm Bölümler Puanlandı
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* TEKRAR İZLEME — önceki seans izi */}
+          {isMovie && (isRewatchContext || movieHistory.length > 1) && (
+            <section className="mdm-rewatch">
+              <div className="mdm-rewatch-head">
+                <span className="mdm-label mdm-label--sky">
+                  <Repeat size={12} /> Tekrar İzleme
+                  {movieHistory.length > 1 ? ` · ${movieHistory.length}. seans` : ''}
+                </span>
+                {isRewatchFlow && <span className="mdm-rewatch-live">AKTİF</span>}
+              </div>
+              {previousWatchInfo ? (
+                <div className="mdm-rewatch-prev">
+                  <div className="mdm-rewatch-rating">
+                    <span>Önceki İzleme</span>
+                    <b>★ {roundHalfRating(previousWatchInfo.rating).toFixed(1)}</b>
+                  </div>
+                  {previousWatchInfo.watchedAt && (
+                    <div className="mdm-rewatch-date">
+                      {formatDateTime(previousWatchInfo.watchedAt)}
+                      {previousWatchInfo.fromArchive ? ' · Arşiv kaydı' : ''}
+                    </div>
+                  )}
+                  {previousWatchInfo.note && (
+                    <p className="mdm-rewatch-note">"{previousWatchInfo.note}"</p>
+                  )}
+                  {previousWatchInfo.reviewTags && previousWatchInfo.reviewTags.length > 0 && (
+                    <div className="mdm-rewatch-tags">
+                      {previousWatchInfo.reviewTags.slice(0, 4).map((tag) => (
+                        <span key={tag}>{tag}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : firstWatch ? (
+                <div className="mdm-rewatch-prev">
+                  <div className="mdm-rewatch-rating">
+                    <span>İlk İzleme</span>
+                    {firstWatch.rating != null && <b>★ {roundHalfRating(firstWatch.rating).toFixed(1)}</b>}
+                  </div>
+                  <div className="mdm-rewatch-date">{formatDateShort(firstWatch.watchedAt)}</div>
+                  {firstWatch.note && <p className="mdm-rewatch-note">"{firstWatch.note}"</p>}
+                </div>
+              ) : null}
+            </section>
+          )}
+
+          {/* KONU & ÖZET */}
+          <section className="mdm-overview">
+            <div className="mdm-label">Konu &amp; Özet</div>
+            {overview ? (
+              <p>{overview}</p>
+            ) : (
+              <p className="mdm-overview-empty">
+                Bu yapım için henüz bir özet bilgisi bulunmuyor. Filmler/Diziler sayfasındaki "Eksikleri Tamamla" butonunu kullanarak TMDB verilerini çekebilirsin.
+              </p>
+            )}
+          </section>
+
+          {/* İZLEME / KAYNAK LİNKLERİ */}
+          <div className="mdm-links">
+            {watchLinks.map((link, idx) => {
+              const Icon = link.icon;
+              if (link.isTrailer) {
+                return (
+                  <a key={idx} href={link.href} target="_blank" rel="noopener noreferrer" className="mdm-link mdm-link--trailer">
+                    <Icon size={13} /> {link.text}
+                  </a>
+                );
+              }
+              return (
+                <a key={idx} href={link.href} target="_blank" rel="noopener noreferrer" className="mdm-link">
+                  {link.logo ? (
+                    <img loading="lazy" decoding="async" src={link.logo} alt={link.text} className="mdm-link-logo" onError={handleImgFallback} />
+                  ) : (
+                    <Icon size={13} />
+                  )}
+                  {link.text}
+                </a>
+              );
+            })}
+          </div>
+
+          {quickActions.length > 0 && (
+            <div className="mdm-quick">
+              <div className="mdm-label">Hızlı Aksiyonlar</div>
+              <div className="mdm-quick-row">
+                {quickActions.map(({ tpl, href }) => {
+                  const Icon = QUICK_ACTION_ICONS[tpl.icon] || ExternalLink;
+                  if (!href) {
+                    return (
+                      <span key={tpl.id} title="Eksik bilgi (örn. tmdbId)" aria-disabled="true" className="mdm-link mdm-link--disabled">
+                        <Icon size={13} /> {normalizeActionLabel(tpl.label)}
+                      </span>
+                    );
+                  }
+                  const primary = !!tpl.isPrimary;
+                  return (
+                    <a
+                      key={tpl.id}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={`${normalizeActionLabel(tpl.label)} — yeni sekmede açılır`}
+                      className={`mdm-link ${primary ? 'mdm-link--primary' : ''}`}
+                    >
+                      <Icon size={13} />
+                      {normalizeActionLabel(tpl.label)}
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* NOTLAR & KRİTER ANALİZİ */}
+          {(displayNote || (detailedRating && Object.keys(detailedRating).length > 0)) && (
+            <div className="mdm-grid">
+              {displayNote && (
+                <section
+                  onClick={() => setIsMainNoteExpanded(!isMainNoteExpanded)}
+                  title={isMainNoteExpanded ? 'Küçültmek için tıkla' : 'Tamamını okumak için tıkla'}
+                  className="mdm-card mdm-note"
+                >
+                  <div className="mdm-card-head">
+                    <span className="mdm-label mdm-label--gold">
+                      <StickyNote size={13} /> Kişisel İnceleme &amp; Notun
+                    </span>
+                    <span className="mdm-note-toggle">{isMainNoteExpanded ? 'Küçült' : 'Büyüt'}</span>
+                  </div>
+                  <p className={isMainNoteExpanded ? 'is-expanded' : ''}>"{displayNote}"</p>
+                </section>
+              )}
+
+              {detailedRating && Object.keys(detailedRating).length > 0 && (
+                <section className="mdm-card">
+                  <div className="mdm-card-head">
+                    <span className="mdm-label mdm-label--azure">
+                      <SlidersHorizontal size={13} /> Detaylı Kriter Analizi
+                    </span>
+                  </div>
+                  <div className="mdm-criteria">
                     {Object.entries(detailedRating).map(([critId, score]) => {
                       const critObj = appData.criteria?.find((c) => c.id === critId);
                       const critName = critObj ? critObj.name : critId;
                       const pct = Math.min(100, Math.max(0, (Number(score) / 10) * 100));
                       return (
-                        <div key={critId} className="space-y-1">
-                          <div className="flex justify-between text-xs font-bold">
-                            <span className="text-ink-200">{critName}</span>
-                            <span className="text-gold-400">{score} / 10</span>
+                        <div key={critId} className="mdm-crit">
+                          <div className="mdm-crit-row">
+                            <span>{critName}</span>
+                            <b>{score} / 10</b>
                           </div>
-                          <div className="h-2 w-full bg-ink-900 rounded-full overflow-hidden border border-ink-800">
-                            <div className="h-full bg-gradient-to-r from-gold-500 to-azure-500 rounded-full transition-all duration-700" style={{ width: `${pct}%` }} />
+                          <div className="mdm-crit-bar">
+                            <i style={{ width: `${pct}%` }} />
                           </div>
                         </div>
                       );
                     })}
                   </div>
-                </div>
+                </section>
               )}
             </div>
           )}
 
+          {/* EKİP & KÜNYE BİLGİLERİ */}
           {((directorsOrCreators && directorsOrCreators.length > 0) || (cast && cast.length > 0) || (studios && studios.length > 0) || (keywords && keywords.length > 0)) && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 pt-2 border-t border-ink-800/60">
+            <div className="mdm-grid">
               {directorsOrCreators && directorsOrCreators.length > 0 && (
-                <div className="bg-ink-950/40 border border-ink-800/60 rounded-2xl p-3.5">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-ink-400 flex items-center gap-1.5 mb-2">
-                    <User size={13} className="text-gold-400" /> {isMovie ? 'Yönetmen' : 'Yaratıcı / Yönetmen'}
+                <section className="mdm-card">
+                  <div className="mdm-label">
+                    <User size={12} /> {isMovie ? 'Yönetmen' : 'Yaratıcı / Yönetmen'}
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="mdm-pills">
                     {directorsOrCreators.map((d) => (
-                      <span key={d} className="text-xs font-bold bg-ink-800/90 text-ink-100 px-2.5 py-1 rounded-lg border border-ink-700/60">{d}</span>
+                      <span key={d}>{d}</span>
                     ))}
                   </div>
-                </div>
+                </section>
               )}
 
               {studios && studios.length > 0 && (
-                <div className="bg-ink-950/40 border border-ink-800/60 rounded-2xl p-3.5">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-ink-400 flex items-center gap-1.5 mb-2">
-                    <Building2 size={13} className="text-azure-400" /> Yapımcı Stüdyo
+                <section className="mdm-card">
+                  <div className="mdm-label">
+                    <Building2 size={12} /> Yapımcı Stüdyo
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="mdm-pills mdm-pills--soft">
                     {studios.map((s) => (
-                      <span key={s} className="text-xs font-semibold bg-ink-800/90 text-ink-200 px-2.5 py-1 rounded-lg border border-ink-700/60">{s}</span>
+                      <span key={s}>{s}</span>
                     ))}
                   </div>
-                </div>
+                </section>
               )}
 
               {cast && cast.length > 0 && (
-                <div className="bg-ink-950/40 border border-ink-800/60 rounded-2xl p-3.5 sm:col-span-2">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-ink-400 flex items-center gap-1.5 mb-2">
-                    <Users size={13} className="text-gold-400" /> Başrol Oyuncuları
+                <section className="mdm-card mdm-card--wide">
+                  <div className="mdm-label">
+                    <Users size={12} /> Başrol Oyuncuları
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="mdm-pills mdm-pills--soft">
                     {cast.map((actor) => (
-                      <span key={actor} className="text-xs font-medium bg-ink-800/80 text-ink-100 px-2.5 py-1 rounded-xl border border-ink-700/50">{actor}</span>
+                      <span key={actor}>{actor}</span>
                     ))}
                   </div>
-                </div>
+                </section>
               )}
 
               {keywords && keywords.length > 0 && (
-                <div className="bg-ink-950/40 border border-ink-800/60 rounded-2xl p-3.5 sm:col-span-2">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-ink-400 flex items-center gap-1.5 mb-2">
-                    <Tag size={13} className="text-emerald-400" /> Temalar & Etiketler (DNA)
+                <section className="mdm-card mdm-card--wide">
+                  <div className="mdm-label">
+                    <Tag size={12} /> Temalar &amp; Etiketler
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="mdm-keywords">
                     {keywords.slice(0, 15).map((kw) => (
-                      <span key={kw} className="text-[11px] bg-ink-900 text-ink-400 px-2 py-0.5 rounded-md border border-ink-800">#{kw}</span>
+                      <span key={kw}>#{kw}</span>
                     ))}
                   </div>
-                </div>
+                </section>
               )}
             </div>
           )}
 
+          {/* İZLENEN BÖLÜMLER */}
           {!isMovie && watchedEpisodes.length > 0 && (
-            <div className="pt-2 border-t border-ink-800/60">
-              <div className="text-xs font-black uppercase tracking-widest text-azure-400 mb-3 flex items-center gap-2">
-                <Tv size={14} /> İzlenen Bölümler & Notların ({watchedEpisodes.length})
+            <section className="mdm-episodes">
+              <div className="mdm-label mdm-label--azure">
+                <Tv size={13} /> İzlenen Bölümler &amp; Notların ({watchedEpisodes.length})
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto pr-1 custom-scrollbar">
+              <div className="mdm-episode-grid">
                 {watchedEpisodes.map((ep) => {
                   const isEpExpanded = expandedEpNotes.has(ep.id);
                   return (
-                    <div key={ep.id} className="bg-ink-950/60 border border-ink-800/80 rounded-xl p-3 flex flex-col justify-between gap-2 hover:border-azure-500/40 transition-colors">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-ink-100">{ep.season}. Sezon {ep.episode}. Bölüm</span>
-                        <div className="flex items-center gap-1.5">
+                    <div key={ep.id} className="mdm-episode">
+                      <div className="mdm-episode-top">
+                        <span>{ep.season}. Sezon {ep.episode}. Bölüm</span>
+                        <div className="mdm-episode-tools">
                           {ep.rating !== null && (
-                            <span className={`text-[11px] px-2 py-0.5 rounded-md font-bold ${ratingBgClass(ep.rating)}`}>{ep.rating}</span>
+                            <span className={`mdm-episode-rate ${ratingBgClass(ep.rating)}`}>{ep.rating}</span>
                           )}
                           <button
                             type="button"
                             onClick={() => handleOpenEpisodeRating(ep, true)}
-                            className="p-1 text-ink-500 hover:text-azure-400 bg-ink-900 rounded-md transition-colors"
+                            className="mdm-episode-edit"
                             title="Bu Bölümün Puanını / Notunu Düzenle"
                           >
-                            <Edit2 size={12} />
+                            <Edit2 size={11} />
                           </button>
                         </div>
                       </div>
 
                       {ep.reviewTags && ep.reviewTags.length > 0 && (
-                        <div className="flex flex-wrap gap-1">
+                        <div className="mdm-episode-tags">
                           {ep.reviewTags.map((t) => (
-                            <span key={t} className="text-[10px] font-bold bg-azure-500/15 text-azure-300 border border-azure-500/30 px-2 py-0.5 rounded-md">{t}</span>
+                            <span key={t}>{t}</span>
                           ))}
                         </div>
                       )}
@@ -875,19 +873,17 @@ export default function MediaDetailModal({ target, onClose, senderRating }: Medi
                         <p
                           onClick={() => toggleEpNote(ep.id)}
                           title={isEpExpanded ? 'Küçültmek için tıkla' : 'Tamamını okumak için tıkla'}
-                          className={`text-xs text-ink-300 italic bg-ink-900/60 hover:bg-ink-900 p-2 rounded-lg border-l-2 border-azure-500/40 cursor-pointer ${
-                            isEpExpanded ? 'whitespace-pre-wrap break-words' : 'line-clamp-1'
-                          }`}
+                          className={`mdm-episode-note ${isEpExpanded ? 'is-expanded' : ''}`}
                         >
                           "{ep.note}"
                         </p>
                       )}
-                      {ep.watchedAt && <div className="text-[10px] text-ink-500 text-right">{formatDateShort(ep.watchedAt)}</div>}
+                      {ep.watchedAt && <div className="mdm-episode-date">{formatDateShort(ep.watchedAt)}</div>}
                     </div>
                   );
                 })}
               </div>
-            </div>
+            </section>
           )}
         </div>
       </div>

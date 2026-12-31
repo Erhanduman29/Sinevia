@@ -409,13 +409,16 @@ export default function AgentProfileModal({
         {/* KAPATMA BUTONU */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-30 w-10 h-10 rounded-full bg-black/60 hover:bg-black/90 text-white border border-white/10 flex items-center justify-center backdrop-blur-md transition-all hover:scale-105"
+          data-snd="close"
+          aria-label="Kapat"
+          title="Kapat"
+          className="sv-modal-close absolute top-3 right-3 z-30 w-10 h-10 rounded-full bg-black/60 hover:bg-black/90 text-white border border-white/10 flex items-center justify-center backdrop-blur-md transition-all hover:scale-105"
         >
           <X size={18} />
         </button>
 
         {/* ÜST SİNEMATİK BANNER */}
-        <div className="relative h-48 sm:h-56 w-full bg-ink-900 shrink-0 overflow-hidden">
+        <div className="relative h-36 sm:h-56 w-full bg-ink-900 shrink-0 overflow-hidden">
           {showcaseItems.some(x => x.posterUrl) ? (
             <div
               className={`absolute inset-0 grid gap-0.5 opacity-45 scale-105 ${
@@ -572,7 +575,7 @@ export default function AgentProfileModal({
               }`}
             >
               <BarChart2 size={16} className={profileTab === 'stats' ? 'text-azure-400' : ''} />
-              Vitrin, DNA & Kıyaslama
+              Vitrin, Sinema DNA’sı & Kıyaslama
             </button>
             <button
               onClick={() => setProfileTab('chat')}
@@ -677,7 +680,7 @@ export default function AgentProfileModal({
 
                         <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                           <span className="bg-gold-500 text-ink-950 text-[10px] font-black uppercase px-3 py-1.5 rounded-xl flex items-center gap-1 shadow-lg">
-                            <Eye size={13} /> Künye
+                            <Eye size={13} /> Künyeyi Gör
                           </span>
                         </div>
 
@@ -726,7 +729,7 @@ export default function AgentProfileModal({
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <h4 className="text-xs font-black uppercase tracking-wider text-violet-400 flex items-center gap-1.5">
-                      <Dna size={15} /> Sinematik DNA & Karakter
+                      <Dna size={15} /> Sinema DNA’sı & Karakter
                     </h4>
                     {cinemaDna.avgRating && (
                       <span className="text-xs font-black bg-gold-500/15 text-gold-400 border border-gold-500/30 px-2.5 py-0.5 rounded-lg flex items-center gap-1">
@@ -833,7 +836,7 @@ export default function AgentProfileModal({
                       <Flame size={15} /> Onun Bayıldığı Ama Senin İzlemediklerin
                     </h3>
                     <p className="text-[10px] text-ink-400">
-                      Afişe tıklayarak Film Kartını açabilir, sayaç başlatabilir, puanlayabilir veya Film Listendeki yerine gidebilirsin!
+                      Afişe tıklayarak Künyeyi açabilir, sayaç başlatabilir, puanlayabilir veya Film Listendeki yerine gidebilirsin!
                     </p>
                   </div>
                 </div>
@@ -869,7 +872,7 @@ export default function AgentProfileModal({
                           </div>
                           {alreadyInLib ? (
                             <span className="text-[9px] font-bold text-gold-400 bg-gold-500/10 border border-gold-500/25 py-1 rounded-lg text-center flex items-center justify-center gap-1">
-                              <Play size={9} className="fill-current" /> Kartı & Sayacı Aç
+                              <Play size={9} className="fill-current" /> Künye & Sayacı Aç
                             </span>
                           ) : (
                             <button
@@ -1089,7 +1092,7 @@ export default function AgentProfileModal({
                 <button
                   onClick={onOpenMediaShare}
                   className="w-11 h-11 rounded-full bg-violet-500/15 hover:bg-violet-500/25 text-violet-400 border border-violet-500/30 flex items-center justify-center shrink-0 transition-colors"
-                  title="Film / Dizi Kartı Paylaş"
+                  title="Künye Paylaş"
                 >
                   <Film size={18} />
                 </button>
@@ -1183,7 +1186,7 @@ export default function AgentProfileModal({
                 <div className="flex items-center justify-between border-b border-ink-800/80 pb-3">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg bg-gold-500/15 text-gold-300 border border-gold-500/30 flex items-center gap-1.5">
-                      <Film size={12} /> Film Sayfası Kartı
+                      <Film size={12} /> Künye
                     </span>
                     {selectedMediaCard.rating && (
                       <span className="text-xs font-black text-azure-300 bg-azure-500/15 px-2.5 py-1 rounded-lg border border-azure-500/30 flex items-center gap-1">
@@ -1208,7 +1211,7 @@ export default function AgentProfileModal({
                       onClick={() => {
                         if (myMovie) setDetailMovie(myMovie);
                       }}
-                      title={myMovie ? 'Sinema Kartını & Detayları Gör' : 'Film Görseli'}
+                      title={myMovie ? 'Künyeyi & Detayları Gör' : 'Film Görseli'}
                       className="w-16 sm:w-20 flex-shrink-0 aspect-[2/3] bg-ink-900 rounded-xl overflow-hidden flex items-center justify-center border border-ink-700/60 shadow-md relative group/poster cursor-pointer self-start md:self-center"
                     >
                       {displayPoster ? (
@@ -1503,7 +1506,7 @@ export default function AgentProfileModal({
                       onClick={() => setDetailMovie(myMovie)}
                       className="px-4 py-3 rounded-xl bg-ink-900 hover:bg-ink-800 border border-ink-700 text-gold-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
                     >
-                      <Eye size={15} /> Künye
+                      <Eye size={15} /> Künyeyi Gör
                     </button>
                   )}
 
@@ -1533,7 +1536,6 @@ export default function AgentProfileModal({
             initialIsPastWatch={Boolean(ratingTarget.isPastWatch || ratingTarget.inPastQueue)}
             onRate={(rating, note, detailedRating, reviewTags, isPastWatch) => {
               watchMovie(ratingTarget.id, rating, note, detailedRating, reviewTags, isPastWatch);
-              setRatingTarget(null);
             }}
             onClose={() => setRatingTarget(null)}
           />

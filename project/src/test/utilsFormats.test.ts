@@ -46,14 +46,19 @@ describe('UTILS — TARİH & SAAT FORMATLAMA', () => {
 describe('UTILS — PUAN & METİN KENAR DURUMLARI', () => {
   test('ratingBorderClass / ratingBgClass sınır değerlerinde doğru sınıfa düşmeli', () => {
     expect(ratingBorderClass(10)).toBe('border-blue-500');
-    expect(ratingBorderClass(9.9)).toBe('border-green-500');
+    expect(ratingBorderClass(9.9)).toBe('border-emerald-500');
+    expect(ratingBorderClass(9)).toBe('border-emerald-500');
     expect(ratingBorderClass(8)).toBe('border-green-500');
-    expect(ratingBorderClass(7.9)).toBe('border-yellow-400');
+    expect(ratingBorderClass(7.9)).toBe('border-green-500');
+    expect(ratingBorderClass(6.5)).toBe('border-yellow-400');
     expect(ratingBorderClass(5.5)).toBe('border-yellow-400');
+    expect(ratingBorderClass(4)).toBe('border-orange-400');
     expect(ratingBorderClass(3.4)).toBe('border-red-500');
+    expect(ratingBorderClass(3)).toBe('border-red-500');
     expect(ratingBorderClass(0.9)).toBe('border-ink-600');
 
     expect(ratingBgClass(3.4)).toContain('red');
+    expect(ratingBgClass(3)).toContain('red');
     expect(ratingBgClass(0.9)).toContain('ink');
   });
 

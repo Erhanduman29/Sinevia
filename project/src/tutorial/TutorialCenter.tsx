@@ -100,7 +100,7 @@ export default function TutorialCenter({ onClose }: { onClose: () => void }) {
         <div className="h-px w-full bg-gradient-to-r from-transparent via-gold-400 to-transparent" />
 
         {/* ---------- BAŞLIK ---------- */}
-        <div className="relative flex items-start gap-3.5 px-5 sm:px-6 pt-5 pb-4">
+        <div className="relative flex items-start gap-3 px-4 sm:px-6 pt-3.5 sm:pt-5 pb-3 sm:pb-4">
           <div className="relative flex-shrink-0">
             <span className="absolute inset-0 rounded-2xl bg-gold-500/25 blur-lg" />
             <div className="relative rounded-2xl border border-gold-500/40 bg-ink-950/80 p-1.5">
@@ -134,7 +134,8 @@ export default function TutorialCenter({ onClose }: { onClose: () => void }) {
 
           <button
             onClick={onClose}
-            className="flex-shrink-0 w-8 h-8 rounded-xl grid place-items-center bg-ink-900 border border-ink-700 text-ink-300 hover:text-white hover:bg-ink-800 transition-colors"
+            aria-label={TUTORIAL_CENTER.close}
+            className="sv-modal-close sv-tap flex-shrink-0 w-9 h-9 rounded-xl grid place-items-center bg-ink-900 border border-ink-700 text-ink-300 hover:text-white hover:bg-ink-800 transition-colors"
             title={TUTORIAL_CENTER.close}
           >
             <X size={16} />
@@ -142,7 +143,7 @@ export default function TutorialCenter({ onClose }: { onClose: () => void }) {
         </div>
 
         {/* ---------- GRUPLAR ---------- */}
-        <div className="relative px-5 sm:px-6 pb-4 space-y-5">
+        <div className="relative px-4 sm:px-6 pb-4 space-y-4 sm:space-y-5">
           {GROUP_ORDER.map((gKey, gi) => {
             const meta = GROUP_META[gKey];
             const Icon = meta.icon;

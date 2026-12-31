@@ -20,6 +20,8 @@ export interface PageHeaderProps {
   className?: string;
   /** Mobilde aksiyonları başlıkla aynı satırda sağa hizalar (masaüstünde değişmez). */
   actionsInlineMobile?: boolean;
+  /** Mobilde alt açıklamayı gizler (yalnızca tercih edilen sayfalarda). */
+  hideSubtitleOnMobile?: boolean;
 }
 
 /**
@@ -36,11 +38,12 @@ export default function PageHeader({
   tone = 'gold',
   className = '',
   actionsInlineMobile = false,
+  hideSubtitleOnMobile = false,
 }: PageHeaderProps) {
   const t = TONES[tone];
   return (
-    <header className={`flex ${actionsInlineMobile ? 'flex-row items-start justify-between gap-2 sm:items-center sm:gap-4' : 'flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4'} ${actionsInlineMobile ? '' : 'justify-between'} ${className}`}>
-      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+    <header className={`${actions ? 'flex' : 'hidden sm:flex'} ${actionsInlineMobile ? 'flex-row items-start justify-end gap-2 sm:items-center sm:justify-between sm:gap-4' : 'flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4'} ${className}`}>
+      <div className="hidden sm:flex items-center gap-2.5 sm:gap-3 min-w-0">
         <div
           aria-hidden="true"
           className="w-8 h-8 sm:w-11 sm:h-11 rounded-[var(--sv-radius-md)] flex items-center justify-center shrink-0 [&>svg]:w-4 [&>svg]:h-4 sm:[&>svg]:w-5 sm:[&>svg]:h-5"
@@ -59,7 +62,7 @@ export default function PageHeader({
             {title}
           </h1>
           {subtitle && (
-            <p className="mt-0.5 text-[10.5px] sm:text-xs font-medium text-ink-400 leading-snug line-clamp-1 sm:line-clamp-none">
+            <p className={`mt-0.5 text-[10.5px] sm:text-xs font-medium text-ink-400 leading-snug line-clamp-1 sm:line-clamp-none ${hideSubtitleOnMobile ? 'hidden sm:block' : ''}`}>
               {subtitle}
             </p>
           )}

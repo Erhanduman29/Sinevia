@@ -37,22 +37,33 @@ describe('🛠️ YARDIMCI ARAÇLAR (UTILS) TESTLERİ', () => {
       expect(ratingBorderClass(10)).toContain('blue');
     });
 
-    test('8 ile 9.9 arası: Yeşil tonlarında (Harika) dönmeli', () => {
-      expect(ratingBgClass(9)).toContain('green');
-      expect(ratingBgClass(8)).toContain('green');
+    test('9 ile 9.5 arası: Koyu yeşil tonlarında (Çok İyi) dönmeli', () => {
+      expect(ratingBgClass(9.9)).toContain('emerald');
+      expect(ratingBgClass(9)).toContain('emerald');
+      expect(ratingBgClass(9.5)).toContain('emerald');
     });
 
-    test('5.5 ile 7.9 arası: Sarı tonlarında (Ortalama/İyi) dönmeli', () => {
-      expect(ratingBgClass(7.5)).toContain('yellow');
+    test('7 ile 8.5 arası: Yeşil tonlarında (İyi) dönmeli', () => {
+      expect(ratingBgClass(8.5)).toContain('green');
+      expect(ratingBgClass(8)).toContain('green');
+      expect(ratingBgClass(7)).toContain('green');
+    });
+
+    test('5.5 ile 6.5 arası: Sarı tonlarında (Orta) dönmeli', () => {
+      expect(ratingBgClass(6.5)).toContain('yellow');
+      expect(ratingBgClass(6)).toContain('yellow');
       expect(ratingBgClass(5.5)).toContain('yellow');
     });
 
-    test('3.5 ile 5.4 arası: Turuncu tonlarında (Kötü) dönmeli', () => {
+    test('3.5 ile 5 arası: Turuncu tonlarında (Kötü) dönmeli', () => {
+      expect(ratingBgClass(5)).toContain('orange');
       expect(ratingBgClass(4)).toContain('orange');
       expect(ratingBgClass(3.5)).toContain('orange');
+      expect(ratingBgClass(3.4)).toContain('red');
     });
 
-    test('1 ile 3.4 arası: Kırmızı tonlarında (Çöp) dönmeli', () => {
+    test('1 ile 3 arası: Kırmızı tonlarında (Çok Kötü) dönmeli', () => {
+      expect(ratingBgClass(3)).toContain('red');
       expect(ratingBgClass(2)).toContain('red');
       expect(ratingBgClass(1)).toContain('red');
     });

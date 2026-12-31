@@ -56,7 +56,7 @@ export const WELCOME_TUTORIAL: TutorialDef = {
       type: 'spotlight',
       target: 'home-actions',
       title: 'Hızlı erişim butonları',
-      desc: 'Kararsız kaldığında "Ne İzlesem?" çarkı, zevkine özel öneri için Zevkine Göre Öner, hazır listeler için Katalog Ekle ve plan kurmak için Haftalığa Ekle — hepsi tek dokunuş uzağında.',
+      desc: 'Kararsız kaldığında "Ne İzlesem?" çarkı, zevkine özel öneri için Sinema DNA’sı, hazır listeler için Katalog ve plan kurmak için Haftalığa Ekle — hepsi tek dokunuş uzağında.',
     },
     {
       type: 'spotlight',
@@ -123,7 +123,7 @@ export const PAGE_TUTORIALS: TutorialDef[] = [
         type: 'spotlight',
         target: 'movies-pick',
         title: 'Kararsız kaldıysan?',
-        desc: '"Ne İzlesem" çarkı rastgele seçer, Zevkine Göre Öneryici zevkine göre öneri üretir. Eğlenmek burada.',
+        desc: '"Ne İzlesem?" çarkı rastgele seçer, Sinema DNA’sı zevkine göre öneri üretir. Eğlenmek burada.',
       },
       {
         type: 'slide',
@@ -221,31 +221,31 @@ export const PAGE_TUTORIALS: TutorialDef[] = [
       {
         type: 'slide',
         title: 'Ödüller & Kariyer',
-        desc: "Burası Sinevia'nın ganimet odası: izleme alışkanlıkların, görevlerin ve hedeflerin altın kupalara dönüşür. Kupalar yalnızca süs değil — her kupa senin sinema geçmişinin bir kanıtı.",
+        desc: "Burası Sinevia'nın ganimet odası: izleme alışkanlıkların, görevlerin ve hedeflerin başarımlara dönüşür. Başarımlar yalnızca süs değil — her başarım senin sinema geçmişinin bir kanıtı.",
       },
       {
         type: 'spotlight',
         target: 'ach-tabs',
         title: 'İki sekme, iki dünya',
-        desc: 'Üstteki sekmelerden "Kupalar" kalıcı başarımlarını, "Görev Panosu" ise sıradaki görevlerini ve ödüllerini gösterir. İkisi arasında sık sık geçiş yapacaksın.',
+        desc: 'Üstteki sekmelerden "Başarımlar" kalıcı başarımlarını, "Görevler" ise sıradaki görevlerini ve ödüllerini gösterir. İkisi arasında sık sık geçiş yapacaksın.',
       },
       {
         type: 'direct',
         target: 'ach-tabs',
         title: 'Hadi bir sekme deneyelim',
-        desc: 'Şimdi şu sekmelerden "Görev Panosu"na dokun. Kabul ettiğin görevler, ilerlemen ve ödül seviyen orada listelenir.',
-        hint: 'Görev Panosu sekmesine dokun →',
+        desc: 'Şimdi şu sekmelerden "Görevler"e dokun. Kabul ettiğin görevler, ilerlemen ve ödül seviyen orada listelenir.',
+        hint: 'Görevler sekmesine dokun →',
       },
       {
         type: 'spotlight',
         target: 'ach-grid',
-        title: 'Kupa kartların',
-        desc: 'Her başarımın birden çok kademesi vardır (bronzdan zümrüte); kartlardaki ilerleme çubukları hedefe ne kadar yaklaştığını gösterir. Kilitli kupalar bulanık durur — açılmayı beklerler.',
+        title: 'Başarım kartların',
+        desc: 'Her başarımın birden çok kademesi vardır (bronzdan zümrüte); kartlardaki ilerleme çubukları hedefe ne kadar yaklaştığını gösterir. Kilitli başarımlar bulanık durur — açılmayı beklerler.',
       },
       {
         type: 'slide',
         title: 'Kariyerin senin mirasın',
-        desc: 'Puanladıkça, izledikçe ve planladıkça kupalar kendiliğinden açılır; her kademe XP verir. Görev panosundaki görevleri kabul ederek ilerlemeyi hızlandırabilirsin.',
+        desc: 'Puanladıkça, izledikçe ve planladıkça başarımlar kendiliğinden açılır; her kademe XP verir. Görevler sekmesindeki görevleri kabul ederek ilerlemeyi hızlandırabilirsin.',
       },
     ],
   },
@@ -322,7 +322,7 @@ export const PAGE_TUTORIALS: TutorialDef[] = [
       {
         type: 'slide',
         title: 'Pazar & Envanter — emeğinin karşılığı',
-        desc: 'Görevlerden ve başarımlardan kazandığın SineCoin\'leri burada harcarsın. Pazar; görev teklifleri, güçlendirmeler, kozmetikler ve koleksiyon parçalarıyla dolu.',
+        desc: 'Kontratlardan ve başarımlardan kazandığın SineCoin\'leri burada harcarsın. Pazar; sezon kontratları, güçlendirmeler, kozmetikler ve koleksiyon parçalarıyla dolu.',
       },
       {
         type: 'spotlight',
@@ -334,13 +334,13 @@ export const PAGE_TUTORIALS: TutorialDef[] = [
         type: 'direct',
         target: 'market-tab-gorevler',
         title: 'Önce görev tekliflerine bak',
-        desc: 'Şimdi "Görevler" sekmesine dokun. Görev teklifleri; izleme, puanlama veya plan hedefleri karşılığında ekstra coin ve XP kazandırır.',
-        hint: 'Görevler sekmesine dokun →',
+        desc: 'Şimdi "Kontratlar" sekmesine dokun. Sezon kontratları; izleme, puanlama veya plan hedefleri karşılığında ekstra coin ve XP kazandırır.',
+        hint: 'Kontratlar sekmesine dokun →',
       },
       {
         type: 'spotlight',
         target: 'market-contracts',
-        title: 'Görev teklifleri',
+        title: 'Sezon kontratları',
         desc: 'Bir görevi satın aldığında aktif görevin yoksa otomatik başlar; varsa envanterine eklenir. Süre bitmeden hedefi tamamla, ödülünü kap.',
       },
       {
@@ -442,14 +442,14 @@ export const ACADEMY_QUESTS: AcademyQuestDef[] = [
   { id: 'ac_quest', title: 'Bir Görev Kabul Et', desc: 'Görev panosundan sıradaki iki görevini kabul et.', trigger: 'quest_accepted', count: 2 },
   { id: 'ac_plan', title: 'Haftalık Planla', desc: 'İki filmi haftalık plana ekle, disiplinli kal.', trigger: 'plan_added', count: 2 },
   { id: 'ac_stats', title: 'İstatistik Kapsamını Değiştir', desc: 'İstatistiklerde Güncel/Önceden/Tümü üç kapsamı da sırayla dene; verini farklı gözlerden gör.', trigger: 'stats_mode_changed', count: 3 },
-  { id: 'ac_dna', title: 'Zevkine Göre Öneryiciyi Dene', desc: 'Zevkine Göre Öneryici ile zevkine göre bir öneri üret.', trigger: 'dna_used' },
+  { id: 'ac_dna', title: 'Sinema DNA’sını Dene', desc: 'Sinema DNA’sı ile zevkine göre bir öneri üret.', trigger: 'dna_used' },
   { id: 'ac_network', title: 'Vitrinini Düzenle', desc: "Sinevia Ağı'nda profil vitrinini birkaç kez güncelle — film veya dizi ekleyip çıkar; arkadaşların seni buradan tanır.", trigger: 'showcase_updated', count: 2 },
   { id: 'ac_series', title: 'Bir Dizi Ekle', desc: 'Sıra dizilerde: Katalogdan iki dizi ekle, sezonlarını takibe al.', trigger: 'series_added', count: 2 },
   { id: 'ac_history', title: 'Geçmişte Puanı Düzenle', desc: "Geçmişinde iki puanı düzenle (ör. 10'dan 8'e) — kayıtların anında güncellensin.", trigger: 'history_rating_edited', count: 2 },
-  { id: 'ac_achievements', title: 'Bir Rozet Tak', desc: 'Görev Panosu\'nda tamamladığın görevlerden ikisini profil rozeti olarak tak.', trigger: 'badge_equipped', count: 2 },
+  { id: 'ac_achievements', title: 'Bir Rozet Tak', desc: 'Görevler\'de tamamladığın görevlerden ikisini profil rozeti olarak tak.', trigger: 'badge_equipped', count: 2 },
   { id: 'ac_ai', title: "AI Asistan'a Mesaj Yaz", desc: "AI Asistan'a iki soru yaz ve gönder; katalog ve öneri ipuçları kap.", trigger: 'ai_message_sent', count: 2 },
   { id: 'ac_backup', title: 'Verini Yedekle', desc: 'Ayarlar → Tam Yedekle bölümünden "Yedek Al" ile verini dosya olarak indir.', trigger: 'backup_created' },
-  { id: 'ac_market', title: 'Pazardan Bir İtem Satın Al', desc: 'Pazar sekmesinden bir ürün seç ve satın al. Görevlerden kazandığın SineCoin\'leri harcayarak envanterini güçlendir.', trigger: 'market_item_bought' },
+  { id: 'ac_market', title: 'Pazardan Bir İtem Satın Al', desc: 'Pazar sekmesinden bir ürün seç ve satın al. Kontratlardan kazandığın SineCoin\'leri harcayarak envanterini güçlendir.', trigger: 'market_item_bought' },
 ];
 
 /* =========================================================================

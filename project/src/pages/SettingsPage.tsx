@@ -613,7 +613,7 @@ type TempSoundPreview = {
 };
 
 const TEMP_SOUNDS: TempSoundPreview[] = [
-  { label: 'Başarım / Kupa', desc: 'Başarım kazanma jinglesı (~4s)', run: () => playAchievementSound() },
+  { label: 'Başarım', desc: 'Başarım kazanma jinglesı (~4s)', run: () => playAchievementSound() },
   { label: 'Seviye Atlama', desc: 'Arma inişi + zafer akoru (~1.5s)', run: () => playLevelUpSound() },
   { label: 'Ders Tamamlandı', desc: '4 notalı yükselen çan arpeji', run: () => playLessonDoneSound() },
   {

@@ -46,10 +46,10 @@ describe('LAYOUT SMOKE TESTLERİ', () => {
     ['Ana Sayfa', 'Filmler', 'Diziler', 'Sinevia Ağı', 'Haftalık Plan', 'Geçmiş', 'Başarımlar', 'İstatistik', 'AI Asistan']
       .forEach((label) => expect(html, `menü etiketi eksik: ${label}`).toContain(label));
 
-    // data-tutorial="nav-<id>" bağlantıları: 10 masaüstü + 4 mobil sekme = 14
+    // data-tutorial="nav-<id>" bağlantıları: 10 masaüstü + 1 ayar düğmesi + 4 mobil sekme = 15
     // (mobil alt bar 5 sekmedir; 5. sekme "Menü" ayrı bir menü açar, nav-menu)
     const navLinks = html.match(/data-tutorial="nav-(home|movies|series|network|plan|history|achievements|market|stats|ai|settings)"/g) || [];
-    expect(navLinks).toHaveLength(14);
+    expect(navLinks).toHaveLength(15);
     expect((html.match(/data-tutorial="nav-market"/g) || [])).toHaveLength(1);
     expect((html.match(/data-tutorial="nav-settings"/g) || [])).toHaveLength(1);
     expect((html.match(/data-tutorial="nav-menu"/g) || [])).toHaveLength(1);

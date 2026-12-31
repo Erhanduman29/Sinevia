@@ -31,6 +31,7 @@ import TutorialOverlay from './tutorial/TutorialOverlay';
 import AcademyCompanion from './tutorial/AcademyCompanion';
 import TutorialCenter from './tutorial/TutorialCenter';
 import TutorialPermissionModal from './tutorial/TutorialPermissionModal';
+import QuickStartModal from './tutorial/QuickStartModal';
 import { ACADEMY_QUESTS } from './tutorial/texts';
 // Klavye kısayolları: global dinleyici + sabit yardımcılar (bkz. src/lib/shortcuts.ts)
 import { useShortcuts } from './hooks/useShortcuts';
@@ -370,8 +371,11 @@ function TutorialLayer({ activeTab }: { activeTab: TabId }) {
       <TutorialOverlay />
       <AcademyCompanion />
 
-      {/* İlk açılış: "Tutorial ister misin?" izni */}
-      {!permissionAsked && <TutorialPermissionModal />}
+      {/* İlk açılış: önce Sini eşliğinde hızlı başlangıç + sandbox deneme */}
+      {!progress.quickStartDone && <QuickStartModal />}
+
+      {/* Hızlı başlangıç bittikten sonra: "Tutorial ister misin?" izni */}
+      {progress.quickStartDone && !permissionAsked && <TutorialPermissionModal />}
 
       {/* Tutorial Merkezi düğmesi artık Layout içinde (sidebar + mobil menü). */}
       {centerOpen && <TutorialCenter onClose={() => setCenterOpen(false)} />}

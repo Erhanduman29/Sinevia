@@ -49,7 +49,8 @@ const SIDEBAR_BG =
   'linear-gradient(180deg, color-mix(in srgb, var(--bg-base) 94%, #ffffff 6%), color-mix(in srgb, var(--bg-base) 96%, transparent))';
 
 const gradTitleStyle: React.CSSProperties = {
-  backgroundImage: 'linear-gradient(100deg, #FFFFFF 20%, #B9B9BC)',
+  backgroundImage:
+    'linear-gradient(100deg, var(--text-main, #FFFFFF) 20%, color-mix(in srgb, var(--text-main, #FFFFFF) 64%, transparent))',
   WebkitBackgroundClip: 'text',
   backgroundClip: 'text',
   color: 'transparent',
@@ -83,9 +84,11 @@ const btnPrimaryStyle: React.CSSProperties = {
 };
 
 const btnSecondaryStyle: React.CSSProperties = {
-  backgroundImage: 'linear-gradient(150deg, rgba(255,255,255,.14), rgba(255,255,255,.05))',
-  borderColor: 'rgba(255,255,255,.16)',
-  boxShadow: '0 8px 22px -12px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.16)',
+  backgroundImage:
+    'linear-gradient(150deg, color-mix(in srgb, var(--text-main, #FFFFFF) 12%, transparent), color-mix(in srgb, var(--text-main, #FFFFFF) 4%, transparent))',
+  borderColor: 'var(--line-2, color-mix(in srgb, var(--text-main, #FFFFFF) 16%, transparent))',
+  boxShadow:
+    '0 8px 22px -12px rgba(0,0,0,.9), inset 0 1px 0 color-mix(in srgb, var(--text-main, #FFFFFF) 14%, transparent)',
 };
 
 const topbarStyle: React.CSSProperties = {
@@ -148,11 +151,11 @@ function rowTypeLabel(entry: SearchEntry): string | null {
 const searchPanelStyle: React.CSSProperties = {
   backgroundColor: 'var(--bg-card, #15151b)',
   backgroundImage:
-    'var(--glass, linear-gradient(155deg, rgba(255,255,255,.06), rgba(255,255,255,.02)))',
-  borderColor: 'rgba(255,255,255,.12)',
+    'var(--glass, linear-gradient(155deg, color-mix(in srgb, var(--text-main, #f4f4f2) 5%, transparent), transparent))',
+  borderColor: 'var(--line-2, color-mix(in srgb, var(--text-main, #f4f4f2) 12%, transparent))',
   borderRadius: 'var(--r, 16px)',
   boxShadow:
-    '0 40px 110px -36px rgba(0,0,0,.95), 0 2px 10px -6px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.09)',
+    '0 40px 110px -36px rgba(0,0,0,.95), 0 2px 10px -6px rgba(0,0,0,.45), inset 0 1px 0 color-mix(in srgb, var(--text-main, #f4f4f2) 8%, transparent)',
 };
 
 interface SearchEntry {
@@ -164,6 +167,7 @@ interface SearchEntry {
   media?: { type: 'movie' | 'series'; id: string };
   poster?: string;
   action?: string;
+  catalog?: boolean;
 }
 
 interface SearchGroup {
@@ -208,7 +212,7 @@ const SEARCH_ACTIONS: {
 }[] = [
   {
     key: 'action-quests',
-    label: 'Görev Panosu',
+    label: 'Görevler',
     sub: 'Başarımlar sayfası · Görevler sekmesi',
     icon: Target,
     tab: 'achievements',
@@ -217,12 +221,12 @@ const SEARCH_ACTIONS: {
   },
   {
     key: 'action-trophies',
-    label: 'Kupalar',
-    sub: 'Başarımlar sayfası · Kupalar sekmesi',
+    label: 'Başarımlar',
+    sub: 'Başarımlar sayfası · Başarımlar sekmesi',
     icon: Medal,
     tab: 'achievements',
     action: 'trophies',
-    keywords: 'kupa kupalar kupa kasası kupa kasasi trophy trophies',
+    keywords: 'başarım başarımlar basarim basarimlar kupa kupalar rozet rozetler trophy trophies',
   },
 ];
 
@@ -417,12 +421,14 @@ function GlobalSearch({
   onClose,
   onNavigate,
   onSelectMedia,
+  onSearchCatalog,
   data,
 }: {
   open: boolean;
   onClose: () => void;
   onNavigate: (tab: TabId) => void;
   onSelectMedia: (m: { type: 'movie' | 'series'; id: string }) => void;
+  onSearchCatalog: (query: string) => void;
   data: any;
 }) {
   const [query, setQuery] = useState('');
@@ -430,14 +436,31 @@ function GlobalSearch({
   const inputRef = useRef<HTMLInputElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
   const dialogRef = useDialogA11y<HTMLDivElement>(onClose);
+  const trimmedQuery = query.trim();
 
-  const groups: SearchGroup[] = useMemo(
+  const baseGroups: SearchGroup[] = useMemo(
     () =>
-      query.trim()
-        ? buildSearchGroups(query, data)
+      trimmedQuery
+        ? buildSearchGroups(trimmedQuery, data)
         : [{ id: 'pages', label: 'Sayfalar', icon: LayoutDashboard, entries: pageEntries() }],
-    [query, data]
+    [trimmedQuery, data]
   );
+  const groups: SearchGroup[] = useMemo(() => {
+    if (!trimmedQuery) return baseGroups;
+    const catalogEntry: SearchEntry = {
+      key: `catalog-search-${trimmedQuery}`,
+      label: `Katalogda “${trimmedQuery}” Ara ve Ekle`,
+      sub: 'TMDB / katalogdan film veya dizi ekle',
+      icon: Clapperboard,
+      tab: 'movies',
+      catalog: true,
+    };
+    return [
+      ...baseGroups,
+      { id: 'catalog-search', label: 'Katalog', icon: Clapperboard, entries: [catalogEntry] },
+    ];
+  }, [baseGroups, trimmedQuery]);
+  const hasResults = !trimmedQuery || baseGroups.some((g) => g.entries.length > 0);
   const flat: SearchEntry[] = useMemo(() => groups.flatMap((g) => g.entries), [groups]);
 
   useEffect(() => {
@@ -482,6 +505,11 @@ function GlobalSearch({
       onClose();
       return;
     }
+    if (entry.catalog) {
+      onSearchCatalog(trimmedQuery);
+      onClose();
+      return;
+    }
     if (entry.action) {
       try {
         sessionStorage.setItem('sinevia_search_action', entry.action);
@@ -512,7 +540,7 @@ function GlobalSearch({
 
   return (
     <div
-      className="sv-search-wrap fixed inset-0 z-[220] flex items-start justify-center px-4 pt-[12vh]"
+      className="sv-search-wrap fixed inset-0 z-[220] flex items-start justify-center px-2.5 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-4 sm:pt-[12vh]"
       role="dialog"
       aria-modal="true"
       aria-label="Global arama"
@@ -535,14 +563,17 @@ function GlobalSearch({
           className="absolute inset-x-0 top-0 h-px pointer-events-none"
           style={{
             background:
-              'linear-gradient(90deg, transparent, rgba(255,255,255,.34) 30%, rgba(255,255,255,.16) 62%, transparent)',
+              'linear-gradient(90deg, transparent, color-mix(in srgb, var(--text-main, #f4f4f2) 34%, transparent) 30%, color-mix(in srgb, var(--text-main, #f4f4f2) 16%, transparent) 62%, transparent)',
           }}
         />
 
         {/* Arama girişi — yazı yazarken arka plan ve çerçeve asla renk değiştirmez */}
         <div
-          className="relative flex items-center gap-3 px-4 py-4 border-b"
-          style={{ borderColor: 'rgba(255,255,255,.10)', background: 'transparent' }}
+          className="relative flex items-center gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-4 border-b"
+          style={{
+            borderColor: 'var(--line-2, color-mix(in srgb, var(--text-main, #f4f4f2) 10%, transparent))',
+            background: 'transparent',
+          }}
         >
           <Search size={18} className="shrink-0" style={{ color: 'var(--muted, #8a8a94)' }} />
           <input
@@ -555,27 +586,36 @@ function GlobalSearch({
             className="sv-search-input flex-1 !bg-transparent !border-0 !outline-none !ring-0 !shadow-none text-[15px] tracking-[0.01em] text-ink-50 placeholder:text-ink-500"
           />
           <kbd
-            className="text-[9.5px] px-1.5 py-[3px] rounded-md border shrink-0 uppercase tracking-[0.1em]"
+            className="hidden sm:inline-flex text-[10.5px] px-1.5 py-[3px] rounded-md border shrink-0 uppercase tracking-[0.1em]"
             style={{
               fontFamily: MONO,
-              borderColor: 'rgba(255,255,255,.12)',
+              borderColor: 'var(--line-2, color-mix(in srgb, var(--text-main, #f4f4f2) 12%, transparent))',
               color: 'var(--muted, #8a8a94)',
-              background: 'rgba(255,255,255,.04)',
+              background: 'color-mix(in srgb, var(--text-main, #f4f4f2) 4%, transparent)',
             }}
           >
             ESC
           </kbd>
+          <button
+            type="button"
+            onClick={onClose}
+            data-snd="close"
+            aria-label="Aramayı kapat"
+            className="sv-tap shrink-0 w-9 h-9 rounded-lg flex items-center justify-center text-ink-400 hover:text-ink-100 hover:bg-white/5 transition-colors"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
         </div>
 
         <div className="sv-search-results max-h-[52vh] overflow-y-auto custom-scrollbar py-1.5">
-          {groups.length === 0 ? (
-            <div className="px-4 py-12 text-center">
+          {!hasResults && (
+            <div className="px-4 py-6 text-center">
               <span
                 aria-hidden
                 className="mx-auto mb-3 w-11 h-11 rounded-xl grid place-items-center border"
                 style={{
-                  borderColor: 'rgba(255,255,255,.10)',
-                  background: 'rgba(255,255,255,.04)',
+                  borderColor: 'var(--line-2, color-mix(in srgb, var(--text-main, #f4f4f2) 12%, transparent))',
+                  background: 'color-mix(in srgb, var(--text-main, #f4f4f2) 4%, transparent)',
                   color: 'var(--muted, #8a8a94)',
                 }}
               >
@@ -583,11 +623,11 @@ function GlobalSearch({
               </span>
               <p className="text-[13px] font-semibold text-ink-300">Sonuç bulunamadı</p>
               <p className="mt-1.5 text-[11px] leading-relaxed text-ink-500">
-                Farklı bir film, dizi, kişi veya sayfa adı deneyin.
+                Farklı bir film, dizi, kişi veya sayfa adı dene; aşağıdan katalogda da arayabilirsin.
               </p>
             </div>
-          ) : (
-            groups.map((group) => (
+          )}
+          {groups.map((group) => (
               <div key={group.id} className="mb-1">
                 <div
                   className="flex items-center gap-2.5 px-4 pt-3 pb-2 text-[10px] font-bold uppercase tracking-[0.2em]"
@@ -600,7 +640,7 @@ function GlobalSearch({
                     className="flex-1 h-px"
                     style={{
                       background:
-                        'linear-gradient(90deg, rgba(255,255,255,.12), transparent)',
+                        'linear-gradient(90deg, color-mix(in srgb, var(--text-main, #f4f4f2) 12%, transparent), transparent)',
                     }}
                   />
                 </div>
@@ -639,7 +679,7 @@ function GlobalSearch({
                           style={{
                             borderColor: isActive
                               ? SEARCH_GLASS_EDGE
-                              : 'rgba(255,255,255,.12)',
+                              : 'var(--line-2, color-mix(in srgb, var(--text-main, #f4f4f2) 12%, transparent))',
                           }}
                         />
                       ) : (
@@ -648,7 +688,7 @@ function GlobalSearch({
                           style={{
                             borderColor: isActive
                               ? SEARCH_GLASS_EDGE
-                              : 'rgba(255,255,255,.12)',
+                              : 'var(--line-2, color-mix(in srgb, var(--text-main, #f4f4f2) 12%, transparent))',
                             color: isActive ? 'var(--text-main, #f4f4f2)' : 'var(--muted, #8a8a94)',
                           }}
                         >
@@ -671,7 +711,7 @@ function GlobalSearch({
                       <span className="shrink-0 flex items-center gap-2">
                         {rowTypeLabel(entry) && (
                           <span
-                            className="text-[9px] font-bold uppercase tracking-[0.16em]"
+                            className="text-[10.5px] font-bold uppercase tracking-[0.16em]"
                             style={{ color: 'var(--muted, #8a8a94)' }}
                           >
                             {rowTypeLabel(entry)}
@@ -690,13 +730,15 @@ function GlobalSearch({
                   );
                 })}
               </div>
-            ))
-          )}
+            ))}
         </div>
 
         <div
-          className="flex items-center justify-between gap-3 px-4 py-3 border-t text-[10px] font-semibold uppercase tracking-[0.16em]"
-          style={{ borderColor: 'rgba(255,255,255,.10)', color: 'var(--muted, #8a8a94)' }}
+          className="flex items-center justify-between gap-3 px-4 py-3 border-t text-[10.5px] font-semibold uppercase tracking-[0.14em]"
+          style={{
+            borderColor: 'var(--line-2, color-mix(in srgb, var(--text-main, #f4f4f2) 10%, transparent))',
+            color: 'var(--muted, #8a8a94)',
+          }}
         >
           <span className="flex items-center gap-2.5">
             <span className="flex items-center gap-1.5">
@@ -705,7 +747,7 @@ function GlobalSearch({
             <span
               aria-hidden
               className="w-px h-3"
-              style={{ background: 'rgba(255,255,255,.12)' }}
+              style={{ background: 'var(--line-2, color-mix(in srgb, var(--text-main, #f4f4f2) 12%, transparent))' }}
             />
             <span>↑↓ Gezin</span>
           </span>
@@ -750,11 +792,10 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [isNavVisible, setIsNavVisible] = useState(true);
-  const lastScrollY = useRef(0);
   const mainScrollRef = useRef<HTMLDivElement>(null);
   const [searchDetail, setSearchDetail] = useState<DetailModalTarget | null>(null);
   const [showBulkAdd, setShowBulkAdd] = useState<'movie' | 'tv' | false>(false);
+  const [bulkAddQuery, setBulkAddQuery] = useState('');
   const [showPick, setShowPick] = useState(false);
   const [pickedItem, setPickedItem] = useState<
     | { kind: 'movie'; movie: any }
@@ -806,48 +847,21 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
     { id: 'home', icon: LayoutDashboard, label: 'Ana Sayfa' },
     { id: 'movies', icon: Film, label: 'Filmler' },
     { id: 'series', icon: Tv, label: 'Diziler' },
-    { id: 'settings', icon: Settings, label: 'Ayarlar' },
+    { id: 'network', icon: Users, label: 'Sinevia Ağı' },
     { id: 'menu', icon: Menu, label: 'Menü' },
   ] as const;
-  const primaryMobileIds = ['home', 'movies', 'series', 'settings'];
+  const primaryMobileIds = ['home', 'movies', 'series', 'network'];
 
   // v5.8 (B4): Modal durumu artık DOM gözlemcisi yerine merkezi overlay sayacından gelir.
   useEffect(() => {
     if (isModalOpen) setIsMobileMenuOpen(false);
   }, [isModalOpen]);
 
-  // Mobil alt navigasyon çubuğu: aşağı kaydırıldığında gizlenir, yukarı kaydırıldığında
-  // tekrar görünür olur. Modal/tutorial açıkken ve sayfa en üstündeyken sabit kalır.
-  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    if (isModalOpen) return;
-    if (activeTutorial) return;
-
-    const currentY = e.currentTarget.scrollTop;
-
-    if (currentY <= 20) {
-      setIsNavVisible(true);
-      lastScrollY.current = currentY;
-      return;
-    }
-
-    const diff = currentY - lastScrollY.current;
-
-    if (diff > 15) {
-      setIsNavVisible(false);
-      lastScrollY.current = currentY;
-    } else if (diff < -15) {
-      setIsNavVisible(true);
-      lastScrollY.current = currentY;
-    }
-  };
-
   useEffect(() => {
     const scrollEl = document.getElementById('main-scroll');
     if (scrollEl) {
       scrollEl.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
-    // Sekme değişiminde alt navigasyon her zaman görünür olarak başlasın.
-    setIsNavVisible(true);
   }, [activeTab]);
 
   // MOBİL: yukarıdan aşağıya çekince sayfayı yenile (pull-to-refresh).
@@ -964,6 +978,12 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
   };
 
   const openGlobalSearch = () => setIsSearchOpen(true);
+
+  const openCatalogSearch = (query: string) => {
+    setBulkAddQuery(query.trim());
+    setShowBulkAdd('movie');
+    setIsSearchOpen(false);
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1114,18 +1134,45 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
       {/* MOBİL: AÇILIR TAM MENÜ EKRANI */}
       {isMobileMenuOpen && (
         <div id="mobile-main-menu" className="md:hidden fixed top-[calc(3rem+env(safe-area-inset-top))] inset-x-0 bottom-0 bg-ink-900/80 backdrop-blur-3xl z-[55] animate-fade-in flex flex-col p-2.5 pb-[calc(3.75rem+env(safe-area-inset-bottom))] overflow-y-auto" style={glassSurface}>
-          <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between px-1.5 pb-1.5">
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-ink-500">Menü</span>
             <button
-              onClick={() => { setIsMobileMenuOpen(false); setShowWrapped(true); }}
-              className="relative overflow-hidden flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-black text-white shadow-lg mb-1"
-              style={btnPrimaryStyle}
+              type="button"
+              onClick={() => setIsMobileMenuOpen(false)}
+              aria-label="Menüyü kapat"
+              title="Kapat"
+              className="w-9 h-9 rounded-lg flex items-center justify-center bg-ink-900 border border-ink-800 text-ink-300 hover:text-white hover:bg-ink-800 transition-colors"
             >
-              <span className="flex items-center gap-2.5">
-                <Sparkles size={16} /> SINEVIA WRAPPED ÖZETİN
-              </span>
-              <span className="text-[10px] bg-black/20 text-white px-2 py-0.5 rounded-full">Story</span>
-              <ButtonShimmer />
+              <X size={16} />
             </button>
+          </div>
+          <div className="flex flex-col gap-1">
+            <div className="flex items-stretch gap-1.5 mb-1">
+              <button
+                onClick={() => { setIsMobileMenuOpen(false); setShowWrapped(true); }}
+                className="relative overflow-hidden flex-1 min-w-0 flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-black text-white shadow-lg"
+                style={btnPrimaryStyle}
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <Sparkles size={16} className="shrink-0" /> <span className="truncate">SINEVIA WRAPPED ÖZETİN</span>
+                </span>
+                <span className="text-[10px] bg-black/20 text-white px-2 py-0.5 rounded-full shrink-0">Story</span>
+                <ButtonShimmer />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleMobileMenuClick('settings')}
+                aria-label="Ayarlar"
+                title="Ayarlar"
+                className={`w-11 rounded-lg flex items-center justify-center border transition-colors shrink-0 ${
+                  activeTab === 'settings'
+                    ? 'text-gold-400 bg-ink-800 border-gold-500/30'
+                    : 'text-ink-300 bg-ink-900/60 border-ink-800 hover:bg-ink-800/50'
+                }`}
+              >
+                <Settings size={17} />
+              </button>
+            </div>
 
             {navGroups.map((group) => (
               <div key={group.id} className="mt-2 first:mt-0">
@@ -1294,6 +1341,7 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
 
           <button
             onClick={() => onTabChange('settings')}
+            data-tutorial="nav-settings"
             className={`relative w-full flex items-center gap-3 px-3.5 py-[11px] rounded-xl transition-all duration-300 font-bold text-[12.5px] tracking-[0.06em] uppercase whitespace-nowrap group ${
               activeTab === 'settings'
                 ? 'bg-gold-500/20 text-gold-400 border'
@@ -1350,7 +1398,7 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
             className="relative overflow-hidden group flex items-center gap-2 px-5 py-2.5 rounded-xl text-white font-extrabold text-[11.5px] tracking-[0.1em] uppercase whitespace-nowrap transition-all duration-300 hover:-translate-y-[2px] active:translate-y-px shrink-0"
             style={btnPrimaryStyle}
           >
-            <Shuffle size={15} /> Ne İzlesem
+            <Shuffle size={15} /> Ne İzlesem?
             <ButtonShimmer />
           </button>
 
@@ -1384,7 +1432,7 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
 
         <ConnectionStatusStrip />
 
-        <div ref={mainScrollRef} id="main-scroll" onScroll={handleScroll} className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-8 relative custom-scrollbar pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-8">
+        <div ref={mainScrollRef} id="main-scroll" className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-8 relative custom-scrollbar pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-8">
           {(pullDistance > 0 || isRefreshing) && (
             <div className="pointer-events-none fixed left-1/2 top-16 z-[60] flex flex-col items-center gap-1" style={{ transform: `translate(-50%, ${isRefreshing ? 8 : Math.min(30, pullDistance * 0.4)}px)` }}>
               <div className="h-9 w-9 rounded-full bg-ink-900/90 border border-gold-500/40 text-gold-400 backdrop-blur-md flex items-center justify-center shadow-lg">
@@ -1402,10 +1450,9 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
       {/* MOBİL: AKILLI SABİT ALT NAVİGASYON BARI (5 Sekme — 4 ana sayfa + Menü) */}
       <nav
         aria-label="Mobil alt menü"
-        className={`md:hidden fixed bottom-0 inset-x-0 z-[58] grid grid-cols-5 h-[calc(56px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-ink-900/80 backdrop-blur-2xl border-t border-ink-800/60 px-0.5 shadow-[0_-8px_25px_rgba(0,0,0,0.6)] transition-transform duration-300 ease-in-out ${
-          isNavVisible && !isModalOpen ? 'translate-y-0' : 'translate-y-[120%]'
+        className={`md:hidden fixed bottom-0 inset-x-0 z-[58] grid grid-cols-5 h-[calc(52px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-ink-900/95 border-t border-ink-800/70 px-0.5 shadow-[0_-8px_25px_rgba(0,0,0,0.6)] transition-transform duration-300 ease-in-out ${
+          !isModalOpen ? 'translate-y-0' : 'translate-y-[120%]'
         }`}
-        style={glassSurface}
       >
         <span aria-hidden className="absolute inset-x-0 top-0 h-px pointer-events-none" style={{ background: TOPBAR_HAIRLINE }} />
         {mobileBottomTabs.map((tab) => {
@@ -1435,7 +1482,7 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
               style={isActive ? { backgroundImage: activePillStyle.backgroundImage } : undefined}
             >
               <Icon size={16} aria-hidden="true" className={isActive ? 'scale-105' : ''} />
-              <span className={`text-[9px] tracking-tight whitespace-nowrap ${isActive ? 'font-black' : 'font-semibold'}`}>
+              <span className={`max-w-full truncate px-0.5 text-[9.5px] min-[380px]:text-[10px] leading-none tracking-tight whitespace-nowrap ${isActive ? 'font-black' : 'font-semibold'}`}>
                 {tab.label}
               </span>
             </button>
@@ -1450,6 +1497,7 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
           onClose={() => setIsSearchOpen(false)}
           onNavigate={onTabChange}
           onSelectMedia={handleSearchSelectMedia}
+          onSearchCatalog={openCatalogSearch}
           data={profileData}
         />
       )}
@@ -1458,7 +1506,16 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
       )}
 
       {/* ÜST BAR MODALLARI */}
-      {showBulkAdd && <BulkAddModal initialTab={showBulkAdd} onClose={() => setShowBulkAdd(false)} />}
+      {showBulkAdd && (
+        <BulkAddModal
+          initialTab={showBulkAdd}
+          initialQuery={bulkAddQuery}
+          onClose={() => {
+            setShowBulkAdd(false);
+            setBulkAddQuery('');
+          }}
+        />
+      )}
       {showPick && (
         <PickModal
           seriesCount={allNextEpisodes.length}
@@ -1486,7 +1543,6 @@ export default function Layout({ children, activeTab, onTabChange }: LayoutProps
             } else {
               watchEpisode(pickedItem.series.id, pickedItem.episode.id, rating, note, detailedRating, reviewTags);
             }
-            setPickedItem(null);
           }}
           onClose={() => setPickedItem(null)}
         />

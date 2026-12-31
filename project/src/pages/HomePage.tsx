@@ -48,16 +48,16 @@ const HOME_PREMIUM_CSS = `
 .hn-more{font-family:inherit;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#9a9a96);background:none;border:0;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:4px;padding:4px 0}
 .hn-more:hover{color:var(--red-hi,var(--color-2,#ff6b7a));transform:translateX(3px)}
 .hp-rec{
-  background:var(--glass,var(--bg-card,#1a1a24));
+  background:var(--bg-card,#14141c);
   border:1px solid var(--line-2,var(--border-dim,rgba(244,244,242,.13)));
   border-radius:var(--r-lg,22px);
-  box-shadow:var(--shadow,0 24px 60px -24px rgba(0,0,0,.8));
+  box-shadow:0 18px 42px -24px rgba(0,0,0,.75),inset 0 1px 0 color-mix(in srgb,var(--text-main,#f4f4f2) 8%,transparent);
 }
 .hn-spotlight,.hn-duo,.hn-scard,.hn-timer,.hn-bento-card{
-  background:var(--glass,var(--bg-card,rgba(255,255,255,.05)));
+  background:var(--bg-card,#14141c);
   border:1px solid var(--line-2,var(--border-dim,rgba(244,244,242,.13)));
   border-radius:var(--r-lg,22px);
-  box-shadow:var(--shadow,0 24px 60px -24px rgba(0,0,0,.8)),inset 0 1px 0 rgba(255,255,255,.07);
+  box-shadow:0 18px 44px -26px rgba(0,0,0,.8),inset 0 1px 0 color-mix(in srgb,var(--text-main,#f4f4f2) 8%,transparent);
 }
 
 /* ============================================================
@@ -347,11 +347,14 @@ button.snv-readout-box.is-coin:hover .snv-coin-arrow{transform:translateX(3px)}
 }
 .snv-deck-panel{
   position:relative;
+  overflow:hidden;
   border-radius:20px;
   padding:20px 24px;
-  background:linear-gradient(155deg, color-mix(in srgb, var(--text-main,#f4f4f2) 5%, transparent) 0%, color-mix(in srgb, var(--text-main,#f4f4f2) 1.5%, transparent) 100%);
-  border:1px solid color-mix(in srgb, var(--text-main,#f4f4f2) 12%, transparent);
-  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--text-main,#f4f4f2) 10%, transparent), 0 16px 36px -20px rgba(0,0,0,.85);
+  background:
+    radial-gradient(420px 180px at 0% 0%, color-mix(in srgb, var(--red,var(--color-1,#e8384f)) 11%, transparent), transparent 72%),
+    linear-gradient(160deg, color-mix(in srgb, var(--bg-card,#14141c) 94%, var(--text-main,#f4f4f2) 6%), var(--bg-card,#14141c));
+  border:1px solid color-mix(in srgb, var(--text-main,#f4f4f2) 13%, transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--text-main,#f4f4f2) 12%, transparent), 0 16px 36px -20px rgba(0,0,0,.85);
   display:flex;
   flex-direction:column;
   justify-content:space-between;
@@ -361,6 +364,30 @@ button.snv-readout-box.is-coin:hover .snv-coin-arrow{transform:translateX(3px)}
   text-align:left;
   font-family:inherit;
   color:inherit;
+}
+.snv-deck-panel::before{
+  content:'';
+  position:absolute;
+  inset:0 0 auto 0;
+  height:2px;
+  background:linear-gradient(90deg, transparent, #fbbf24 28%, var(--red,var(--color-1,#e8384f)) 72%, transparent);
+  opacity:.85;
+  pointer-events:none;
+}
+.snv-deck-panel:nth-child(2)::before{
+  background:linear-gradient(90deg, transparent, var(--red-hi,var(--color-2,#ff6b7a)) 30%, #fbbf24 75%, transparent);
+}
+.snv-deck-panel::after{
+  content:'';
+  position:absolute;
+  right:-46px;
+  top:-46px;
+  width:140px;
+  height:140px;
+  border-radius:50%;
+  border:1px solid color-mix(in srgb, var(--text-main,#f4f4f2) 8%, transparent);
+  box-shadow:0 0 0 22px color-mix(in srgb, var(--text-main,#f4f4f2) 2.5%, transparent);
+  pointer-events:none;
 }
 .snv-deck-panel:hover{
   transform:translateY(-2px);
@@ -744,10 +771,10 @@ body[data-theme="sepia"] .snv-title-pill svg{
 .hn-btn:active{transform:translateY(1px) scale(.985)}
 .hn-btn-p{color:#fff;background:linear-gradient(150deg,var(--red-hi,var(--color-2,#ff6b7a)) 0%,var(--red,var(--color-1,#e8384f)) 45%,var(--red-deep,var(--color-3,#8e1220)) 130%);box-shadow:0 10px 28px -10px var(--red,var(--color-1,#e8384f)),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 6px rgba(0,0,0,.25)}
 .hn-btn-p:hover{transform:translateY(-2px);box-shadow:0 16px 36px -10px var(--red,var(--color-1,#e8384f)),inset 0 1px 0 rgba(255,255,255,.4)}
-.hn-btn-s{color:var(--text-main,#f4f4f2);background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border-color:rgba(255,255,255,.16);box-shadow:0 8px 22px -12px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.16)}
-.hn-btn-s:hover{transform:translateY(-2px);background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.08));border-color:rgba(255,255,255,.3)}
-.hn-btn-g{color:var(--muted,#9a9a96);background:rgba(255,255,255,.03);border-color:var(--line-2,var(--border-dim,rgba(244,244,242,.13)))}
-.hn-btn-g:hover{color:var(--text-main,#f4f4f2);border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.07);transform:translateY(-2px)}
+.hn-btn-s{color:var(--text-main,#f4f4f2);background:linear-gradient(150deg,color-mix(in srgb,var(--text-main,#f4f4f2) 12%,transparent),color-mix(in srgb,var(--text-main,#f4f4f2) 4%,transparent));border-color:var(--line-2,color-mix(in srgb,var(--text-main,#f4f4f2) 16%,transparent));box-shadow:0 8px 22px -12px rgba(0,0,0,.9),inset 0 1px 0 color-mix(in srgb,var(--text-main,#f4f4f2) 16%,transparent)}
+.hn-btn-s:hover{transform:translateY(-2px);background:linear-gradient(150deg,color-mix(in srgb,var(--text-main,#f4f4f2) 18%,transparent),color-mix(in srgb,var(--text-main,#f4f4f2) 7%,transparent));border-color:color-mix(in srgb,var(--text-main,#f4f4f2) 28%,transparent)}
+.hn-btn-g{color:var(--muted,#9a9a96);background:color-mix(in srgb,var(--text-main,#f4f4f2) 3%,transparent);border-color:var(--line-2,var(--border-dim,rgba(244,244,242,.13)))}
+.hn-btn-g:hover{color:var(--text-main,#f4f4f2);border-color:color-mix(in srgb,var(--text-main,#f4f4f2) 28%,transparent);background:color-mix(in srgb,var(--text-main,#f4f4f2) 7%,transparent);transform:translateY(-2px)}
 .hn-btn:disabled{opacity:.4;pointer-events:none}
 .hn-btn-ic{vertical-align:-2px}
 .hn-planned{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;padding:13px 22px;border-radius:13px;color:var(--muted,#9a9a96);background:rgba(255,255,255,.03);border:1px dashed var(--line-2,var(--border-dim,rgba(244,244,242,.13)))}
@@ -787,11 +814,11 @@ body[data-theme="sepia"] .snv-title-pill svg{
 .hn-sp-poster:hover img{transform:scale(1.03)}
 .hn-big-letter{font-size:150px;font-weight:900;color:rgba(255,255,255,.12);letter-spacing:-.06em;user-select:none;pointer-events:none}
 .hn-filmbadge{position:absolute;top:0;left:0;z-index:2;color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;padding:8px 14px;background:linear-gradient(135deg,var(--red-hi,var(--color-2,#ff6b7a)),var(--red-deep,var(--color-3,#8e1220)));border-radius:0 0 14px 0;box-shadow:0 6px 18px -6px var(--red,var(--color-1,#e8384f))}
-.hn-rate{position:absolute;top:14px;right:14px;z-index:2;font-weight:900;font-variant-numeric:tabular-nums;font-size:15px;background:rgba(10,10,13,.85);border:1px solid rgba(255,255,255,.22);padding:6px 12px;border-radius:11px;color:#fff;backdrop-filter:blur(10px);box-shadow:0 8px 22px -10px rgba(0,0,0,.9)}
+.hn-rate{position:absolute;top:14px;right:14px;z-index:2;font-weight:900;font-variant-numeric:tabular-nums;font-size:15px;background:#0c0c11;border:1px solid rgba(255,255,255,.22);padding:6px 12px;border-radius:11px;color:#fff;box-shadow:0 8px 22px -10px rgba(0,0,0,.9)}
 .hn-sp-body{padding:34px 38px;display:flex;flex-direction:column;gap:18px;min-width:0;overflow:hidden}
 .hn-sp-head{display:flex;flex-direction:column;gap:14px;min-width:0}
 .hn-sp-kick{font-family:inherit;font-size:10px;font-weight:800;letter-spacing:.26em;color:var(--red-hi,var(--color-2,#ff6b7a));text-transform:uppercase}
-.hn-sp-body h2{font-family:inherit;font-size:40px;font-weight:900;text-transform:uppercase;letter-spacing:-.035em;line-height:.98;margin:0;background:linear-gradient(100deg,#fff 35%,#9C9CA1);-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere;min-width:0}
+.hn-sp-body h2{font-family:inherit;font-size:40px;font-weight:900;text-transform:uppercase;letter-spacing:-.035em;line-height:.98;margin:0;background:linear-gradient(100deg,var(--text-main,#fff) 35%,color-mix(in srgb,var(--text-main,#fff) 62%,transparent));-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere;min-width:0}
 .hn-meta-chips{display:flex;gap:8px;flex-wrap:wrap;width:fit-content;max-width:100%;min-width:0}
 .hn-meta-chips span{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:8px 14px;color:var(--muted,#9a9a96);background:rgba(255,255,255,.05);border:1px solid var(--line-2,var(--border-dim,rgba(244,244,242,.13)));border-radius:99px;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hn-meta-chips span b{color:var(--text-main,#f4f4f2)}
@@ -805,8 +832,8 @@ body[data-theme="sepia"] .snv-title-pill svg{
 .hn-btnrow .hn-btn{max-width:100%}
 .hn-links{display:flex;gap:8px;flex-wrap:wrap}
 .hn-sp-more{display:none}
-.hn-link-chip{display:inline-flex;align-items:center;gap:7px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#9a9a96);background:rgba(255,255,255,.04);border:1px solid var(--line-2,var(--border-dim,rgba(244,244,242,.13)));padding:8px 13px;border-radius:99px;transition:.2s;text-decoration:none}
-.hn-link-chip:hover{color:var(--text-main,#f4f4f2);border-color:rgba(255,255,255,.3);transform:translateY(-2px)}
+.hn-link-chip{display:inline-flex;align-items:center;gap:7px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#9a9a96);background:color-mix(in srgb,var(--text-main,#f4f4f2) 4%,transparent);border:1px solid var(--line-2,var(--border-dim,rgba(244,244,242,.13)));padding:8px 13px;border-radius:99px;transition:.2s;text-decoration:none}
+.hn-link-chip:hover{color:var(--text-main,#f4f4f2);border-color:color-mix(in srgb,var(--text-main,#f4f4f2) 28%,transparent);transform:translateY(-2px)}
 .hn-link-logo{width:13px;height:13px;border-radius:3px;object-fit:cover}
 
 /* ---------- İZLEMEYE DEVAM ET ---------- */
@@ -917,7 +944,7 @@ body[data-theme="sepia"] .snv-title-pill svg{
 
 /* ---------- BENTO (Nasıl Çalışır) ---------- */
 .hn-bento-badge{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:7px 16px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--red-hi,var(--color-2,#ff6b7a));background:rgba(232,56,79,.1);border:1px solid rgba(232,56,79,.3)}
-.hn-bento-title{font-family:inherit;font-size:30px;font-weight:900;letter-spacing:-.03em;text-transform:uppercase;margin:14px 0 0;background:linear-gradient(100deg,#fff 30%,#A9A9AE);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hn-bento-title{font-family:inherit;font-size:30px;font-weight:900;letter-spacing:-.03em;text-transform:uppercase;margin:14px 0 0;background:linear-gradient(100deg,var(--text-main,#fff) 30%,color-mix(in srgb,var(--text-main,#fff) 64%,transparent));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hn-bento-card{padding:26px;transition:.28s cubic-bezier(.2,.7,.3,1)}
 .hn-bento-card:hover{transform:translateY(-6px);border-color:var(--red,var(--color-1,#e8384f));box-shadow:0 28px 54px -20px rgba(0,0,0,.9),0 0 34px -12px var(--red,var(--color-1,#e8384f)),inset 0 1px 0 rgba(255,255,255,.1)}
 .hn-bento-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:16px;border:1px solid var(--line-2,var(--border-dim,rgba(244,244,242,.13)));background:rgba(255,255,255,.04);color:var(--red-hi,var(--color-2,#ff6b7a));transition:.28s}
@@ -944,96 +971,87 @@ body[data-theme="sepia"] .snv-title-pill svg{
         .snv-hero-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:0 0 auto;min-width:0}
         .snv-hero-side .snv-id-laser-wrap{margin-top:2px}
 
+.pazar-card{
+  background:linear-gradient(135deg,color-mix(in srgb,var(--color-1,#f59e0b) 10%,var(--bg-card,#14141c)),var(--bg-card,#14141c))!important;
+  border-color:color-mix(in srgb,var(--color-1,#f59e0b) 28%,var(--line-2,rgba(244,244,242,.13)))!important;
+  color:var(--text-main,#f4f4f2);
+}
+.pazar-card .pazar-title{color:var(--text-main,#f4f4f2)}
+.pazar-card .pazar-muted{color:var(--muted,#9a9a96)}
 .hn-quick{gap:8px}
 .hn-quick .hn-btn{min-height:36px;padding:7px 10px;font-size:11.5px;border-radius:10px;justify-content:center}
 @media (max-width:767px){
-  .hn-quick .hn-btn{min-height:32px;padding:6px 7px;font-size:9px}
-          .snv-hero-side{width:100%;align-items:stretch;gap:8px}
+  .hn-quick{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:6px}
+  .hn-quick .hn-btn{min-height:36px;height:100%;padding:7px 9px;font-size:10px;line-height:1.2;border-radius:9px;gap:5px;white-space:normal;text-align:center;overflow-wrap:anywhere;letter-spacing:.03em}
+  .hn-quick .hn-btn svg{flex-shrink:0;width:12px;height:12px}
+  .snv-hero-side{width:100%;align-items:stretch;gap:4px}
   /* Bölüm Başlıkları */
   .hn-sec{gap:8px}
   .hn-sec-t{gap:7px;flex-wrap:wrap}
-  .hn-sec-t h2{font-size:12.5px;letter-spacing:0}
+  .hn-sec-t h2{font-size:12px;letter-spacing:0}
   .hn-sec-t .ln{min-width:14px}
-  .hn-idx{padding:2.5px 6px;font-size:9px;border-radius:5px;letter-spacing:.14em}
-  .hn-more{padding:2px 0;font-size:9px;letter-spacing:.1em}
+  .hn-idx{padding:2px 6px;font-size:9.5px;border-radius:5px;letter-spacing:.12em}
+  .hn-more{padding:2px 0;min-height:28px;font-size:9.5px;letter-spacing:.08em}
 
-  /* Genel Mobil Butonlar */
-  .hn-btn{padding:7px 10px;font-size:9px;letter-spacing:.05em;gap:4px;min-height:34px;border-radius:9px;justify-content:center}
-  .hn-planned{padding:7px 10px;font-size:9px;letter-spacing:.05em;min-height:34px;border-radius:9px}
-  .hn-action{min-height:32px;padding:6px 7px;font-size:9px;gap:4px}
+  /* Genel Mobil Butonlar — ne kocaman ne zor tıklanır */
+  .hn-btn{padding:7px 9px;font-size:10px;letter-spacing:.04em;gap:4px;min-height:36px;border-radius:9px;justify-content:center}
+  .hn-planned{padding:7px 9px;font-size:10px;letter-spacing:.04em;min-height:36px;border-radius:9px}
+  .hn-action{min-height:36px;padding:6px 8px;font-size:10px;gap:4px}
 
-  /* 01 · SİNEVİA KARTI — MOBİLDE TÜM VERİLER TAM VE OKUNAKLI */
-  .snv-id-card{border-radius:18px}
-  .snv-hero-top{
-    padding:12px 12px 10px;
-    gap:10px;
-  }
-  .snv-hero-identity{
-    gap:10px;
-    flex:1 1 100%;
-  }
-  .snv-crest-orb{width:68px;height:68px}
-  .snv-crest-ring{width:68px;height:68px}
-  .snv-crest-core{width:56px;height:56px}
-  .snv-crest-lv{font-size:9px;padding:2px 9px;bottom:-4px}
+  /* 01 · SİNEVİA KARTI — MOBİLDE KOMPAKT & MİNİMAL (tek bakışta tüm özet) */
+  .snv-id-card{border-radius:16px}
+  .snv-hero-top{padding:10px 10px 8px;gap:8px}
+  .snv-hero-identity{gap:9px;flex:1 1 100%;align-items:center}
+  .snv-crest-orb,.snv-crest-ring{width:48px;height:48px}
+  .snv-crest-core{width:40px;height:40px}
+  .snv-crest-core svg{width:30px;height:30px}
+  .snv-crest-lv{font-size:8px;padding:1px 6px;bottom:-3px}
+  .snv-hero-titles{gap:2px;min-width:0;flex:1}
+  .snv-hero-badges{gap:4px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:1px;scrollbar-width:none}
+  .snv-hero-badges::-webkit-scrollbar{display:none}
+  .snv-title-pill,.snv-code-btn{font-size:8.5px;padding:2px 6px;min-height:22px;border-radius:5px;gap:3px;flex-shrink:0;white-space:nowrap}
+  .snv-title-pill svg,.snv-code-btn svg{width:9px;height:9px}
+  .snv-hero-name{font-size:17px;line-height:1.1;margin:1px 0 0}
+  .snv-hero-sub{font-size:9.5px;line-height:1.3;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .snv-hero-readouts{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .snv-readout-box.is-streak,.snv-readout-box.is-coin{grid-column:auto}
+  .snv-readout-box{min-width:0;padding:6px 7px;border-radius:9px;gap:0}
+  .snv-readout-top{font-size:8px;line-height:1.15;letter-spacing:.01em;gap:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .snv-readout-top svg{width:10px;height:10px}
+  .snv-readout-num{min-width:0;flex-wrap:nowrap;gap:3px;align-items:baseline;line-height:1.15}
+  .snv-readout-num b{font-size:13px;line-height:1.1;min-width:0;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .snv-readout-num em{font-size:8px;line-height:1.1}
+  .snv-readout-foot{display:none}
 
-  .snv-hero-titles{gap:4px}
-  .snv-hero-badges{gap:6px}
-  .snv-title-pill{font-size:9.5px;padding:3.5px 8px;border-radius:7px}
-  .snv-code-btn{font-size:9.5px;padding:3.5px 8px;border-radius:7px}
-  .snv-hero-name{font-size:21px;line-height:1.1}
-  .snv-hero-sub{font-size:11px;line-height:1.35}
-
-  .snv-hero-readouts{
-    width:100%;
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:8px;
-  }
-  .snv-readout-box.is-streak{grid-column:1 / -1}
-  .snv-readout-box{
-    min-width:0;
-    padding:9px 10px;
-    border-radius:12px;
-  }
-  .snv-readout-box.is-coin{grid-column:auto}
-  .snv-readout-top{font-size:9px;letter-spacing:.08em}
-  .snv-readout-num b{font-size:18px}
-  .snv-readout-num em{font-size:9px}
-  .snv-readout-foot{font-size:9px}
-
-  /* Mobil Orta Vitrin: Unvan Yolu & Aktif Rozet Alt Alta Kompakt */
-  .snv-showcase-deck{
-    grid-template-columns:1fr;
-    gap:8px;
-    padding:0 12px 12px;
-  }
-  .snv-deck-panel{
-    padding:10px 12px;
-    border-radius:13px;
-    gap:8px;
-    overflow:hidden;
-  }
-  .snv-deck-head{gap:6px;min-width:0}
-  .snv-deck-title{font-size:9px;letter-spacing:.1em;min-width:0}
-  .snv-deck-title svg{flex-shrink:0}
-  .snv-deck-pill{font-size:9px;padding:2.5px 7px;max-width:100%;white-space:normal;line-height:1.25;text-align:center;overflow-wrap:anywhere}
-
-  .snv-rank-road{gap:6px}
-  .snv-rank-Endpoint{gap:6px}
-  .snv-rank-pedestal{width:40px;height:40px;border-radius:11px;padding:4px}
-  .snv-rank-info small{font-size:9px;letter-spacing:.06em}
-  .snv-rank-info b{font-size:11.5px;line-height:1.15;overflow-wrap:anywhere}
-  .snv-rank-info span{font-size:9px;overflow-wrap:anywhere}
-  .snv-rank-arrow{width:22px;height:22px}
-  .snv-rank-progress-labels{font-size:9px}
-  .snv-rank-bar{height:5px}
-
-  .snv-badge-body{gap:10px;min-width:0}
-  .snv-badge-pedestal{width:46px;height:46px;border-radius:12px;padding:4px}
-  .snv-badge-info b{font-size:13px;line-height:1.15;overflow-wrap:anywhere}
-  .snv-badge-info p{font-size:10px;line-height:1.3;overflow-wrap:anywhere}
-  .snv-badge-foot{font-size:9px;padding-top:6px;flex-wrap:wrap}
+  /* Orta Vitrin: iki kompakt satır, sıfır düzensiz boşluk */
+  .snv-showcase-deck{grid-template-columns:1fr;gap:6px;padding:0 10px 10px}
+  .snv-deck-panel{padding:8px 9px;border-radius:10px;gap:5px;overflow:hidden;min-width:0}
+  .snv-deck-panel::after{display:none}
+  .snv-deck-head{gap:4px;min-width:0;flex-wrap:nowrap;align-items:center;justify-content:space-between}
+  .snv-deck-title{font-size:8.5px;letter-spacing:.06em;min-width:0;gap:4px;white-space:nowrap}
+  .snv-deck-title svg{flex-shrink:0;width:11px;height:11px}
+  .snv-deck-pill{font-size:8px;padding:2px 6px;max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;border-radius:99px}
+  .snv-rank-road{gap:6px;align-items:center}
+  .snv-rank-Endpoint{gap:5px;min-width:0;flex:1;align-items:center}
+  .snv-rank-Endpoint.target{text-align:right;justify-content:flex-end}
+  .snv-rank-pedestal{width:28px;height:28px;border-radius:7px;padding:2px}
+  .snv-rank-pedestal svg{width:22px;height:22px}
+  .snv-rank-info{min-width:0;gap:0}
+  .snv-rank-info small{display:none}
+  .snv-rank-info b{font-size:10px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .snv-rank-info span{display:block;font-size:8px;line-height:1.2}
+  .snv-rank-arrow{width:16px;height:16px;align-self:center;flex-shrink:0}
+  .snv-rank-arrow svg{width:11px;height:11px}
+  .snv-rank-progress-wrap{gap:2px}
+  .snv-rank-progress-labels{font-size:8px;line-height:1.1}
+  .snv-rank-bar{height:4px}
+  .snv-badge-body{gap:7px;min-width:0;align-items:center}
+  .snv-badge-pedestal{width:28px;height:28px;border-radius:7px;padding:2px;flex-shrink:0}
+  .snv-badge-pedestal svg{width:21px;height:21px}
+  .snv-badge-info{gap:0;min-width:0}
+  .snv-badge-info b{font-size:10px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .snv-badge-info p{display:none}
+  .snv-badge-foot{display:none}
 
   /* Mobilde alt istatistik/kupa konsolu gizlenir */
   .snv-id-footer{display:none}
@@ -1041,12 +1059,12 @@ body[data-theme="sepia"] .snv-title-pill svg{
   /* Canlı Sayaç */
   .hn-timer{padding:10px 12px;gap:8px;border-radius:14px}
   .hn-timer-ic{width:32px;height:32px;border-radius:9px}
-  .hn-timer-status{font-size:9.5px;letter-spacing:.1em}
-  .hn-timer-sub{font-size:10.5px;margin-top:3px}
+  .hn-timer-status{font-size:10px;letter-spacing:.08em}
+  .hn-timer-sub{font-size:10px;margin-top:3px}
   .hn-timer-tx{flex:1 1 100%;min-width:0}
   .hn-timer-btns{margin-left:0;width:100%;gap:6px}
-  .hn-timer-btns .hn-btn{flex:1;min-height:31px;padding:6px 8px;font-size:9px}
-  .hn-timer-x{width:31px;height:31px;border-radius:8px;flex-shrink:0}
+  .hn-timer-btns .hn-btn{flex:1;min-height:34px;padding:6px 8px;font-size:10px}
+  .hn-timer-x{width:34px;height:34px;border-radius:8px;flex-shrink:0}
 
   /* 02 · GÜNÜN SİNEMA KARTI */
   .hn-spotlight{
@@ -1067,25 +1085,17 @@ body[data-theme="sepia"] .snv-title-pill svg{
     margin:0;
   }
   .hn-filmbadge{display:none}
-  .hn-rate{top:5px;right:5px;font-size:9px;padding:1.5px 5px;border-radius:5px}
+  .hn-rate{top:5px;right:5px;font-size:10.5px;padding:1.5px 5px;border-radius:5px}
   .hn-big-letter{font-size:40px}
   .hn-sp-body{display:contents}
   .hn-sp-head{grid-column:2;gap:4.5px;min-width:0}
-  .hn-sp-kick{font-size:9px;letter-spacing:.12em}
+  .hn-sp-kick{font-size:10.5px;letter-spacing:.12em}
   .hn-sp-body h2{font-size:15px;line-height:1.12;letter-spacing:-.02em}
   .hn-meta-chips{gap:3.5px}
-  .hn-meta-chips span{font-size:9px;padding:2.5px 6px;letter-spacing:.03em}
-  .hn-genre-row{gap:3.5px}
-  .hn-genre{font-size:9px;padding:2.5px 6px;letter-spacing:.06em}
-  .hn-gdesc{
-    grid-column:1 / -1;
-    font-size:11px;
-    line-height:1.45;
-    display:-webkit-box;
-    -webkit-line-clamp:2;
-    -webkit-box-orient:vertical;
-    overflow:hidden;
-  }
+  .hn-meta-chips span{font-size:10.5px;padding:2.5px 6px;letter-spacing:.03em}
+  .hn-spotlight .hn-genre-row,
+  .hn-spotlight .hn-gdesc{display:none}
+  .hn-genre{font-size:10.5px;padding:2.5px 6px;letter-spacing:.06em}
   .hn-btnrow{
     grid-column:1 / -1;
     position:relative;
@@ -1098,8 +1108,8 @@ body[data-theme="sepia"] .snv-title-pill svg{
   .hn-btnrow .hn-planned{
     flex:1 1 0%;
     padding:6px 8px;
-    font-size:9px;
-    min-height:30px;
+    font-size:10px;
+    min-height:34px;
     border-radius:8px;
     letter-spacing:.04em;
     justify-content:center;
@@ -1119,9 +1129,9 @@ body[data-theme="sepia"] .snv-title-pill svg{
     max-width:74vw;
     padding:6px;
     border-radius:12px;
-    border:1px solid rgba(255,255,255,.12);
-    background:rgba(9,9,12,.97);
-    box-shadow:0 18px 40px rgba(0,0,0,.6);
+    border:1px solid var(--line-2,color-mix(in srgb,var(--text-main,#f4f4f2) 14%,transparent));
+    background:var(--bg-card,#0b0b0f);
+    box-shadow:0 18px 40px rgba(0,0,0,.45);
     backdrop-filter:blur(10px);
   }
   .hn-sp-more-menu .hn-btn,
@@ -1129,26 +1139,37 @@ body[data-theme="sepia"] .snv-title-pill svg{
     justify-content:flex-start;
     width:100%;
     flex:none;
-    font-size:9px;
-    min-height:32px;
+    font-size:10px;
+    min-height:34px;
     padding:6px 9px;
     border-radius:8px;
     letter-spacing:.04em;
   }
-  .hn-sp-more-menu .hn-sp-more-item{display:inline-flex;align-items:center;gap:7px;color:var(--muted,#9a9a96);background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.12)}
+  .hn-sp-more-menu .hn-sp-more-item{display:inline-flex;align-items:center;gap:7px;color:var(--muted,#9a9a96);background:color-mix(in srgb,var(--text-main,#f4f4f2) 4%,transparent);border:1px dashed var(--line-2,color-mix(in srgb,var(--text-main,#f4f4f2) 14%,transparent))}
   .hn-links{display:none !important}
-  .hn-link-chip{font-size:9px;padding:3.5px 7px;letter-spacing:.04em;gap:4px}
+  .hn-link-chip{font-size:10px;padding:3px 7px;min-height:32px;letter-spacing:.04em;gap:4px}
   .hn-link-logo{width:10px;height:10px}
 
   /* 03 · Diziler */
-  .hn-scard{padding:10px;gap:10px;border-radius:14px}
+  .hn-series-grid{
+    display:flex;
+    gap:10px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;
+    padding-bottom:4px;
+    scrollbar-width:none;
+  }
+  .hn-series-grid::-webkit-scrollbar{display:none}
+  .hn-scard{flex:0 0 78%;min-width:0;padding:10px;gap:10px;border-radius:14px;scroll-snap-align:start}
   .hn-sposter{width:62px;border-radius:9px}
-  .hn-ep{font-size:9px;padding:2.5px 6px;margin:5px;border-radius:5px}
+  .hn-ep{font-size:10.5px;padding:2.5px 6px;margin:5px;border-radius:5px}
   .hn-sinfo h4{font-size:12px}
-  .hn-next-ep{font-size:9px;padding:3px 7px;margin-top:4px}
-  .hn-prog-lab{font-size:9px;margin-top:8px}
+  .hn-next-ep{font-size:10.5px;padding:3px 7px;margin-top:4px}
+  .hn-prog-lab{font-size:10.5px;margin-top:8px}
   .hn-prog{height:6px;margin-top:4px}
-  .hn-rate-btn{margin-top:8px;padding:6.5px;font-size:9px;border-radius:8px;letter-spacing:.08em}
+  .hn-rate-btn{margin-top:8px;padding:6px;min-height:32px;font-size:10px;border-radius:8px;letter-spacing:.08em}
 
   /* 04 · Rozetler + Ağ */
   .hn-duo{border-radius:14px}
@@ -1159,31 +1180,31 @@ body[data-theme="sepia"] .snv-title-pill svg{
   .hn-ach .top{gap:9px}
   .hn-ai{width:32px;height:32px;border-radius:9px}
   .hn-an b{font-size:11px}
-  .hn-an span{font-size:9.5px}
-  .hn-axp{font-size:9px;padding:3px 7px}
-  .hn-pl{font-size:9px;margin-top:8px}
+  .hn-an span{font-size:10.5px}
+  .hn-axp{font-size:10.5px;padding:3px 7px}
+  .hn-pl{font-size:10.5px;margin-top:8px}
   .hn-pt{height:6px;margin-top:4px}
   .hn-net-note{font-size:10.5px;line-height:1.5;padding:8px 10px;margin-bottom:10px;border-radius:10px}
   .hn-agents{gap:7px}
   .hn-agent{padding:8px 9px;gap:9px;border-radius:11px}
   .hn-agent-poster{width:36px;border-radius:6px}
-  .hn-agent-avatar-mini{width:15px;height:15px;font-size:9px}
-  .hn-agent-who b{font-size:9.5px}
-  .hn-agent-who span{font-size:9px}
+  .hn-agent-avatar-mini{width:15px;height:15px;font-size:10.5px}
+  .hn-agent-who b{font-size:10.5px}
+  .hn-agent-who span{font-size:10.5px}
   .hn-agent-title{font-size:11px}
-  .hn-agent-time{font-size:9px}
-  .hn-st{font-size:9px;padding:3.5px 7px}
-  .hn-net-more{padding:8.5px;font-size:9px;border-radius:9px;letter-spacing:.08em}
+  .hn-agent-time{font-size:10.5px}
+  .hn-st{font-size:10.5px;padding:3.5px 7px}
+  .hn-net-more{padding:7px;min-height:34px;font-size:10px;border-radius:9px;letter-spacing:.08em}
 
   /* 05 · Son İzlenenler */
   .hp-recent{grid-template-columns:repeat(2,1fr);gap:8px}
   .hp-rec{border-radius:13px}
   .hp-rec-tx{padding:8px 9px 9px}
   .hp-rec-tx b{font-size:10.5px}
-  .hp-rec-tx span{font-size:9px;margin-top:2px}
+  .hp-rec-tx span{font-size:10.5px;margin-top:2px}
   .hp-rec-ph b{font-size:32px}
-  .hp-rec-kind{top:6px;left:6px;font-size:9px;padding:2.5px 6px}
-  .hp-rec-rate{top:6px;right:6px;font-size:9px;padding:2.5px 6px}
+  .hp-rec-kind{top:6px;left:6px;font-size:10.5px;padding:2.5px 6px}
+  .hp-rec-rate{top:6px;right:6px;font-size:10.5px;padding:2.5px 6px}
 
   /* Bento */
   .hn-bento-card{padding:13px 12px;border-radius:14px}
@@ -1191,7 +1212,7 @@ body[data-theme="sepia"] .snv-title-pill svg{
   .hn-bento-ic{width:32px;height:32px;border-radius:9px;margin-bottom:8px}
   .hn-bento-card h4{font-size:12px;margin-bottom:4px}
   .hn-bento-card p{font-size:10.5px;line-height:1.5}
-  .hn-bento-badge{font-size:9px;padding:4px 9px;letter-spacing:.1em}
+  .hn-bento-badge{font-size:10.5px;padding:4px 9px;letter-spacing:.1em}
 }
 @media (prefers-reduced-motion:reduce){
   .hn-agents-loading{animation:none}
@@ -1607,9 +1628,10 @@ export default function HomePage() {
         subtitle="Sinevia evrenine genel bakış."
         tone="gold"
         actionsInlineMobile
+        hideSubtitleOnMobile
         actions={
           <span
-            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-emerald-300/90"
+            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1 text-[10px] sm:text-[10.5px] font-black uppercase tracking-[0.12em] sm:tracking-[0.16em] text-emerald-300/90"
             title={`Sinevia uygulama sürümü: ${APP_VERSION}`}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
@@ -1840,13 +1862,13 @@ export default function HomePage() {
               onClick={() => goToAchievements('quests')}
               title={
                 activeBadgeDef
-                  ? `${activeBadgeDef.title} armasını değiştirmek için tıkla`
+                  ? `${activeBadgeDef.title} görev armasını değiştirmek için tıkla`
                   : 'Koleksiyonundan özel bir görev arması kuşan'
               }
             >
               <div className="snv-deck-head">
                 <span className="snv-deck-title rose">
-                  <ShieldAlert size={13} /> Kuşanılan Görev Rozeti
+                  <ShieldAlert size={13} /> Kuşanılan Görev Arması
                 </span>
                 <span className="snv-deck-pill">
                   {activeBadgeDef
@@ -1865,23 +1887,23 @@ export default function HomePage() {
                 </div>
 
                 <div className="snv-badge-info">
-                  <b>{activeBadgeDef ? activeBadgeDef.title : 'Henüz Bir Arma Kuşanmadın'}</b>
+                  <b>{activeBadgeDef ? activeBadgeDef.title : 'Henüz Bir Görev Arması Kuşanmadın'}</b>
                   <p>
                     {activeBadgeDef
                       ? activeBadgeDef.description
-                      : 'Görev Panosundaki kontratları tamamlayarak özel tasarım armalar kazanabilir ve burada sergileyebilirsin.'}
+                      : 'Görevler sekmesindeki görevleri tamamlayarak özel tasarım görev armaları kazanabilir ve burada sergileyebilirsin.'}
                   </p>
                 </div>
               </div>
 
               <div className="snv-badge-foot">
                 <span>
-                  {activeBadgeDef ? 'Değiştirmek için vitrine git' : 'Arma seçmek için tıkla'}
+                  {activeBadgeDef ? 'Değiştirmek için vitrine git' : 'Görev arması seçmek için tıkla'}
                 </span>
                 <strong>
                   {activeBadgeDef
-                    ? `+${activeBadgeDef.xpReward} XP Kontrat Ödülü`
-                    : `${quickMetrics.questsCompleted} Kontrat Tamamlandı`}
+                    ? `+${activeBadgeDef.xpReward} XP Görev Ödülü`
+                    : `${quickMetrics.questsCompleted} Görev Tamamlandı`}
                 </strong>
               </div>
             </button>
@@ -1893,8 +1915,8 @@ export default function HomePage() {
               <div className="snv-id-mitem"><b>{quickMetrics.watchedMoviesCount}</b><span>Film</span></div>
               <div className="snv-id-mitem"><b>{series.filter(s => s.episodes?.every(e => e.watched)).length}</b><span>Dizi</span></div>
               <div className="snv-id-mitem"><b>{quickMetrics.watchedEpsCount}</b><span>Bölüm</span></div>
-              <div className="snv-id-mitem"><b>{quickMetrics.unlockedAchievementsCount}</b><span>Kupa</span></div>
-              <div className="snv-id-mitem"><b>{quickMetrics.questsCompleted}</b><span>Kontrat</span></div>
+              <div className="snv-id-mitem"><b>{quickMetrics.unlockedAchievementsCount}</b><span>Başarım</span></div>
+              <div className="snv-id-mitem"><b>{quickMetrics.questsCompleted}</b><span>Görev</span></div>
             </div>
 
             <div className="snv-id-tiers">
@@ -1911,7 +1933,7 @@ export default function HomePage() {
                   type="button"
                   className="snv-id-tier"
                   onClick={() => navigateTo('achievements')}
-                  title={`${label} kademesi kupalar`}
+                  title={`${label} kademesi başarımları`}
                 >
                   <div className="snv-id-tier-top">
                     <i style={{ background: TIER_INK[tier], boxShadow: `0 0 8px ${TIER_INK[tier]}` }} />
@@ -1928,16 +1950,16 @@ export default function HomePage() {
       {/* HIZLI AKSİYONLAR */}
       <div data-tutorial="home-actions" className="hn-quick grid grid-cols-2 sm:grid-cols-4">
         <button type="button" className="hn-btn hn-btn-p hn-action" onClick={() => setShowPick(true)}>
-          <Shuffle size={13} /> Ne İzlesem
+          <Shuffle size={13} /> Ne İzlesem?
         </button>
         <button type="button" className="hn-btn hn-btn-s hn-action" onClick={() => setShowDnaModal(true)}>
-          <Dna size={13} /> Zevkine Göre Öner
+          <Dna size={13} /> Sinema DNA’sı
         </button>
         <button type="button" className="hn-btn hn-btn-s hn-action" onClick={() => setShowBulkAdd('movie')}>
           <Clapperboard size={13} /> Katalog
         </button>
         <button type="button" className="hn-btn hn-btn-s hn-action" onClick={() => setShowCalibration(true)}>
-          <Swords size={13} /> Düelloya Başla
+          <Swords size={13} /> Puan Düellosu
         </button>
       </div>
 
@@ -1970,14 +1992,14 @@ export default function HomePage() {
                 onClick={() => setDetailTarget({ type: 'movie', data: spotlightMovie })}
                 role="button"
                 tabIndex={0}
-                title="Sinema Kartını Gör"
+                title="Künyeyi Gör"
               >
                 {spotlightMovie.posterUrl ? (
                   <img src={spotlightMovie.posterUrl} alt={spotlightMovie.title} />
                 ) : (
                   <span className="hn-big-letter" aria-hidden="true">{(spotlightMovie.title || 'S').charAt(0).toUpperCase()}</span>
                 )}
-                <span className="hn-filmbadge">Sinema Kartı</span>
+                <span className="hn-filmbadge">Künye</span>
                 {spotlightMovie.rating != null && <span className="hn-rate">{spotlightMovie.rating}</span>}
               </div>
 
@@ -2011,7 +2033,7 @@ export default function HomePage() {
                     <Star size={12} className="hn-btn-ic" /> Puanla
                   </button>
                   <button type="button" className="hn-btn hn-btn-s hn-sp-extra" onClick={() => setDetailTarget({ type: 'movie', data: spotlightMovie })}>
-                    <Eye size={12} className="hn-btn-ic" /> Künye
+                    <Eye size={12} className="hn-btn-ic" /> Künyeyi Gör
                   </button>
                   {!isSpotlightTimerActive && (
                     <button
@@ -2046,7 +2068,7 @@ export default function HomePage() {
                         className="hn-btn hn-btn-s"
                         onClick={() => { setSpotlightMoreOpen(false); setDetailTarget({ type: 'movie', data: spotlightMovie }); }}
                       >
-                        <Eye size={12} className="hn-btn-ic" /> Künye
+                        <Eye size={12} className="hn-btn-ic" /> Künyeyi Gör
                       </button>
                       {isSpotlightPlanned ? (
                         <span className="hn-sp-more-item"><Lock size={11} className="hn-btn-ic" /> Takvime Planlandı</span>
@@ -2114,7 +2136,7 @@ export default function HomePage() {
                   type="button"
                   className="hn-sposter"
                   onClick={() => setDetailTarget({ type: 'series', data: series })}
-                  title="Sinema Kartını Gör"
+                  title="Künyeyi Gör"
                 >
                   {series.posterUrl && <img src={series.posterUrl} alt={series.title} />}
                   <span className="hn-sl" aria-hidden="true">{(series.title || 'S').charAt(0).toUpperCase()}</span>
@@ -2160,7 +2182,7 @@ export default function HomePage() {
           ============================== */}
       <section className="hn-sec">
         <div className="hn-sec-t">
-          <h2>Görev Teklifleri</h2>
+          <h2>Sezon Kontratları</h2>
           <span className="ln" />
           <button type="button" className="hn-more" onClick={() => navigateTo('market')}>
             Pazara Git <ChevronRight size={13} />
@@ -2175,16 +2197,16 @@ export default function HomePage() {
           <div className="relative grid gap-2 sm:gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
             <div className="min-w-0">
               <div className="mb-1.5 sm:mb-2 flex flex-wrap items-center gap-1 sm:gap-1.5">
-                <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.16em] ${
+                <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10.5px] font-black uppercase tracking-[0.16em] ${
                   activeContract
                     ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
                     : 'border-gold-400/30 bg-gold-500/10 text-gold-300'
                 }`}>
                   <span className={`h-1.5 w-1.5 rounded-full ${activeContract ? 'animate-pulse bg-emerald-400' : 'bg-gold-400'}`} />
-                  {activeContract ? 'Aktif Görev' : 'Yeni Fırsatlar'}
+                  {activeContract ? 'Aktif Kontrat' : 'Yeni Fırsatlar'}
                 </span>
                 {activeContract && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[9px] font-bold text-ink-200">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10.5px] font-bold text-ink-200">
                     <Timer size={10} /> {activeContractRemaining}
                   </span>
                 )}
@@ -2200,27 +2222,27 @@ export default function HomePage() {
                         {def?.icon || '🎯'}
                       </span>
                       <div className="min-w-0">
-                        <h3 className="truncate text-[12px] sm:text-[13px] font-black text-white">{def?.title || 'Aktif Görev Teklifi'}</h3>
-                        <p className="mt-0.5 line-clamp-1 text-[9.5px] sm:text-[10px] text-ink-400">{def?.description}</p>
+                        <h3 className="truncate text-[12px] sm:text-[13px] font-black pazar-title">{def?.title || 'Aktif Sezon Kontratı'}</h3>
+                        <p className="mt-0.5 line-clamp-1 text-[10.5px] sm:text-[10.5px] text-ink-400">{def?.description}</p>
                       </div>
                     </div>
 
                     {def && (
                       <div className="mt-2 flex flex-wrap items-center gap-1 sm:mt-3 sm:gap-1.5">
-                        <span className="rounded-md sm:rounded-lg border border-azure-400/25 bg-azure-500/10 px-1.5 py-0.5 sm:px-2 sm:py-1 text-[9px] sm:text-[10px] font-black text-azure-300">
+                        <span className="rounded-md sm:rounded-lg border border-azure-400/25 bg-azure-500/10 px-1.5 py-0.5 sm:px-2 sm:py-1 text-[10.5px] sm:text-[10.5px] font-black text-azure-300">
                           +{def.xpReward} XP
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-md sm:rounded-lg border border-gold-400/30 bg-gold-500/10 px-1.5 py-0.5 sm:px-2 sm:py-1 text-[9px] sm:text-[10px] font-black text-gold-200">
+                        <span className="inline-flex items-center gap-1 rounded-md sm:rounded-lg border border-gold-400/30 bg-gold-500/10 px-1.5 py-0.5 sm:px-2 sm:py-1 text-[10.5px] sm:text-[10.5px] font-black text-gold-200">
                           <SineCoinIcon className="h-2.5 w-2.5 sm:h-3 sm:w-3" /> +{def.coinReward} SC
                         </span>
-                        <span className="rounded-md sm:rounded-lg border border-rose-400/20 bg-rose-500/10 px-1.5 py-0.5 sm:px-2 sm:py-1 text-[9px] sm:text-[10px] font-bold text-rose-300">
+                        <span className="rounded-md sm:rounded-lg border border-rose-400/20 bg-rose-500/10 px-1.5 py-0.5 sm:px-2 sm:py-1 text-[10.5px] sm:text-[10.5px] font-bold text-rose-300">
                           −{CONTRACT_FAILURE_PENALTY[def.rarity]} SC ceza
                         </span>
                       </div>
                     )}
 
                     <div className="mt-2 sm:mt-3.5">
-                      <div className="mb-1 sm:mb-1.5 flex items-center justify-between text-[9px] sm:text-[9px] font-black uppercase tracking-[0.16em] text-ink-400">
+                      <div className="mb-1 sm:mb-1.5 flex items-center justify-between text-[10.5px] sm:text-[10.5px] font-black uppercase tracking-[0.16em] text-ink-400">
                         <span>İlerleme</span>
                         <span className="text-gold-300">%{percent}</span>
                       </div>
@@ -2232,7 +2254,7 @@ export default function HomePage() {
                       </div>
                     </div>
 
-                    <div className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1 text-[9px] sm:mt-2.5 sm:gap-x-3 sm:gap-y-1.5 sm:text-[10px] text-ink-300">
+                    <div className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1 text-[10.5px] sm:mt-2.5 sm:gap-x-3 sm:gap-y-1.5 sm:text-[10.5px] text-ink-300">
                       {(activeContractProgress?.requirements || []).map((req) => (
                         <span key={req.metric} className={`rounded-md border px-1.5 py-0.5 ${req.met ? 'border-emerald-400/20 bg-emerald-500/10 text-emerald-300' : 'border-white/5 bg-white/[0.03]'}`}>
                           {METRIC_LABELS[req.metric]}: {Math.min(req.current, req.target)}/{req.target}
@@ -2247,14 +2269,14 @@ export default function HomePage() {
                     <SineCoinIcon className="h-5 w-5 sm:h-7 sm:w-7" />
                   </span>
                   <div className="min-w-0">
-                    <h3 className="text-[12.5px] sm:text-sm font-black text-white">Pazardan görev al, XP ve SineCoin kazan</h3>
-                    <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-[11px] leading-snug sm:leading-relaxed text-ink-400">
-                      Günlük ve haftalık görevler haftada bir yenilenir. Aynı anda yalnızca 1 görev aktif olabilir.
+                    <h3 className="text-[12.5px] sm:text-sm font-black pazar-title">Pazardan kontrat al, XP ve SineCoin kazan</h3>
+                    <p className="hidden sm:block mt-0.5 sm:mt-1 text-[10.5px] sm:text-[11px] leading-snug sm:leading-relaxed pazar-muted">
+                      Günlük ve haftalık kontratlar haftada bir yenilenir. Aynı anda yalnızca 1 kontrat aktif olabilir.
                     </p>
-                    <div className="mt-1.5 sm:mt-2 flex flex-wrap gap-1 sm:gap-1.5">
-                      <span className="rounded-md border border-azure-400/20 bg-azure-500/10 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[9px] font-black text-azure-300">Günlük görevler</span>
-                      <span className="rounded-md border border-gold-400/25 bg-gold-500/10 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[9px] font-black text-gold-200">Haftalık sözleşmeler</span>
-                      <span className="rounded-md border border-white/10 bg-white/5 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[9px] font-black text-ink-200">1 aktif görev</span>
+                    <div className="hidden sm:flex mt-1.5 sm:mt-2 flex-wrap gap-1 sm:gap-1.5">
+                      <span className="rounded-md border border-azure-400/20 bg-azure-500/10 px-1.5 sm:px-2 py-0.5 text-[10.5px] sm:text-[10.5px] font-black text-azure-300">Günlük kontratlar</span>
+                      <span className="rounded-md border border-gold-400/25 bg-gold-500/10 px-1.5 sm:px-2 py-0.5 text-[10.5px] sm:text-[10.5px] font-black text-gold-200">Haftalık kontratlar</span>
+                      <span className="rounded-md border border-white/10 bg-white/5 px-1.5 sm:px-2 py-0.5 text-[10.5px] sm:text-[10.5px] font-black pazar-title">1 aktif kontrat</span>
                     </div>
                   </div>
                 </div>
@@ -2268,10 +2290,10 @@ export default function HomePage() {
                 onClick={() => navigateTo('market')}
                 className="group inline-flex items-center gap-1 rounded-lg sm:rounded-xl bg-gradient-to-r from-gold-400 to-amber-500 px-3 py-1.5 sm:px-4 sm:py-2.5 text-[10.5px] sm:text-xs font-black text-ink-950 shadow-[0_8px_24px_-8px_rgba(245,158,11,0.8)] transition hover:brightness-110 active:scale-[0.98]"
               >
-                {activeContract ? 'Görevi Gör' : 'Görev Seç'}
+                {activeContract ? 'Kontratı Gör' : 'Kontrat Seç'}
                 <ChevronRight size={13} className="transition-transform group-hover:translate-x-0.5" />
               </button>
-              <span className="hidden text-[9px] font-bold uppercase tracking-[0.14em] text-ink-500 sm:block">
+              <span className="hidden text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink-500 sm:block">
                 Haftalık yenilenen vitrin
               </span>
             </div>
@@ -2356,7 +2378,7 @@ export default function HomePage() {
               <span className="hn-di" /> Sinevia Ağı
               <button type="button" className="hn-more" onClick={() => navigateTo('network')}>Katıl <ChevronRight size={13} /></button>
             </h3>
-            <p className="hn-net-note">Ajan kontratlarını yerine getir. Gizli başarımları açarak XP topla, rütbeni yükselt ve vitrinine rozet kuşan.</p>
+            <p className="hn-net-note">Arkadaşlarının izlediklerini takip et, puanlarını incele ve listeler paylaş.</p>
             <div className="hn-agents">
               {networkLoading ? (
                 <div className="hn-agents-loading">Ağ verileri çekiliyor...</div>
@@ -2539,7 +2561,6 @@ export default function HomePage() {
             } else {
               watchEpisode(pickedItem.series.id, pickedItem.episode.id, rating, note, detailedRating, reviewTags);
             }
-            setPickedItem(null);
           }}
           onClose={() => setPickedItem(null)}
         />
