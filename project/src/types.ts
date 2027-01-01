@@ -428,6 +428,8 @@ export interface AppData {
     source?: import('./types/appState').XpEventSource;
     label?: string;
   };
+  /** XP barı animasyonu sıraya giren ek kazanımlar (ilk parça pendingXpGain'dedir). */
+  pendingXpGainQueue?: NonNullable<AppData['pendingXpGain']>[];
   /** Başarım coin animasyonu için geçici kuyruk kaydı (buluta yazılmaz). */
   pendingCoinGain?: { amount: number; label: string; final?: boolean };
 }

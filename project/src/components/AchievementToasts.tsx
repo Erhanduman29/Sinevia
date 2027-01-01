@@ -38,7 +38,7 @@ function AchievementToast({ toast }: { toast: AchievementToastItem }) {
   return (
     <button
       onClick={handleClick}
-      className={`pointer-events-auto text-left flex items-center gap-2.5 sm:gap-3.5 bg-ink-900/95 backdrop-blur-xl border-2 rounded-xl sm:rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.8)] w-[min(22rem,calc(100vw-1.5rem))] sm:w-auto sm:min-w-[290px] sm:max-w-sm transition-all duration-300 cursor-pointer hover:scale-105 active:scale-95 ${
+      className={`pointer-events-auto text-left flex items-center gap-2.5 sm:gap-3.5 bg-ink-900/95 border-2 rounded-xl sm:rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.8)] w-[min(22rem,calc(100vw-1.5rem))] sm:w-auto sm:min-w-[290px] sm:max-w-sm transition-all duration-300 cursor-pointer hover:scale-105 active:scale-95 ${
         phase === 'show' ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'
       } ${tierInfo?.border || 'border-gold-500'}`}
     >

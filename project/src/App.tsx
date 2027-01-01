@@ -43,6 +43,7 @@ import { shouldPromptHistoryArchive, countArchivableHistory } from './lib/histor
 import { isHistoryArchivePromptDisabled } from './lib/historyArchivePrompt';
 import { isFeatureEnabled } from './lib/featureFlags';
 import { getThemeColor } from './lib/themeColor';
+import { useHorizontalScrollAffordance } from './hooks/useHorizontalScrollAffordance';
 
 const ACTIVE_TAB_STORAGE_KEY = 'sinevia_active_tab';
 const VALID_TABS: TabId[] = [
@@ -84,6 +85,7 @@ function getInitialNotFound(): string | null {
 }
 
 function AppContent() {
+  useHorizontalScrollAffordance();
   const [activeTab, setActiveTab] = useState<TabId>(getInitialTab);
   const [notFoundPath, setNotFoundPath] = useState<string | null>(getInitialNotFound);
   const [showNetworkAuthModal, setShowNetworkAuthModal] = useState(false);

@@ -55,8 +55,8 @@ export default function CoinGainOverlay({ amount, label }: Props) {
         @keyframes scb-stage-short {
           0% { opacity: 0; }
           4% { opacity: 1; }
-          85% { opacity: 1; transform: scale(1); filter: blur(0px); }
-          100% { opacity: 0; transform: scale(1.05); filter: blur(6px); }
+          85% { opacity: 1; transform: scale(1); }
+          100% { opacity: 0; transform: scale(1.05); }
         }
 
         /* 3D Ana Para Taklası ve Zemin Oturuşu */
@@ -113,8 +113,8 @@ export default function CoinGainOverlay({ amount, label }: Props) {
         /* Sayaç Animasyonu */
         @keyframes scb-hud-fast {
           0% { opacity: 0; transform: translateY(20px) scale(0.85); }
-          15% { opacity: 1; transform: translateY(-3px) scale(1.05); filter: drop-shadow(0 0 15px rgba(253,224,71,0.5)); }
-          30%, 85% { opacity: 1; transform: translateY(0) scale(1); filter: drop-shadow(0 0 0px transparent); }
+          15% { opacity: 1; transform: translateY(-3px) scale(1.05); }
+          30%, 85% { opacity: 1; transform: translateY(0) scale(1); }
           100% { opacity: 0; transform: translateY(10px) scale(0.95); }
         }
       `}</style>
@@ -125,7 +125,7 @@ export default function CoinGainOverlay({ amount, label }: Props) {
       >
         {/* Hazine Işığı */}
         <span
-          className="scb-glow absolute h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(253,224,71,0.45)_0%,rgba(245,158,11,0.2)_45%,transparent_75%)] blur-2xl"
+          className="scb-glow absolute h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(253,224,71,0.45)_0%,rgba(245,158,11,0.2)_45%,transparent_75%)]"
           style={{ animation: 'scb-glow-short 2.4s ease-out forwards' }}
         />
 
@@ -146,7 +146,7 @@ export default function CoinGainOverlay({ amount, label }: Props) {
                 } as CSSProperties
               }
             >
-              <SineCoinIcon className="h-10 w-10 drop-shadow-[0_4px_10px_rgba(245,158,11,0.6)]" />
+              <SineCoinIcon className="h-10 w-10" />
             </span>
           ))}
 
@@ -175,8 +175,8 @@ export default function CoinGainOverlay({ amount, label }: Props) {
             className="scb-hero relative z-10 flex h-32 w-32 items-center justify-center origin-center"
             style={{ animation: 'scb-hero-pop 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
           >
-            <span className="absolute inset-2 rounded-full bg-gold-400/40 blur-xl" />
-            <SineCoinIcon className="relative h-32 w-32 drop-shadow-[0_12px_24px_rgba(245,158,11,0.8)]" />
+            <span className="absolute inset-0 rounded-full" style={{ background: 'radial-gradient(circle, rgba(245,158,11,0.42) 0%, transparent 70%)' }} />
+            <SineCoinIcon className="relative h-32 w-32" />
           </div>
         </div>
 
@@ -185,8 +185,8 @@ export default function CoinGainOverlay({ amount, label }: Props) {
           className="scb-hud relative z-20 mt-1 text-center"
           style={{ animation: 'scb-hud-fast 2.2s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both' }}
         >
-          <div className="inline-flex items-baseline justify-center gap-2 rounded-full border border-gold-300/50 bg-ink-950/85 px-6 py-2 shadow-[0_8px_25px_rgba(0,0,0,0.7),0_0_15px_rgba(245,158,11,0.4)] backdrop-blur-md">
-            <span className="bg-gradient-to-b from-white via-yellow-100 to-gold-400 bg-clip-text text-5xl font-black leading-none tracking-tight text-transparent tabular-nums drop-shadow-[0_2px_12px_rgba(245,158,11,0.6)] sm:text-6xl">
+          <div className="inline-flex items-baseline justify-center gap-2 rounded-full border border-gold-300/50 bg-ink-950/85 px-6 py-2 shadow-[0_8px_25px_rgba(0,0,0,0.7),0_0_15px_rgba(245,158,11,0.4)]">
+            <span className="bg-gradient-to-b from-white via-yellow-100 to-gold-400 bg-clip-text text-5xl font-black leading-none tracking-tight text-transparent tabular-nums sm:text-6xl">
               +{formatCoins(displayAmount)}
             </span>
             <span className="text-lg font-black uppercase tracking-[0.2em] text-gold-300">
@@ -196,7 +196,7 @@ export default function CoinGainOverlay({ amount, label }: Props) {
 
           <div className="mt-3 flex items-center justify-center gap-3">
             <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold-400/70" />
-            <p className="max-w-[320px] truncate text-[12px] font-black uppercase tracking-[0.25em] text-gold-100 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+            <p className="max-w-[320px] truncate text-[12px] font-black uppercase tracking-[0.25em] text-gold-100">
               {label}
             </p>
             <span className="h-px w-10 bg-gradient-to-l from-transparent to-gold-400/70" />

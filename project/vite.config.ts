@@ -101,6 +101,7 @@ export default defineConfig({
         // sayfaları devralması için açıkça set edilmeli.
         skipWaiting: true,
         clientsClaim: true,
+        cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // public/push-sw.js → Web Push + bildirime tıklama davranışı.

@@ -807,7 +807,7 @@ export default function MoviesPage() {
                   <MoreHorizontal size={16} />
                 </button>
                 {mobileMenuOpen && (
-                  <div className="absolute right-0 top-full z-40 mt-2 flex w-48 flex-col gap-1 rounded-2xl border border-white/10 bg-ink-950/95 p-1.5 shadow-2xl backdrop-blur-md">
+                  <div className="absolute right-0 top-full z-40 mt-2 flex w-48 max-w-[calc(100vw-1rem)] flex-col gap-1 rounded-2xl border border-white/10 bg-ink-950/95 p-1.5 shadow-2xl">
                     <button
                       onClick={() => { setMobileMenuOpen(false); openSendModal(); }}
                       className="sv-btn sv-btn-ghost sv-btn-sm !justify-start w-full"
@@ -957,7 +957,7 @@ export default function MoviesPage() {
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div data-tutorial="movies-filter" className="mpx-chipbar w-full sm:w-auto hide-scrollbar">
+          <div data-tutorial="movies-filter" className="mpx-chipbar sv-hscroll w-full sm:w-auto" data-hscroll>
             <button
               onClick={() => setWatchedFilter('all')}
               className={`mpx-chip ${watchedFilter === 'all' ? 'on' : ''}`}
@@ -1058,7 +1058,7 @@ export default function MoviesPage() {
               </div>
             )}
 
-            <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-0.5">
+            <div className="sv-hscroll flex items-center gap-1.5 overflow-x-auto pb-0.5" data-hscroll>
               <div className="mpx-mono flex items-center gap-1 text-[11px] font-bold text-ink-400 mr-1 flex-shrink-0">
                 <Filter size={12} /> Sırala:
               </div>
@@ -1083,7 +1083,7 @@ export default function MoviesPage() {
               </button>
             </div>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-0.5 pt-1 border-t border-ink-800/70">
+            <div className="sv-hscroll flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-1 border-t border-ink-800/70" data-hscroll>
               <div className="mpx-mono flex items-center gap-1 text-[11px] font-bold text-ink-400 mr-1 flex-shrink-0">
                 <Clock size={12} /> Süre:
               </div>
@@ -1101,7 +1101,7 @@ export default function MoviesPage() {
             </div>
 
             {allGenres.length > 0 && (
-              <div className="flex sm:flex-wrap gap-1.5 items-center overflow-x-auto hide-scrollbar pt-1 border-t border-ink-800/70">
+              <div className="sv-hscroll flex gap-1.5 items-center overflow-x-auto pt-1 border-t border-ink-800/70" data-hscroll>
                 <button
                   onClick={clearGenres}
                   className={`mpx-chip ${selectedGenres.size === 0 ? 'on' : ''}`}
@@ -2381,7 +2381,8 @@ function MovieRow({
                       </button>
                       {openMenu === 'watch' && (
                         <div
-                          className={`absolute left-0 z-[80] flex max-h-[min(65vh,20rem)] w-44 flex-col gap-1 overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-ink-950/95 p-1.5 shadow-2xl backdrop-blur-md ${
+                          data-hscroll-nodrag
+                          className={`absolute right-0 z-[80] flex max-h-[min(65vh,20rem)] w-44 max-w-[calc(100vw-1rem)] flex-col gap-1 overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-ink-950/95 p-1.5 shadow-2xl ${
                             menuPlacement === 'up' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
                           }`}
                         >

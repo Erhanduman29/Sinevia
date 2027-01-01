@@ -97,7 +97,16 @@ export async function forceAppUpdate(): Promise<void> {
   try {
     if ('serviceWorker' in navigator) {
       const registrations = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(registrations.map((registration) => registration.unregister()));
+      await Promise.all(
+        registrations.map(async (registration) => {
+          try {
+            registration.active?.postMessage({ type: 'sinevia:force-clear-caches' });
+          } catch {
+            /* yoksay */
+          }
+          await registration.unregister();
+        })
+      );
     }
   } catch {
     /* yoksay */
@@ -190,6 +199,8 @@ function setupUpdateChecks(): void {
   });
   window.addEventListener('focus', runChecks);
   window.addEventListener('online', runChecks);
+  // bfcache'ten dönen sayfalarda da sürüm kontrolünü hemen çalıştır.
+  window.addEventListener('pageshow', runChecks);
 
   window.setInterval(() => {
     if (document.visibilityState === 'visible') runChecks();

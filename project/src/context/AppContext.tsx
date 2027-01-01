@@ -16,6 +16,7 @@ import {
   grantCoins as grantCoinsToData,
   hasCoinTx,
   inventoryQuantity,
+  LIFETIME_QUEST_COINS,
   pendingLevelCoinTotal,
   removeInventoryItem,
   streakDayCoinReward,
@@ -25,7 +26,8 @@ import {
   WEEKLY_ACTIVITY_REQUIRED_DAYS,
 } from '../lib/coins';
 import { getMarketItem, isPermanentItem, showcaseLimit, type MarketItemKind } from '../lib/marketItems';
-import type { ContractRarity } from '../lib/contracts';
+import { CONTRACT_MAP, type ContractRarity } from '../lib/contracts';
+import { QUEST_DEFS } from '../lib/quests';
 import { isSoundBusy, getSoundBusyKind, getSoundBusyRemainingMs } from '../lib/sound';
 import { weekKey } from '../lib/contractLogic';
 import { getRewatchCooldown, formatRewatchRemaining } from '../lib/rewatch';
@@ -558,6 +560,24 @@ function mergePendingCoinGain(
 }
 
 /**
+ * XP bar animasyonu kuyruğu: ilk kazanım pendingXpGain'de hemen gösterilir,
+ * ardından gelenler pendingXpGainQueue'da sırayla bekler. Böylece art arda
+ * gelen görev/başarım/kontrat XP'leri birbirini EZMEZ.
+ */
+function mergePendingXpGain(
+  state: Pick<ExtendedAppData, 'pendingXpGain' | 'pendingXpGainQueue'>,
+  payload: NonNullable<AppData['pendingXpGain']>
+): Pick<ExtendedAppData, 'pendingXpGain' | 'pendingXpGainQueue'> {
+  if (!state.pendingXpGain) {
+    return { pendingXpGain: payload, pendingXpGainQueue: state.pendingXpGainQueue };
+  }
+  return {
+    pendingXpGain: state.pendingXpGain,
+    pendingXpGainQueue: [...(state.pendingXpGainQueue ?? []), payload],
+  };
+}
+
+/**
  * Seviye atlama kuyruğu: oldLevel+1..newLevel aralığındaki HER ara seviye ayrı
  * kutlama olarak yazılır. trigger (pendingLevelUp) sıradaki ilk kutlamadır;
  * kalanlar pendingLevelUpQueue'da bekler ve modal her dismiss'te PROMOTE_LEVEL_UP
@@ -642,7 +662,7 @@ type Action =
   | { type: 'SET_MOVIE_COLLECTION'; id: string; collectionId: string | null }
   | { type: 'SET_MOVIE_PAST_QUEUE'; id: string; inPastQueue: boolean }
   | { type: 'IMPORT_DATA'; data: ExtendedAppData } | { type: 'IMPORT_LEGACY_DATA'; payload: LegacyImportPayload } | { type: 'MERGE_SHARED_LIST'; movies: Movie[]; series: Series[]; collections: Collection[]; genres: string[] }
-  | { type: 'HYDRATE_FROM_IDB'; data: ExtendedAppData }
+  | { type: 'HYDRATE_FROM_IDB'; data: ExtendedAppData; quests?: unknown }
   | { type: 'APPLY_HISTORY_ARCHIVE'; history: WatchHistoryItem[]; archivedStats: ArchivedStats; cutoff: string; lastArchivedAt: string }
   | { type: 'MARK_HISTORY_ARCHIVE_PROMPT'; at: string }
   | { type: 'SET_ACHIEVEMENT_PROGRESS'; progress: AchievementProgress[] }
@@ -674,6 +694,7 @@ type Action =
   | { type: 'TOGGLE_SPECIFIC_NOTIFICATION'; key: 'notifyMessages' | 'notifyFriendRequests' | 'notifyLists'; enabled: boolean }
   | { type: 'SET_SHOWCASE'; showcase: ShowcaseItem[] }
   | { type: 'FORCE_XP_SYNC' }
+  | { type: 'RECONCILE_REWARDS'; quests?: unknown }
   | { type: 'REPLACE_FROM_CLOUD_STORAGE'; data: ExtendedAppData; questData?: any }
   | { type: 'ABANDON_MEDIA'; mediaType: 'movie' | 'series'; id: string; abandonedAt?: string; progress?: AbandonedProgress; reasons?: string[]; note?: string }
   | { type: 'REVIVE_MEDIA'; mediaType: 'movie' | 'series'; id: string }
@@ -759,6 +780,14 @@ export function applyAchievements(state: ExtendedAppData, opts?: { skipRatingUnl
   const progressMap = new Map(newAchievements.map((a) => [a.achievementId, a]));
 
   const watchedMovies = state.movies.filter((m) => m.watched && !m.isPastWatch);
+  // Eski hesaplarda kütüphanede "izlendi" işaretli ama geçmiş kaydı olmayan
+  // filmler olabilir (veya geçmiş arşivden düşmüş olabilir). İzleme sayısı ve
+  // sinefil başarımları bu filmleri de saymalı; geçmişteki kayıtlarla aynı
+  // filmi iki kez saymamak için film kimliği üzerinden tekilleştirilir.
+  const watchedMovieIdsInHistory = new Set(
+    moviesHistory.map((h) => h.itemId || h.id).filter(Boolean),
+  );
+  const unmatchedWatchedMoviesCount = watchedMovies.filter((m) => !watchedMovieIdsInHistory.has(m.id)).length;
   const watchedMoviesWithRuntime = watchedMovies.filter((m) => m.runtime);
   const pastWatchedMovies = state.movies.filter((m) => m.watched && m.isPastWatch);
   const pastWatchedSeries = state.series.filter((s) => s.isPastWatch);
@@ -1126,7 +1155,7 @@ export function applyAchievements(state: ExtendedAppData, opts?: { skipRatingUnl
       case 'secret_critic': case 'hater': currentVal = M.low2; break;
       case 'first_rating': currentVal = M.rated; break;
       case 'strict_critic': currentVal = M.ratedWithNote; break;
-      case 'total_watch': case 'sinevia_legend': currentVal = validHistory.length + (archivedActivity?.totalWatch ?? 0); break;
+      case 'total_watch': case 'sinevia_legend': currentVal = validHistory.length + unmatchedWatchedMoviesCount + (archivedActivity?.totalWatch ?? 0); break;
       case 'genre_explorer': currentVal = uniqueGenres.size; break;
       case 'note_taker': currentVal = M.noted; break;
       case 'night_owl': currentVal = M.nightOwl; break;
@@ -1143,7 +1172,7 @@ export function applyAchievements(state: ExtendedAppData, opts?: { skipRatingUnl
       case 'new_year_lonely': currentVal = M.newYearLonely; break;
       case 'cinephile': currentVal = (seriesHistory.length + (archivedActivity?.seriesHistory ?? 0)) > 0
         ? 0
-        : moviesHistory.length + (archivedActivity?.moviesHistory ?? 0); break;
+        : moviesHistory.length + unmatchedWatchedMoviesCount + (archivedActivity?.moviesHistory ?? 0); break;
       case 'short_day_profit': currentVal = Math.max(
         Object.values(movieDayCounts).filter((c) => c >= 3).length,
         archivedActivity?.shortDayProfit ?? 0,
@@ -1271,6 +1300,127 @@ export function applyAchievements(state: ExtendedAppData, opts?: { skipRatingUnl
   return stateWithAchievements;
 }
 
+/**
+ * Açılış / bulut indirme / elle eşitleme mutabakatı.
+ * Kayıtlı verilerden türetilebilen TÜM ödülleri idempotent biçimde deftere yazar:
+ * - Başarımlar (applyAchievements tüm tanımları tarar, film kitaplığındaki
+ *   izlenmiş filmleri de izleme sayısına katar),
+ * - Tamamlanmış görevler (XP + coin; eşya ödüllü görevde coin yazılmaz),
+ * - Tamamlanmış kontratlar (contractHistory'deki her instance için XP + coin,
+ *   marketStats.contractsCompleted en az geçmişteki kontrat sayısı olur).
+ * Defterde aynı (source, sourceId) / refId varsa yeniden yazılmaz.
+ * Tetiklenen yeni seviyelerin seviye coinleri de idempotent şekilde eklenir.
+ */
+export function reconcileRewards(state: ExtendedAppData, questsRaw?: unknown): ExtendedAppData {
+  const raw = questsRaw !== undefined ? questsRaw : readValidQuestState();
+  const questView = raw && typeof raw === 'object' && !Array.isArray(raw)
+    ? raw as { completedQuests?: unknown; contractHistory?: unknown }
+    : {};
+  const completed = new Set(
+    Array.isArray(questView.completedQuests)
+      ? questView.completedQuests.filter((id): id is string => typeof id === 'string')
+      : [],
+  );
+  const historyEntries = Array.isArray(questView.contractHistory) ? questView.contractHistory : [];
+
+  let next = reconcileXpLedger(state);
+  const oldLevel = levelFromXp(next.totalXp || 0).level;
+  let events = next.xpEvents || [];
+
+  const ensureXp = (
+    source: XpEventSource,
+    sourceId: string,
+    label: string,
+    amount: number,
+    meta?: Record<string, unknown>,
+  ) => {
+    if (!Number.isFinite(amount) || amount <= 0) return;
+    const appended = appendXpEvent(events, makeXpEvent({
+      source,
+      sourceId,
+      label,
+      base: amount,
+      multiplier: 1,
+      meta,
+    }));
+    if (appended.added) events = appended.events;
+  };
+  const ensureCoin = (refId: string, amount: number, kind: CoinTx['kind'], label: string) => {
+    if (!Number.isFinite(amount) || amount <= 0) return;
+    if (hasCoinTx(next.coinLedger, refId)) return;
+    next = grantCoinsToData(next, amount, kind, label, refId);
+  };
+
+  // Tamamlanmış görevler: XP her görevde, coin yalnız eşya ödülü olmayanlarda.
+  for (const def of QUEST_DEFS) {
+    if (!completed.has(def.id)) continue;
+    const refId = `quest:${def.id}`;
+    ensureXp('quest', refId, def.title, def.xpReward, { refId });
+    if (!def.itemReward) {
+      ensureCoin(
+        refId,
+        def.coinReward ?? LIFETIME_QUEST_COINS[def.rarity] ?? 20,
+        'lifetime_quest',
+        `Görev: ${def.title}`,
+      );
+    }
+  }
+
+  // Tamamlanmış kontratlar: instanceId başına bir kez.
+  const contractInstances = new Set<string>();
+  for (const item of historyEntries) {
+    if (!item || typeof item !== 'object') continue;
+    const entry = item as Record<string, unknown>;
+    const instanceId = typeof entry.instanceId === 'string' ? entry.instanceId : '';
+    if (!instanceId || contractInstances.has(instanceId)) continue;
+    contractInstances.add(instanceId);
+    const contractId = typeof entry.contractId === 'string' ? entry.contractId : '';
+    const def = CONTRACT_MAP.get(contractId);
+    const label = def?.title || contractId || 'Kontrat';
+    const refId = `contract:${instanceId}`;
+    const xp = Number(entry.xp) || 0;
+    const coins = Number(entry.coins) || 0;
+    ensureCoin(refId, coins, 'contract', label);
+    ensureXp('contract', refId, label, xp, { refId });
+  }
+
+  if (contractInstances.size > 0) {
+    const currentStats = next.marketStats || {
+      purchases: 0, coinsSpent: 0, contractsCompleted: 0,
+      contractsFailed: 0, weeklyContractsFailed: 0, contractsCancelled: 0,
+    };
+    const contractsCompleted = Math.max(currentStats.contractsCompleted || 0, contractInstances.size);
+    if (contractsCompleted !== (currentStats.contractsCompleted || 0)) {
+      next = { ...next, marketStats: { ...currentStats, contractsCompleted } };
+    }
+  }
+
+  if (events !== next.xpEvents) {
+    next = { ...next, xpEvents: events };
+  }
+  const totalXp = sumXpEvents(events);
+  const levelData = levelFromXp(totalXp);
+  if (
+    totalXp !== next.totalXp
+    || levelData.level !== next.level
+    || levelData.currentLevelXp !== next.xp
+  ) {
+    next = {
+      ...next,
+      totalXp,
+      level: levelData.level,
+      xp: levelData.currentLevelXp,
+    };
+  }
+
+  let result = applyAchievements(next);
+  const finalLevel = levelFromXp(result.totalXp || 0).level;
+  if (finalLevel > oldLevel) {
+    result = awardLevelCoins(result, oldLevel, finalLevel);
+  }
+  return result;
+}
+
 export function rootReducer(state: ExtendedAppData, action: Action): ExtendedAppData {
   if (action.type === 'REPLACE_FROM_CLOUD_STORAGE') {
     // "Bulutu bu cihaza indir" yolu: veri birebir buluttaki halidir. Burada
@@ -1281,7 +1431,17 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
     if (action.questData) {
       localStorage.setItem(QUEST_STORAGE_KEY, JSON.stringify(action.questData));
     }
-    return applyLedgerTotals(reconcileXpLedger({ ...defaultData(), ...action.data }));
+    // Buluttan indirilen hesapta da eksik başarım/görev/kontrat ödülleri
+    // idempotent şekilde tamamlanır; seviye kutlama kuyruğu oluşmaz.
+    const reconciled = reconcileRewards(
+      { ...defaultData(), ...action.data },
+      action.questData ?? readValidQuestState(),
+    );
+    return {
+      ...reconciled,
+      pendingLevelUp: undefined,
+      pendingLevelUpQueue: undefined,
+    };
   }
 
   if (action.type === 'HYDRATE_FROM_IDB') {
@@ -1301,8 +1461,12 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
       reconcileXpLedger(merged).xpEvents,
       normalizeXpEvents(state.xpEvents),
     );
-    // Hidrasyon uzlaşması da kutlama üretmemeli (gerçek seviye atlama sadece oyun içindedir).
-    const hydrated = applyAchievements({ ...merged, xpEvents: hydratedLedger });
+    // Hidrasyon uzlaşması da seviye kutlaması üretmemeli (gerçek seviye atlama
+    // sadece oyun içindedir): eksik başarım, görev ve kontrat ödülleri yazılır.
+    const hydrated = reconcileRewards(
+      { ...merged, xpEvents: hydratedLedger },
+      action.quests ?? readValidQuestState(),
+    );
     return applyNotificationPrefs({ ...hydrated, pendingLevelUp: undefined, pendingLevelUpQueue: undefined });
   }
 
@@ -1360,6 +1524,13 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
     // listeleri XP kaynağı DEĞİLDİR; defter yoksa V2 toplamı göç eder.
     return synchronizeXPAndLevel(state, false);
   }
+  if (action.type === 'SYNC_ACHIEVEMENTS') {
+    // Elle eşitleme de başarım + görev + kontrat mutabakatını çalıştırır.
+    return reconcileRewards(state, readValidQuestState());
+  }
+  if (action.type === 'RECONCILE_REWARDS') {
+    return reconcileRewards(state, action.quests ?? readValidQuestState());
+  }
   if (action.type === 'CONSUME_NEXT_TOAST') {
     const queue = state.pendingToasts || [];
     if (queue.length === 0) return state;
@@ -1391,6 +1562,9 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
     return {
       ...next,
       pendingToasts: remainingQueue,
+      // Başarım toast'ları sıralı tüketilir (araya XP overlay'i girer); her adım
+      // kendi XP reveal'ını gösterir. Görev/kontrat XP'si kuyruğa eklenir; burada
+      // adımlamayı korumak için mevcut XP'ye doğrudan yazılır.
       pendingXpGain: {
         gained: currentToast.xp || 0,
         oldTotal: revealedBefore,
@@ -1414,7 +1588,16 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
     if (!state.pendingLevelUpQueue?.length) return state;
     return { ...state, pendingLevelUpQueue: undefined };
   }
-  if (action.type === 'CLEAR_XP_GAIN') return { ...state, pendingXpGain: undefined };
+  if (action.type === 'CLEAR_XP_GAIN') {
+    const queue = state.pendingXpGainQueue || [];
+    if (queue.length === 0) return { ...state, pendingXpGain: undefined, pendingXpGainQueue: undefined };
+    const [nextXp, ...rest] = queue;
+    return {
+      ...state,
+      pendingXpGain: nextXp,
+      pendingXpGainQueue: rest.length ? rest : undefined,
+    };
+  }
   if (action.type === 'CLEAR_COIN_GAIN') return { ...state, pendingCoinGain: undefined };
   if (action.type === 'TOGGLE_LOCKED_NAMES') return { ...state, showLockedNames: !state.showLockedNames };
   if (action.type === 'TOGGLE_BADGE_DETAILS') return { ...state, showBadgeDetails: !state.showBadgeDetails };
@@ -1446,20 +1629,30 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
     return next;
   }
   if (action.type === 'GRANT_CONTRACT_REWARD') {
-    if (hasCoinTx(state.coinLedger, action.refId)) return state;
-    const oldTotalXp = sumXpEvents(normalizeXpEvents(state.xpEvents));
+    // Coin ve XP idempotency'si AYRI değerlendirilir: coin kaydı olup XP'si
+    // eksik kalmış bir kontratın XP'si yine de deftere eklenir; tamamen
+    // yazılmış kontrat ise hiçbir şeyi değiştirmez.
+    const reconciledBase = reconcileXpLedger(state);
+    const sourceId = action.sourceId || (action.refId.startsWith('contract:') ? action.refId : `contract:${action.refId}`);
+    const baseEvents = reconciledBase.xpEvents || normalizeXpEvents(state.xpEvents);
+    const hadCoin = hasCoinTx(state.coinLedger, action.refId);
+    const hadXp = hasXpEvent(baseEvents, 'contract', sourceId);
+    if (hadCoin && hadXp) return state;
+    const oldTotalXp = sumXpEvents(baseEvents);
     const oldLevel = levelFromXp(oldTotalXp).level;
-    let next = appendCoinTx(state, {
-      id: action.refId,
-      refId: action.refId,
-      amount: action.coins,
-      kind: 'contract',
-      label: action.label,
-      createdAt: new Date().toISOString(),
-    });
+    let next = reconciledBase;
+    if (!hadCoin) {
+      next = appendCoinTx(next, {
+        id: action.refId,
+        refId: action.refId,
+        amount: action.coins,
+        kind: 'contract',
+        label: action.label,
+        createdAt: new Date().toISOString(),
+      });
+    }
     // Kontrat XP'si deftere yazılır: (contract, contract:<instanceId>).
     // Çarpanlı kazançlarda base ve multiplier AYRI saklanır; amount nihaîdir.
-    const sourceId = action.sourceId || (action.refId.startsWith('contract:') ? action.refId : `contract:${action.refId}`);
     const base = Number.isFinite(Number(action.base)) ? Number(action.base) : action.xp;
     const multiplier = Number.isFinite(Number(action.multiplier))
       ? Number(action.multiplier)
@@ -1481,7 +1674,9 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
       level: levelData.level,
       marketStats: {
         ...(next.marketStats || { purchases: 0, coinsSpent: 0, contractsCompleted: 0, contractsFailed: 0, weeklyContractsFailed: 0, contractsCancelled: 0 }),
-        contractsCompleted: (next.marketStats?.contractsCompleted || 0) + 1,
+        // Yeni conttract (coin + XP birlikte ilk kez) sayılır; yalnız eksik
+        // parçayı onaran çağrı sayacı ikinci kez artırmaz.
+        contractsCompleted: (next.marketStats?.contractsCompleted || 0) + ((!hadCoin && !hadXp) ? 1 : 0),
       },
     };
     // Başarımlar kontrat XP'siyle tetiklenebilir; seviye kutlaması ve seviye
@@ -1491,7 +1686,8 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
     const levelCoinTotal = pendingLevelCoinTotal(next, oldLevel, finalLevel);
     const withLevels = awardLevelCoins(next, oldLevel, finalLevel);
     const hasToasts = (withLevels.pendingToasts?.length ?? 0) > 0;
-    const contractCoinTotal = Math.max(0, action.coins || 0);
+    // Sadece bu çağrıda gerçekten eklenen coin animasyona girer.
+    const contractCoinTotal = !hadCoin ? Math.max(0, action.coins || 0) : 0;
     const totalCoinGain = contractCoinTotal + levelCoinTotal;
     const pendingCoinGain = (totalCoinGain > 0 || state.pendingCoinGain)
       ? mergePendingCoinGain(
@@ -1503,16 +1699,19 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
       : undefined;
     const levelUps = applyLevelUps(withLevels, oldLevel, finalLevel);
     const gained = appended.added ? Math.round(base * multiplier) : 0;
+    const pendingXp = gained > 0
+      ? mergePendingXpGain(state, {
+          gained,
+          oldTotal: oldTotalXp,
+          newTotal: oldTotalXp + gained,
+          source: 'contract',
+          label: action.label,
+        })
+      : {};
     return {
       ...withLevels,
       ...levelUps,
-      pendingXpGain: {
-        gained,
-        oldTotal: oldTotalXp,
-        newTotal: oldTotalXp + gained,
-        source: 'contract',
-        label: action.label,
-      },
+      ...pendingXp,
       pendingCoinGain,
     };
   }
@@ -1700,13 +1899,13 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
         : undefined;
       return {
         ...withLevels,
-        pendingXpGain: {
+        ...mergePendingXpGain(state, {
           gained: newTotal - oldTotal,
           oldTotal,
           newTotal,
           source,
           label: action.label || XP_SOURCE_LABELS[source],
-        },
+        }),
         pendingCoinGain,
         ...levelUps,
       };
@@ -2060,7 +2259,18 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
       action.series.genres = resolved; nextState.genres = addNewGenres(state.genres, resolved); nextState.series = [...state.series, action.series]; break;
     }
     case 'DELETE_SERIES': nextState.series = state.series.filter((s) => s.id !== action.id); nextState.deletedItems = createTombstone(state.deletedItems, 'series', action.id); break;
-    case 'COMPLETE_SERIES': break;
+    case 'COMPLETE_SERIES':
+      nextState.series = state.series.map((s) => {
+        if (s.id !== action.id) return s;
+        const wasPast = Boolean(s.isPastWatch || s.inPastQueue);
+        return {
+          ...s,
+          inPastQueue: false,
+          pastCompleted: true,
+          ...(wasPast ? { isPastWatch: true } : {}),
+        };
+      });
+      break;
     case 'ADD_EPISODES': nextState.series = state.series.map((s) => (s.id === action.seriesId ? { ...s, episodes: [...s.episodes, ...action.episodes] } : s)); break;
     case 'RESTORE_EPISODES': nextState.series = state.series.map((s) => {
       if (s.id !== action.seriesId) return s;
@@ -2152,12 +2362,23 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
           if (!inScope || e.watched) return e;
           return { ...e, watched: true, watchedAt: e.watchedAt || action.watchedAt };
         });
+        // Önceden izlenen/kuyruktaki dizi puanlanınca (genel veya sezon) ya da
+        // dizi tamamen izlenmişse "Tamamlananlar"a taşınır.
+        const wasPast = Boolean(action.isPastWatch || s.isPastWatch || s.inPastQueue);
+        const allWatched = episodes.length > 0 && episodes.every((e) => e.watched);
+        const completedPatch = wasPast || allWatched
+          ? {
+              inPastQueue: false,
+              pastCompleted: true,
+              ...(wasPast ? { isPastWatch: true } : {}),
+            }
+          : {};
         if (action.scope === 'season' && action.season !== undefined) {
           const existingSr = (s.seasonRatings || {})[action.season];
           return {
             ...s,
             episodes,
-            ...(action.isPastWatch ? { isPastWatch: true, inPastQueue: false, pastCompleted: true } : {}),
+            ...completedPatch,
             seasonRatings: {
               ...(s.seasonRatings || {}),
               [action.season]: {
@@ -2174,7 +2395,7 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
         return {
           ...s,
           episodes,
-          ...(action.isPastWatch ? { isPastWatch: true, inPastQueue: false, pastCompleted: true } : {}),
+          ...completedPatch,
           ...(s.overallRating == null ? { originalOverallRating: action.rating } : {}),
           overallRating: action.rating,
           overallNote: action.note,
@@ -2224,6 +2445,7 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
           };
         }
         if (action.scope === 'series') {
+          const wasPast = Boolean(s.isPastWatch || s.inPastQueue);
           return {
             ...s,
             overallRating: null,
@@ -2232,15 +2454,16 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
             overallRatedAt: null,
             overallDetailedRating: undefined,
             overallReviewTags: undefined,
-            pastCompleted: Boolean(s.isPastWatch && Object.keys(s.seasonRatings || {}).length > 0),
+            pastCompleted: Boolean(wasPast && Object.keys(s.seasonRatings || {}).length > 0),
           };
         }
         const nextSeasonRatings = { ...(s.seasonRatings || {}) };
         if (action.season !== undefined) delete nextSeasonRatings[action.season];
+        const wasPast = Boolean(s.isPastWatch || s.inPastQueue);
         return {
           ...s,
           seasonRatings: nextSeasonRatings,
-          pastCompleted: Boolean(s.isPastWatch && (s.overallRating != null || Object.keys(nextSeasonRatings).length > 0)),
+          pastCompleted: Boolean(wasPast && (s.overallRating != null || Object.keys(nextSeasonRatings).length > 0)),
         };
       });
       nextState.history = state.history.filter((h) => {
@@ -2479,14 +2702,22 @@ export function rootReducer(state: ExtendedAppData, action: Action): ExtendedApp
     case 'WATCH_SERIES_UP_TO': {
       nextState.series = state.series.map((s) => {
         if (s.id !== action.seriesId) return s;
+        const episodes = s.episodes.map((e) => {
+          const withinRange = e.season < action.targetSeason
+            || (e.season === action.targetSeason && e.episode <= action.targetEpisode);
+          if (!withinRange || e.watched) return e;
+          return { ...e, watched: true, watchedAt: action.watchedAt };
+        });
+        const allWatched = episodes.length > 0 && episodes.every((e) => e.watched);
+        const wasPast = Boolean(s.isPastWatch || s.inPastQueue);
         return {
           ...s,
-          episodes: s.episodes.map((e) => {
-            const withinRange = e.season < action.targetSeason
-              || (e.season === action.targetSeason && e.episode <= action.targetEpisode);
-            if (!withinRange || e.watched) return e;
-            return { ...e, watched: true, watchedAt: action.watchedAt };
-          }),
+          episodes,
+          ...(allWatched ? {
+            inPastQueue: false,
+            pastCompleted: true,
+            ...(wasPast ? { isPastWatch: true } : {}),
+          } : {}),
         };
       });
       nextState.history = [...action.historyItems, ...state.history];
@@ -2668,6 +2899,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     contractCompletionPendingRef.current = val;
   }, []);
   const toastRetryRef = useRef<ReturnType<typeof setTimeout> | null>(null); // ertelenen sıradan toast
+  const toastRetryQueueRef = useRef<Array<{ message: string; type: ToastItem['type']; options?: ToastOptions }>>([]);
+  const seasonQueueRef = useRef<Array<{ seriesTitle: string; season: number }>>([]);
+  const achievementStepTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const bootPendingToastKeysRef = useRef<Set<string> | null>(
+    new Set((data.pendingToasts || []).map((t) => `${t.achievementId}:${t.tier}`)),
+  );
+  const bootHadPendingXpRef = useRef(Boolean(data.pendingXpGain));
   // SENKRON AYNA: Görev kutlaması (rozet) ile başarım kuyruğu AYNI commit'te
   // tetiklenebilir; React state'i commit edilmeden parent etkileri eski değeri
   // okurdu → setter ref'i ANINDA yazar, kuyruk etkisi bunu görür ve ikisi
@@ -2692,7 +2930,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Buluttan uygulanan kayıtta updatedAt bump edilmez (yankı yüklemesi olmasın).
   const skipUpdatedAtBumpRef = useRef(false);
 
-  const [toasts, setToasts] = useReducer((state: ToastItem[], a: any) => { if (a.type === 'add') { const next = [...state, a.toast]; toastsRef.current = next.length > 3 ? next.slice(next.length - 3) : next; } else { toastsRef.current = state.filter((t) => t.id !== a.id); } return toastsRef.current; }, []);
+  // Bildirimler kırpılmaz: art arda gelen tüm toast'lar kuyrukta görünür kalır.
+  const [toasts, setToasts] = useReducer((state: ToastItem[], a: any) => { if (a.type === 'add') { const next = [...state, a.toast]; toastsRef.current = next; } else { toastsRef.current = state.filter((t) => t.id !== a.id); } return toastsRef.current; }, []);
   const [achievementToasts, setAchievementToasts] = useReducer((state: AchievementToastItem[], a: any) => { achievementToastsRef.current = a.type === 'add' ? [...state, a.toast] : state.filter((t) => t.id !== a.id); return achievementToastsRef.current; }, []);
   const [levelUpData, setLevelUpData] = useReducer((_s: any, a: any) => a, null); const [seasonCompleteData, setSeasonCompleteData] = useReducer((_s: any, a: any) => a, null);
   const bootStartRef = useRef(Date.now()); // boot uzlaşma penceresi başlangıcı
@@ -2765,6 +3004,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           dispatch({
             type: 'HYDRATE_FROM_IDB',
             data: toLegacyCoreView(hydratedState) as unknown as ExtendedAppData,
+            quests: mergedQuests,
           });
           if (source === 'backup') {
             // Yedekten kurtarılan kayıt sahada güvenilmez sayılır: yerel olarak
@@ -3099,6 +3339,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       !!contractQueuedRef.current ||
       !!contractOpenRef.current ||
       !!data.pendingXpGain ||
+      (data.pendingXpGainQueue?.length || 0) > 0 ||
       !!data.pendingLevelUp ||
       (data.pendingLevelUpQueue?.length || 0) > 0 ||
       (data.pendingToasts?.length || 0) > 0 ||
@@ -3108,7 +3349,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       !!levelUpData ||
       !!coinGainData ||
       isQuestCelebrating ||
-      !!seasonCompleteData;
+      !!seasonCompleteData ||
+      !!seasonQueuedRef.current ||
+      seasonQueueRef.current.length > 0;
     if (!isSoundBusy() && !hasPendingCelebration) return;
     const delay = isSoundBusy()
       ? Math.min(getSoundBusyRemainingMs() + 40, 250)
@@ -3118,6 +3361,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [
     animationTick,
     data.pendingXpGain,
+    data.pendingXpGainQueue,
     data.pendingLevelUp,
     data.pendingLevelUpQueue,
     data.pendingToasts,
@@ -3163,8 +3407,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!data.pendingXpGain) return;
     if (contractCompletionPendingRef.current || contractCelebratingRef.current || contractQueuedRef.current) return;
     if (levelUpData || seasonCompleteData || seasonQueuedRef.current || seasonOpenRef.current || questCelebratingRef.current || coinGainData) return;
+    // Aynı anda tek XP barı: sıradaki kazanım öncekinin süresi bitince açılır.
+    if (xpGainData || xpGainOpenRef.current) return;
     // Başarım sesi XP barıyla birlikte çalabilir; diğer sesler bitmeden başlamaz.
     if (isSoundBusy() && getSoundBusyKind() !== 'achievement') return;
+
+    // Açılıştaki bayat (persist/hidrasyon) XP'si sessizce atlanır; ama açılıştan
+    // SONRA gelen taze XP kazanımları pencere içinde bile gösterilir.
+    if (inBoot && bootHadPendingXpRef.current) {
+      bootHadPendingXpRef.current = false;
+      dispatch({ type: 'CLEAR_XP_GAIN' });
+      return;
+    }
+    bootHadPendingXpRef.current = false;
 
     dispatch({ type: 'CLEAR_XP_GAIN' });
     if (inBoot) return;
@@ -3177,7 +3432,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       xpTimerRef.current = null;
       setAnimationTick((tick) => tick + 1);
     }, data.fastCelebrations ? 1900 : XP_OVERLAY_DURATION_MS);
-  }, [data.pendingXpGain, data.fastCelebrations, animationTick, isContractCelebrating, contractTick, levelUpData, seasonCompleteData, isQuestCelebrating, coinGainData]);
+  }, [data.pendingXpGain, data.pendingXpGainQueue, data.fastCelebrations, animationTick, isContractCelebrating, contractTick, levelUpData, seasonCompleteData, isQuestCelebrating, coinGainData, xpGainData]);
 
   // Seviye modalı; XP kartı, başarım kuyruğu, pazar görevi, sezon ve quest
   // bitmeden açılmaz. Böylece sesler de üst üste binmez.
@@ -3185,7 +3440,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const inBoot = Date.now() - bootStartRef.current < BOOT_RECONCILE_WINDOW_MS;
     if (!data.pendingLevelUp) return;
     if (contractCompletionPendingRef.current || contractCelebratingRef.current || contractQueuedRef.current) return;
-    if (xpGainData || data.pendingXpGain || xpGainOpenRef.current) return;
+    if (xpGainData || data.pendingXpGain || (data.pendingXpGainQueue?.length || 0) > 0 || xpGainOpenRef.current) return;
     if (
       levelUpData ||
       levelUpQueuedRef.current ||
@@ -3204,7 +3459,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // henüz görmeden açılıp üst üste binmesin.
     levelUpQueuedRef.current = true;
     dispatch({ type: 'CLEAR_LEVELUP' });
-    if (inBoot) return;
+    if (inBoot) { levelUpQueuedRef.current = false; return; }
     if (levelUpTimerRef.current) clearTimeout(levelUpTimerRef.current);
     const payload = data.pendingLevelUp;
     const fire = () => {
@@ -3221,7 +3476,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setAnimationTick((tick) => tick + 1);
     };
     levelUpTimerRef.current = setTimeout(fire, 150);
-  }, [data.pendingLevelUp, data.pendingXpGain, xpGainData, animationTick, queueTick, isContractCelebrating, contractTick, levelUpData, seasonCompleteData, isQuestCelebrating, achievementToasts.length, coinGainData]);
+  }, [data.pendingLevelUp, data.pendingXpGain, data.pendingXpGainQueue, xpGainData, animationTick, queueTick, isContractCelebrating, contractTick, levelUpData, seasonCompleteData, isQuestCelebrating, achievementToasts.length, coinGainData]);
 
   // Coin animasyonu — başarım/level parçaları reducer'da birleşir. Ara parçalar
   // (final=false) tüketilmez; son toplam ancak bildirimler ve seviye zinciri
@@ -3248,11 +3503,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // biriken toplam tek seferde oynar.
   useEffect(() => {
     if (!queuedCoinGain) return;
+    if (coinGainData || coinGainTimerRef.current) return;
     if (
       contractCelebratingRef.current ||
       contractQueuedRef.current ||
       xpGainData ||
       data.pendingXpGain ||
+      (data.pendingXpGainQueue?.length || 0) > 0 ||
       levelUpData ||
       levelUpQueuedRef.current ||
       data.pendingLevelUp ||
@@ -3272,8 +3529,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setCoinGainData({ amount: queuedCoinGain.amount, label: queuedCoinGain.label });
     import('../lib/sound').then(({ playCoinSound }) => playCoinSound());
     // Animasyon 6.2s sürüyor; fade bitmeden katmanı sökmemek için 6.4s bekle.
-    coinGainTimerRef.current = setTimeout(() => { setCoinGainData(null); coinGainTimerRef.current = null; }, 2600);
-  }, [queuedCoinGain, levelUpData, data.pendingLevelUp, data.pendingLevelUpQueue, data.pendingXpGain, xpGainData, seasonCompleteData, isQuestCelebrating, data.pendingToasts, achievementToasts.length, isContractCelebrating, contractTick, animationTick, queueTick]);
+    coinGainTimerRef.current = setTimeout(() => {
+      setCoinGainData(null);
+      coinGainTimerRef.current = null;
+      setAnimationTick((tick) => tick + 1);
+    }, 2600);
+  }, [queuedCoinGain, levelUpData, data.pendingLevelUp, data.pendingLevelUpQueue, data.pendingXpGain, data.pendingXpGainQueue, xpGainData, seasonCompleteData, isQuestCelebrating, data.pendingToasts, achievementToasts.length, isContractCelebrating, contractTick, animationTick, queueTick, coinGainData]);
 
   // Ayna ref'ler: kuyruk etkileri state değişiminden ÖNCE ref okuyabilsin diye
   // her state değişiminde hemen eşitlenir (bileşen sırası: bu etkiler kuyruk
@@ -3284,65 +3545,88 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => { questCelebratingRef.current = isQuestCelebrating; }, [isQuestCelebrating]);
   useEffect(() => () => {
     if (toastRetryRef.current) clearTimeout(toastRetryRef.current);
+    if (achievementStepTimerRef.current) clearTimeout(achievementStepTimerRef.current);
+    if (levelUpTimerRef.current) clearTimeout(levelUpTimerRef.current);
+    if (xpTimerRef.current) clearTimeout(xpTimerRef.current);
     if (coinGainTimerRef.current) clearTimeout(coinGainTimerRef.current);
     if (coinShowTimerRef.current) clearTimeout(coinShowTimerRef.current);
+    toastRetryQueueRef.current = [];
   }, []);
 
   // Sezon kutlaması: tam ekran bir kutlama/XP barı açıkken AÇILMAZ; hepsi
   // bitince sırayla kendiliğinden açılır (XP → seviye → sezon önceliği).
+  // Birden fazla sezon tamamlanırsa hiçbiri ezilmesin diye gerçek kuyruk tutulur.
   const requestSeasonComplete = useCallback((payload: { seriesTitle: string; season: number }) => {
     // Kapı: tam ekran seviye/kutlama penceresi VEYA görünen başarım bildirimi
     // (sezon modalı kartın üstüne açılıp kaybolmasına yol açmasın).
-    if (isSoundBusy() || contractCelebratingRef.current || contractQueuedRef.current || levelUpQueuedRef.current || levelUpOpenRef.current || xpGainOpenRef.current || questCelebratingRef.current || seasonOpenRef.current || coinGainData || queuedCoinGain || achievementToasts.length > 0) {
-      seasonQueuedRef.current = payload;
+    if (isSoundBusy() || contractCelebratingRef.current || contractQueuedRef.current || levelUpQueuedRef.current || levelUpOpenRef.current || xpGainOpenRef.current || questCelebratingRef.current || seasonOpenRef.current || seasonCompleteData || coinGainData || queuedCoinGain || achievementToasts.length > 0) {
+      if (seasonQueuedRef.current) seasonQueueRef.current.push(payload);
+      else seasonQueuedRef.current = payload;
+      setAnimationTick((tick) => tick + 1);
     } else setSeasonCompleteData(payload);
-  }, [achievementToasts]);
+  }, [achievementToasts, seasonCompleteData]);
   useEffect(() => {
+    if (!seasonQueuedRef.current && seasonQueueRef.current.length > 0) {
+      seasonQueuedRef.current = seasonQueueRef.current.shift()!;
+    }
     if (!seasonQueuedRef.current) return;
-    if (isSoundBusy() || contractCelebratingRef.current || contractQueuedRef.current || levelUpQueuedRef.current || levelUpOpenRef.current || xpGainOpenRef.current || questCelebratingRef.current || coinGainData || queuedCoinGain || achievementToasts.length > 0) return;
-    const payload = seasonQueuedRef.current; seasonQueuedRef.current = null;
+    if (seasonCompleteData || isSoundBusy() || contractCelebratingRef.current || contractQueuedRef.current || levelUpQueuedRef.current || levelUpOpenRef.current || xpGainOpenRef.current || questCelebratingRef.current || seasonOpenRef.current || coinGainData || queuedCoinGain || achievementToasts.length > 0) return;
+    const payload = seasonQueuedRef.current;
+    seasonQueuedRef.current = seasonQueueRef.current.length > 0 ? seasonQueueRef.current.shift()! : null;
     setSeasonCompleteData(payload);
-  }, [xpGainData, levelUpData, isQuestCelebrating, achievementToasts, isContractCelebrating, contractTick, animationTick]);
+  }, [seasonCompleteData, xpGainData, levelUpData, isQuestCelebrating, achievementToasts, isContractCelebrating, contractTick, animationTick]);
 
   useEffect(() => {
-    const queue = data.pendingToasts || []; if (queue.length === 0 || isSoundBusy() || contractCompletionPendingRef.current || contractCelebratingRef.current || contractQueuedRef.current || levelUpData || levelUpOpenRef.current || seasonCompleteData || seasonQueuedRef.current || seasonOpenRef.current || isProcessingToastRef.current || questCelebratingRef.current || coinGainData) return;
-    // Açılış uzlaşma penceresindeki kuyruk (bayat bulut/hidrasyon kaynaklı) GÖSTERİLMEZ, sessizce tüketilir.
-    if (Date.now() - bootStartRef.current < BOOT_RECONCILE_WINDOW_MS) { dispatch({ type: 'CONSUME_NEXT_TOAST' }); dispatch({ type: 'CLEAR_LEVEL_UP_QUEUE' }); return; }
+    const queue = data.pendingToasts || []; if (queue.length === 0 || isSoundBusy() || contractCompletionPendingRef.current || contractCelebratingRef.current || contractQueuedRef.current || data.pendingXpGain || (data.pendingXpGainQueue?.length || 0) > 0 || xpGainData || xpGainOpenRef.current || levelUpData || levelUpOpenRef.current || seasonCompleteData || seasonQueuedRef.current || seasonOpenRef.current || isProcessingToastRef.current || questCelebratingRef.current || coinGainData) return;
+    // Açılış anındaki bayat kuyruk (bulut/hidrasyon) sessizce tüketilir; açılıştan
+    // SONRA eklenen taze başarımlar pencere içinde bile mutlaka gösterilir.
+    const headKey = `${queue[0].achievementId}:${queue[0].tier}`;
+    const bootKeys = bootPendingToastKeysRef.current;
+    if (Date.now() - bootStartRef.current < BOOT_RECONCILE_WINDOW_MS && bootKeys && bootKeys.has(headKey)) {
+      bootKeys.delete(headKey);
+      dispatch({ type: 'CONSUME_NEXT_TOAST' });
+      dispatch({ type: 'CLEAR_LEVEL_UP_QUEUE' });
+      return;
+    }
     isProcessingToastRef.current = true; const nextAchievement = queue[0], remainingCount = queue.length - 1; const comboText = remainingCount > 0 ? ` (+${remainingCount} Sırada)` : '';
     showAchievementToast({ achievementName: `${nextAchievement.name}${comboText}`, achievementId: nextAchievement.achievementId, tier: nextAchievement.tier, icon: nextAchievement.icon, description: nextAchievement.description });
     import('../lib/sound').then(({ playAchievementSound }) => playAchievementSound()); dispatch({ type: 'CONSUME_NEXT_TOAST' });
-    setTimeout(() => { isProcessingToastRef.current = false; setQueueTick((t) => t + 1); }, QUEUE_STEP_DURATION_MS);
-  }, [data.pendingToasts, levelUpData, seasonCompleteData, queueTick, showAchievementToast, isQuestCelebrating, isContractCelebrating, contractTick, animationTick, coinGainData]);
+    if (achievementStepTimerRef.current) clearTimeout(achievementStepTimerRef.current);
+    achievementStepTimerRef.current = setTimeout(() => {
+      achievementStepTimerRef.current = null;
+      isProcessingToastRef.current = false;
+      setQueueTick((t) => t + 1);
+    }, QUEUE_STEP_DURATION_MS);
+  }, [data.pendingToasts, data.pendingXpGain, data.pendingXpGainQueue, xpGainData, levelUpData, seasonCompleteData, queueTick, showAchievementToast, isQuestCelebrating, isContractCelebrating, contractTick, animationTick, coinGainData]);
 
   const dismissToast = useCallback((id: string) => { setToasts({ type: 'remove', id }); }, []);
   const showToast = useCallback((message: string, type: ToastItem['type'] = 'success', options?: ToastOptions) => {
     // SIRA: yalnızca TAM EKRAN kutlamalar (seviye/sezon/görev) açıksa/beke-
     // leniyorsa ertelenir (modal altında kaybolmasın) → 400ms aralıkla dener.
     // Başarım bildirimleri artık ERTELENMEZ: stackOffset ile üstüne kaydırılır.
+    // Her çağrı kuyruğa girer; arka arkaya gelen hiçbir toast atlanmaz/ezilmez.
+    toastRetryQueueRef.current.push({ message, type, options });
     const attempt = () => {
-      if (isSoundBusy() || contractCelebratingRef.current || contractQueuedRef.current || levelUpQueuedRef.current || levelUpOpenRef.current || seasonOpenRef.current || seasonQueuedRef.current || questCelebratingRef.current) {
-        toastRetryRef.current = setTimeout(attempt, 400);
-        return;
+      if (toastRetryRef.current) return;
+      while (toastRetryQueueRef.current.length > 0) {
+        if (isSoundBusy() || contractCelebratingRef.current || contractQueuedRef.current || levelUpQueuedRef.current || levelUpOpenRef.current || seasonOpenRef.current || seasonQueuedRef.current || questCelebratingRef.current) {
+          toastRetryRef.current = setTimeout(() => {
+            toastRetryRef.current = null;
+            attempt();
+          }, 400);
+          return;
+        }
+        const item = toastRetryQueueRef.current.shift()!;
+        const defaultDuration = item.type === 'warning' || item.type === 'error' ? 5000 : 3000;
+        const toast: ToastItem = {
+          id: uid(),
+          message: item.message,
+          type: item.type,
+          action: item.options?.action,
+          duration: item.options?.duration ?? (item.options?.action ? 6000 : defaultDuration),
+        };
+        setToasts({ type: 'add', toast });
       }
-      toastRetryRef.current = null;
-      const duplicate = toastsRef.current.find((t) => t.message === message && t.type === type);
-      const defaultDuration = type === 'warning' || type === 'error' ? 5000 : 3000;
-      const id = uid();
-      const toast: ToastItem = {
-        id,
-        message,
-        type,
-        action: options?.action,
-        duration: options?.duration ?? (options?.action ? 6000 : defaultDuration),
-      };
-      if (duplicate) {
-        setToasts({ type: 'remove', id: duplicate.id });
-        toast.id = uid();
-        // Yeni çağrı aksiyon vermediyse eski toast'ın "Geri Al"ı yeni mesaja taşınmaz.
-        toast.duration = options?.duration ?? (options?.action ? 6000 : defaultDuration);
-        toast.action = options?.action;
-      }
-      setToasts({ type: 'add', toast });
     };
     attempt();
   }, []);

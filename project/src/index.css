@@ -1344,21 +1344,19 @@ body[data-theme="premium-dark"] #main-scroll {
 }
 
 
-/* Desktop modal backdrop (kullanici talebi):
-   - Daha guclu blur (Tailwind sm/md varsayilaninin ustunde)
-   - Koyu, bulanik perde (kullanici tercihi: "bulanik ve siyah olmali") ->
-     sicak beyaz yerine koyu cam perde (siyah + guclu blur). Yalnizca >=640px. */
-@media (min-width: 640px) {
-  .fixed.inset-0.backdrop-blur-sm { backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); }
-  .fixed.inset-0.backdrop-blur-md { backdrop-filter: blur(36px); -webkit-backdrop-filter: blur(36px); }
-  .fixed.inset-0.backdrop-blur-xl { backdrop-filter: blur(44px); -webkit-backdrop-filter: blur(44px); }
-  .fixed.inset-0.backdrop-blur-3xl { backdrop-filter: blur(56px); -webkit-backdrop-filter: blur(56px); }
-  .fixed.inset-0.backdrop-blur-sm,
-  .fixed.inset-0.backdrop-blur-md,
-  .fixed.inset-0.backdrop-blur-xl,
-  .fixed.inset-0.backdrop-blur-3xl {
-    background-color: rgba(0, 0, 0, 0.58) !important;
-  }
+/* Tam ekran modal perdeleri — performans:
+   Masaustunde 22-56px backdrop-filter tum ekrani her karede yeniden bulaniklastiriyor
+   ve Chrome'da animasyonlari kilitliyordu. Perdeyi blur'suz, yeterince koyu bir
+   katmanla degistiriyoruz (gorunum korunur, animasyonlar akici kalir). */
+.fixed.inset-0.backdrop-blur-sm,
+.fixed.inset-0.backdrop-blur-md,
+.fixed.inset-0.backdrop-blur-lg,
+.fixed.inset-0.backdrop-blur-xl,
+.fixed.inset-0.backdrop-blur-2xl,
+.fixed.inset-0.backdrop-blur-3xl {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: rgba(0, 0, 0, 0.82) !important;
 }
 
 /* Modal perdelerinde space-y sizmasi: tam ekran (fixed inset-0) overlay'ler
@@ -3434,6 +3432,71 @@ body.reduce-motion .cco-stage {
   .sv-input { min-height: 36px; font-size: 12.5px; }
   .sv-page { gap: 0.65rem; padding-bottom: 1rem; }
 }
+/* ============================================================
+   YATAY KAYDIRILABİLİR ŞERİTLER (ortak görünür kaydırma göstergesi)
+   ============================================================ */
+.sv-hscroll {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  flex-wrap: nowrap !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-1, #f59e0b) rgba(255, 255, 255, 0.08);
+  padding-top: 2px !important;
+  padding-bottom: 6px !important;
+}
+.sv-hscroll > * {
+  flex-shrink: 0;
+}
+.sv-hscroll.hide-scrollbar,
+.sv-hscroll.no-scrollbar {
+  -ms-overflow-style: auto;
+  scrollbar-width: thin;
+}
+.sv-hscroll::-webkit-scrollbar {
+  display: block !important;
+  height: 6px !important;
+  width: 6px;
+}
+.sv-hscroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: none !important;
+  border-radius: 999px;
+}
+.sv-hscroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, var(--color-1, #f59e0b), var(--color-2, #e8384f)) !important;
+  border: none !important;
+  border-radius: 999px;
+  min-width: 32px;
+}
+.sv-hscroll::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(90deg, var(--color-2, #e8384f), var(--color-3, #f59e0b)) !important;
+}
+.sv-hscroll.hide-scrollbar::-webkit-scrollbar,
+.sv-hscroll.no-scrollbar::-webkit-scrollbar {
+  display: block !important;
+}
+.sv-hscroll[data-sv-can-right="true"]:not([data-sv-can-left="true"]) {
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 26px), transparent 100%);
+}
+.sv-hscroll[data-sv-can-left="true"]:not([data-sv-can-right="true"]) {
+  -webkit-mask-image: linear-gradient(to left, #000 0, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(to left, #000 0, #000 calc(100% - 26px), transparent 100%);
+}
+.sv-hscroll[data-sv-can-left="true"][data-sv-can-right="true"] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22px, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 22px, #000 calc(100% - 26px), transparent 100%);
+}
+.sv-hscroll.sv-hscroll-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+.sv-hscroll.sv-hscroll-dragging * {
+  cursor: grabbing !important;
+}
+
 @media (max-width: 639px) {
   .text-2xl { font-size: 1.1875rem; line-height: 1.25; }
   .text-xl { font-size: 1.0625rem; line-height: 1.3; }

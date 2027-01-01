@@ -722,7 +722,7 @@ export default function RatingModal({
                       <ThumbsUp size={12} className="text-emerald-400" />
                       <span className="text-[10.5px] font-black uppercase tracking-wider text-emerald-400">Övgü Yorumları</span>
                     </div>
-                    <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                    <div className="sv-hscroll flex gap-1.5 pb-1" data-hscroll>
                       {positiveTags.map((tag) => {
                         const isSelected = selectedTags.includes(tag);
                         return (
@@ -752,7 +752,7 @@ export default function RatingModal({
                       <Frown size={12} className="text-red-400" />
                       <span className="text-[10.5px] font-black uppercase tracking-wider text-red-400">Eleştiriler</span>
                     </div>
-                    <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                    <div className="sv-hscroll flex gap-1.5 pb-1" data-hscroll>
                       {negativeTags.map((tag) => {
                         const isSelected = selectedTags.includes(tag);
                         return (

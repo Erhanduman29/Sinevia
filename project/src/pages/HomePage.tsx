@@ -44,6 +44,8 @@ const HOME_PREMIUM_CSS = `
 .hn-sec-t{display:flex;align-items:center;gap:14px}
 .hn-sec-t h2{font-family:inherit;font-size:17px;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;color:var(--text-main,#f4f4f2);margin:0}
 .hn-sec-t .ln{flex:1;height:1px;background:linear-gradient(90deg,var(--line-2,var(--border-dim,rgba(244,244,242,.13))),transparent)}
+.hn-sec-ver{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;border:1px solid rgba(52,211,153,.22);background:rgba(16,185,129,.10);color:#6ee7b7;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.hn-sec-ver-dot{width:5px;height:5px;border-radius:999px;background:#34d399;box-shadow:0 0 6px rgba(52,211,153,.8)}
 .hn-idx{font-family:inherit;font-variant-numeric:tabular-nums;font-size:10px;font-weight:900;letter-spacing:.18em;color:#fff;background:linear-gradient(135deg,var(--red,var(--color-1,#e8384f)),var(--red-deep,var(--color-3,#8e1220)));padding:5px 10px;border-radius:8px;box-shadow:0 4px 14px -4px var(--red,var(--color-1,#e8384f)),inset 0 1px 0 rgba(255,255,255,.3)}
 .hn-more{font-family:inherit;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#9a9a96);background:none;border:0;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:4px;padding:4px 0}
 .hn-more:hover{color:var(--red-hi,var(--color-2,#ff6b7a));transform:translateX(3px)}
@@ -1631,7 +1633,7 @@ export default function HomePage() {
         hideSubtitleOnMobile
         actions={
           <span
-            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1 text-[10px] sm:text-[10.5px] font-black uppercase tracking-[0.12em] sm:tracking-[0.16em] text-emerald-300/90"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1 text-[10.5px] font-black uppercase tracking-[0.16em] text-emerald-300/90"
             title={`Sinevia uygulama sürümü: ${APP_VERSION}`}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
@@ -1647,6 +1649,13 @@ export default function HomePage() {
       <section className="hn-sec">
         <div className="hn-sec-t">
           <h2>Sinevia Kartı</h2>
+          <span
+            className="hn-sec-ver sm:hidden"
+            title={`Sinevia uygulama sürümü: ${APP_VERSION}`}
+          >
+            <span className="hn-sec-ver-dot" aria-hidden="true" />
+            Sürüm {APP_VERSION_LABEL}
+          </span>
           <span className="ln" />
           <button type="button" className="hn-more" onClick={() => navigateTo('achievements')}>
             Başarımlar <ChevronRight size={13} />

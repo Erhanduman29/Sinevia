@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { Crown, Sparkles, Zap, ArrowUpRight } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useSettings } from '../context/slices';
@@ -12,6 +12,8 @@ export default function XpGainOverlay() {
   const [animatedXp, setAnimatedXp] = useState<number>(xpGainData?.oldTotal ?? 0);
   const [isExiting, setIsExiting] = useState(false);
   const [leveledUpMidAnimation, setLeveledUpMidAnimation] = useState(false);
+  const lastXpRef = useRef<number>(xpGainData?.oldTotal ?? 0);
+  const leveledUpRef = useRef(false);
 
   useEffect(() => {
     if (!xpGainData) return;
@@ -19,6 +21,8 @@ export default function XpGainOverlay() {
     setIsExiting(false);
     setLeveledUpMidAnimation(false);
     setAnimatedXp(xpGainData.oldTotal);
+    lastXpRef.current = xpGainData.oldTotal;
+    leveledUpRef.current = false;
 
     const startLevel = levelFromXp(xpGainData.oldTotal).level;
     const startTime = performance.now();
@@ -41,9 +45,14 @@ export default function XpGainOverlay() {
         xpGainData.oldTotal + (xpGainData.newTotal - xpGainData.oldTotal) * easeOut
       );
 
-      setAnimatedXp(currentVal);
+      // Aynı yuvarlanmış değer için boşuna React yeniden çizimi tetikleme.
+      if (currentVal !== lastXpRef.current) {
+        lastXpRef.current = currentVal;
+        setAnimatedXp(currentVal);
+      }
 
-      if (levelFromXp(currentVal).level > startLevel) {
+      if (!leveledUpRef.current && levelFromXp(currentVal).level > startLevel) {
+        leveledUpRef.current = true;
         setLeveledUpMidAnimation(true);
       }
 
@@ -106,13 +115,13 @@ export default function XpGainOverlay() {
     >
       <style>{`
         @keyframes snv-xp-enter {
-          0% { opacity: 0; transform: translateY(-42px) scale(0.92); filter: blur(6px); }
-          65% { opacity: 1; transform: translateY(4px) scale(1.015); filter: blur(0px); }
-          100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+          0% { opacity: 0; transform: translateY(-42px) scale(0.92); }
+          65% { opacity: 1; transform: translateY(4px) scale(1.015); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
         }
         @keyframes snv-xp-exit {
-          0% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
-          100% { opacity: 0; transform: translateY(-28px) scale(0.95); filter: blur(4px); }
+          0% { opacity: 1; transform: translateY(0) scale(1); }
+          100% { opacity: 0; transform: translateY(-28px) scale(0.95); }
         }
         @keyframes snv-xp-sheen {
           0% { transform: translateX(-120%) skewX(-20deg); }
@@ -124,7 +133,7 @@ export default function XpGainOverlay() {
       `}</style>
 
       <div
-        className={`relative w-full max-w-[460px] rounded-[24px] p-[1px] overflow-hidden transition-shadow duration-500 ${
+        className={`relative w-full max-w-[460px] rounded-[24px] p-[1px] overflow-hidden ${
           isExiting ? 'snv-xp-out' : 'snv-xp-in'
         }`}
         style={{
@@ -133,7 +142,7 @@ export default function XpGainOverlay() {
         }}
       >
         {/* İç Obsidyen Cam Gövde */}
-        <div className="relative bg-[#09090f]/95 backdrop-blur-2xl rounded-[23px] px-4 py-3.5 sm:px-5 sm:py-4 overflow-hidden">
+        <div className="relative bg-[#09090f]/95 rounded-[23px] px-4 py-3.5 sm:px-5 sm:py-4 overflow-hidden">
           {/* Üst İnce Lazer Işık Çizgisi */}
           <div
             className="absolute top-0 left-8 right-8 h-[1.5px] opacity-85 pointer-events-none"
@@ -144,12 +153,12 @@ export default function XpGainOverlay() {
 
           {/* Arka Plan Rütbe Atmosfer Işıması */}
           <div
-            className="absolute -top-16 -left-10 w-44 h-44 rounded-full blur-3xl opacity-20 pointer-events-none transition-colors duration-500"
-            style={{ backgroundColor: accentColor }}
+            className="absolute -top-16 -left-10 w-44 h-44 rounded-full opacity-20 pointer-events-none"
+            style={{ background: `radial-gradient(circle, ${accentColor} 0%, transparent 70%)` }}
           />
           <div
-            className="absolute -bottom-16 -right-10 w-44 h-44 rounded-full blur-3xl opacity-15 pointer-events-none"
-            style={{ backgroundColor: '#e8384f' }}
+            className="absolute -bottom-16 -right-10 w-44 h-44 rounded-full opacity-15 pointer-events-none"
+            style={{ background: 'radial-gradient(circle, #e8384f 0%, transparent 70%)' }}
           />
 
           {/* İnce Taktiksel Nokta Dokusu */}
@@ -186,7 +195,7 @@ export default function XpGainOverlay() {
                   strokeDasharray={ringCircumference}
                   strokeDashoffset={ringOffset}
                   strokeLinecap="round"
-                  className="transition-all duration-100 ease-out"
+                  className="transition-[stroke-dashoffset] duration-100 ease-out"
                 />
               </svg>
 
@@ -271,16 +280,15 @@ export default function XpGainOverlay() {
                   />
                 )}
 
-                {/* Yeni Dolmakta Olan Canlı XP Barı */}
+                {/* Yeni Dolmakta Olan Canlı XP Barı — genişlik yerine GPU dostu scaleX */}
                 <div
-                  className={`relative h-full rounded-full bg-gradient-to-r ${userRank.barGradient} transition-all duration-75 ease-out overflow-hidden`}
+                  className={`absolute inset-y-[1px] left-[1px] right-[1px] origin-left rounded-full bg-gradient-to-r ${userRank.barGradient} transition-transform duration-75 ease-out overflow-hidden`}
                   style={{
-                    width: `${activeProgress}%`,
-                    boxShadow: `0 0 14px ${accentColor}`,
+                    transform: `scaleX(${Math.max(0.01, activeProgress / 100)})`,
                   }}
                 >
                   <div className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/50 to-transparent snv-xp-shimmer" />
-                  <div className="absolute right-0 top-0 bottom-0 w-2 bg-white rounded-full blur-[0.5px] shadow-[0_0_10px_#fff]" />
+                  <div className="absolute right-0 top-0 bottom-0 w-1.5 bg-white rounded-full" />
                 </div>
               </div>
 

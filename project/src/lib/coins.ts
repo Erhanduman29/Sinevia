@@ -122,6 +122,8 @@ export function syncCoinLedger<T extends AppData>(state: T): T {
       const completed = new Set(questState.completedQuests || []);
       for (const def of QUEST_DEFS) {
         if (!completed.has(def.id)) continue;
+        // Eşya ödüllü görevler coin vermez; yalnız envanter ödülü alınır.
+        if (def.itemReward) continue;
         push(
           `quest:${def.id}`,
           def.coinReward ?? LIFETIME_QUEST_COINS[def.rarity] ?? 20,

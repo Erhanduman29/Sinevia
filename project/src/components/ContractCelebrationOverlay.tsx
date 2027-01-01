@@ -108,8 +108,8 @@ export function ContractCelebrationOverlay({ contractId, xp, coins, onClose }: P
           to { transform: rotate(360deg); }
         }
         @keyframes cco-text {
-          0% { opacity: 0; transform: translateY(12px); filter: blur(4px); }
-          100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+          0% { opacity: 0; transform: translateY(12px); }
+          100% { opacity: 1; transform: translateY(0); }
         }
         @keyframes cco-chip {
           0% { opacity: 0; transform: translateY(10px) scale(.92); }
@@ -130,7 +130,7 @@ export function ContractCelebrationOverlay({ contractId, xp, coins, onClose }: P
         style={{ animation: 'cco-stage 2.8s cubic-bezier(.2,.8,.25,1) forwards' }}
       >
         <span
-          className="absolute h-[27rem] w-[27rem] rounded-full blur-3xl"
+          className="absolute h-[27rem] w-[27rem] rounded-full"
           style={{
             background: `radial-gradient(circle, ${visual.accent}4d 0%, ${visual.accentSoft}24 42%, transparent 70%)`,
             animation: 'cco-glow 2.7s ease-out forwards',
@@ -173,7 +173,6 @@ export function ContractCelebrationOverlay({ contractId, xp, coins, onClose }: P
                 width: size,
                 height: size,
                 background: i % 3 === 0 ? visual.accent : visual.accentSoft,
-                boxShadow: `0 0 ${8 + size * 2}px ${visual.accent}`,
                 '--dx': `${Math.cos(angle) * distance}px`,
                 '--dy': `${Math.sin(angle) * distance}px`,
                 animation: `cco-particle ${1.1 + (i % 6) * 0.12}s ease-out ${0.05 + (i % 9) * 0.04}s forwards`,
@@ -203,7 +202,6 @@ export function ContractCelebrationOverlay({ contractId, xp, coins, onClose }: P
                 className="cco-icon text-7xl"
                 style={{
                   animation: 'cco-icon 2.8s ease-in-out 0.5s infinite',
-                  filter: `drop-shadow(0 0 22px ${visual.accent}80)`,
                 }}
               >
                 {def?.icon || '🎯'}
@@ -237,11 +235,11 @@ export function ContractCelebrationOverlay({ contractId, xp, coins, onClose }: P
             className="mt-5 flex flex-wrap items-center justify-center gap-2.5"
             style={{ animation: 'cco-chip .5s cubic-bezier(.2,.9,.25,1) .35s both' }}
           >
-            <div className="flex items-center gap-2 rounded-full border border-azure-500/35 bg-azure-500/12 px-4 py-2 backdrop-blur-sm">
+            <div className="flex items-center gap-2 rounded-full border border-azure-500/35 bg-azure-500/12 px-4 py-2">
               <Zap className="h-4 w-4 text-azure-300" />
               <span className="text-sm font-black text-white">+{xp.toLocaleString('tr-TR')} XP</span>
             </div>
-            <div className="flex items-center gap-2 rounded-full border border-gold-500/40 bg-gold-500/12 px-4 py-2 backdrop-blur-sm">
+            <div className="flex items-center gap-2 rounded-full border border-gold-500/40 bg-gold-500/12 px-4 py-2">
               <SineCoinIcon className="h-5 w-5" />
               <span className="text-sm font-black text-gold-200">+{formatCoins(coins)} SC</span>
             </div>

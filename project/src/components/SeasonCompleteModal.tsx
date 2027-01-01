@@ -26,11 +26,11 @@ export default function SeasonCompleteModal({ seriesTitle, season, onDismiss }: 
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-md cursor-pointer"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 cursor-pointer"
       onClick={handleDismiss}
     >
       <div
-        className={`transition-all duration-400 ${
+        className={`transition-[transform,opacity] duration-400 ${
           phase === 'show' ? 'scale-100 opacity-100' : phase === 'enter' ? 'scale-50 opacity-0' : 'scale-110 opacity-0'
         }`}
       >

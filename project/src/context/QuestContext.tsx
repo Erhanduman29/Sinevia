@@ -126,6 +126,9 @@ export function QuestProvider({ children }: { children: ReactNode }) {
   // SIRA: görev tamamlanınca tam ekran kutlama (seviye/sezon) veya XP kartı
   // AÇIKSA kutlama ertelenir; hepsi bitince sırayla başlatılır.
   const queuedCelebrationRef = useRef<string | null>(null);
+  // Aynı görev kabulü için ödüllerin (özellikle envanter eşyasının) iki kez
+  // yazılmasını engeller; kabul zamanı farklıysa yeni tamamlama sayılır.
+  const grantedQuestRewardRef = useRef<string | null>(null);
 
   // Yedek geri yükleme / bulut eşitleme görevleri localStorage'a yazdığında
   // QuestContext'i anında tazele (yeniden yükleme beklemeden).
@@ -464,7 +467,19 @@ export function QuestProvider({ children }: { children: ReactNode }) {
 
     if (isCompleted) {
       const questDef = QUEST_DEFS.find((q) => q.id === questState.activeQuestId);
-      if (questDef) {
+      const rewardKey = `${questState.activeQuestId}:${questState.questAcceptedAt}`;
+      if (questDef && grantedQuestRewardRef.current !== rewardKey) {
+        grantedQuestRewardRef.current = rewardKey;
+        // XP, kutlama ekranındaki "Tahsil Et" butonuna bağlı kalmadan görev
+        // tamamlandığı anda idempotent biçimde deftere yazılır.
+        grantXp(
+          questDef.xpReward,
+          'quest',
+          `quest:${questDef.id}`,
+          questDef.title,
+          questDef.xpReward,
+          1,
+        );
         if (questDef.itemReward) {
           grantItem(questDef.itemReward, `Görev ödülü: ${questDef.title}`, `questitem:${questDef.id}`);
         } else {
@@ -478,26 +493,68 @@ export function QuestProvider({ children }: { children: ReactNode }) {
       }
       completeActiveQuest(questState.activeQuestId);
       queuedCelebrationRef.current = null;
-      if (isSoundBusy() || contractCelebratingRef.current || contractQueuedRef.current || seasonCompleteData || seasonOpenRef.current || seasonQueuedRef.current || xpGainData || levelUpData || achievementToasts.length > 0 || coinGainData) {
+      if (
+        isSoundBusy() ||
+        contractCelebratingRef.current ||
+        contractQueuedRef.current ||
+        seasonCompleteData ||
+        seasonOpenRef.current ||
+        seasonQueuedRef.current ||
+        xpGainData ||
+        levelUpData ||
+        data.pendingXpGain ||
+        (data.pendingXpGainQueue?.length || 0) > 0 ||
+        (data.pendingLevelUpQueue?.length || 0) > 0 ||
+        (data.pendingToasts?.length || 0) > 0 ||
+        achievementToasts.length > 0 ||
+        coinGainData ||
+        queuedCoinGain
+      ) {
         queuedCelebrationRef.current = questState.activeQuestId;
-questQueuedRef.current = true;
+        questQueuedRef.current = true;
       } else {
         setIsQuestCelebrating(true);
         setCelebratingQuestId(questState.activeQuestId);
       }
     }
 
-  }, [data.history, data.movies, data.series, data.pendingLevelUp, data.pendingToasts, questState.activeQuestId, questState.questAcceptedAt, data.dailyStreak, levelUpData, seasonCompleteData, xpGainData, achievementToasts, isContractCelebrating, coinGainData, queuedCoinGain, soundTick, grantCoins, grantItem]);
+  }, [data.history, data.movies, data.series, data.pendingLevelUp, data.pendingLevelUpQueue, data.pendingXpGain, data.pendingXpGainQueue, data.pendingToasts, questState.activeQuestId, questState.questAcceptedAt, data.dailyStreak, levelUpData, seasonCompleteData, xpGainData, achievementToasts, isContractCelebrating, coinGainData, queuedCoinGain, soundTick, grantXp, grantCoins, grantItem]);
 
   useEffect(() => {
     const qid = queuedCelebrationRef.current;
     if (!qid) return;
-    if (isSoundBusy() || isContractCelebrating || contractCelebratingRef.current || contractQueuedRef.current || seasonCompleteData || seasonOpenRef.current || seasonQueuedRef.current || xpGainData || levelUpData || achievementToasts.length > 0 || coinGainData) return;
+    if (
+      isSoundBusy() ||
+      isContractCelebrating ||
+      contractCelebratingRef.current ||
+      contractQueuedRef.current ||
+      seasonCompleteData ||
+      seasonOpenRef.current ||
+      seasonQueuedRef.current ||
+      xpGainData ||
+      levelUpData ||
+      data.pendingXpGain ||
+      (data.pendingXpGainQueue?.length || 0) > 0 ||
+      (data.pendingLevelUpQueue?.length || 0) > 0 ||
+      (data.pendingToasts?.length || 0) > 0 ||
+      achievementToasts.length > 0 ||
+      coinGainData ||
+      queuedCoinGain
+    ) return;
     queuedCelebrationRef.current = null;
     questQueuedRef.current = false;
     setIsQuestCelebrating(true);
     setCelebratingQuestId(qid);
-  }, [levelUpData, seasonCompleteData, xpGainData, data.pendingLevelUp, data.pendingToasts, achievementToasts, isContractCelebrating, coinGainData, queuedCoinGain, soundTick]);
+  }, [levelUpData, seasonCompleteData, xpGainData, data.pendingLevelUp, data.pendingLevelUpQueue, data.pendingXpGain, data.pendingXpGainQueue, data.pendingToasts, achievementToasts, isContractCelebrating, coinGainData, queuedCoinGain, soundTick]);
+
+  // Kuyrukta görev kutlaması beklerken ses bitince veya başka bir engel
+  // kalkınca drain effect'i tetiklenecek bir state değişmeyebilir. Kuyruk
+  // doluyken kısa nabız kuyruğun kilitlenmesini engeller.
+  useEffect(() => {
+    if (!queuedCelebrationRef.current) return;
+    const timer = window.setTimeout(() => setSoundTick((tick) => tick + 1), 200);
+    return () => window.clearTimeout(timer);
+  }, [soundTick, isQuestCelebrating, isContractCelebrating]);
 
   return (
     <QuestContext.Provider value={{ 
@@ -584,7 +641,7 @@ function getTierVisualConfig(rarity?: string): TierVisualConfig {
       hasVacuumImplosion: true,
       shakeClassDrop: 'animate-[qShakeHeavy_0.65s_cubic-bezier(0.36,0.07,0.19,0.97)_both]',
       shakeClassSeal: 'animate-[qShakeHeavy_0.55s_cubic-bezier(0.36,0.07,0.19,0.97)_both]',
-      titleGradient: 'from-rose-200 via-white to-fuchsia-300 drop-shadow-[0_0_65px_rgba(244,63,94,0.75)]',
+      titleGradient: 'from-rose-200 via-white to-fuchsia-300',
       buttonAura: 'from-rose-500 via-fuchsia-500 to-amber-400',
       terminalTag: 'KOZMİK TEKİLLİK PROTOKOLÜ // SEVİYE V',
     };
@@ -605,7 +662,7 @@ function getTierVisualConfig(rarity?: string): TierVisualConfig {
       hasVacuumImplosion: false,
       shakeClassDrop: 'animate-[qShakeMedium_0.55s_cubic-bezier(0.36,0.07,0.19,0.97)_both]',
       shakeClassSeal: 'animate-[qShakeMedium_0.45s_cubic-bezier(0.36,0.07,0.19,0.97)_both]',
-      titleGradient: 'from-amber-100 via-yellow-200 to-amber-400 drop-shadow-[0_0_55px_rgba(245,158,11,0.65)]',
+      titleGradient: 'from-amber-100 via-yellow-200 to-amber-400',
       buttonAura: 'from-amber-400 via-yellow-300 to-orange-500',
       terminalTag: 'KRALİYET ARŞİV PROTOKOLÜ // SEVİYE IV',
     };
@@ -626,7 +683,7 @@ function getTierVisualConfig(rarity?: string): TierVisualConfig {
       hasVacuumImplosion: false,
       shakeClassDrop: 'animate-[qShakeLight_0.45s_ease-in-out_both]',
       shakeClassSeal: 'animate-[qShakeLight_0.38s_ease-in-out_both]',
-      titleGradient: 'from-purple-100 via-white to-fuchsia-300 drop-shadow-[0_0_45px_rgba(168,85,247,0.55)]',
+      titleGradient: 'from-purple-100 via-white to-fuchsia-300',
       buttonAura: 'from-purple-500 via-fuchsia-400 to-indigo-500',
       terminalTag: 'YÜKSEK FREKANS PROTOKOLÜ // SEVİYE III',
     };
@@ -647,7 +704,7 @@ function getTierVisualConfig(rarity?: string): TierVisualConfig {
       hasVacuumImplosion: false,
       shakeClassDrop: '',
       shakeClassSeal: '',
-      titleGradient: 'from-sky-100 via-white to-cyan-300 drop-shadow-[0_0_38px_rgba(56,189,248,0.45)]',
+      titleGradient: 'from-sky-100 via-white to-cyan-300',
       buttonAura: 'from-sky-400 via-cyan-300 to-blue-500',
       terminalTag: 'KRİSTAL PRİZMA PROTOKOLÜ // SEVİYE II',
     };
@@ -668,7 +725,7 @@ function getTierVisualConfig(rarity?: string): TierVisualConfig {
     hasVacuumImplosion: false,
     shakeClassDrop: '',
     shakeClassSeal: '',
-    titleGradient: 'from-white via-white to-emerald-200/70 drop-shadow-[0_0_30px_rgba(255,255,255,0.22)]',
+    titleGradient: 'from-white via-white to-emerald-200/70',
     buttonAura: 'from-emerald-400 via-teal-300 to-emerald-500',
     terminalTag: 'STANDART AĞ PROTOKOLÜ // SEVİYE I',
   };
@@ -738,7 +795,7 @@ function QuestCelebrationOverlay({ questId, onClaim }: { questId: string, onClai
   const style = RARITY_STYLES[def.rarity];
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/95 backdrop-blur-3xl p-4 overflow-hidden select-none">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/95 p-4 overflow-hidden select-none">
       {/* ÖZEL SİNEMATİK KEYFRAME ANİMASYONLARI */}
       <style>{`
         @keyframes qFloatUp {
@@ -764,10 +821,10 @@ function QuestCelebrationOverlay({ questId, onClaim }: { questId: string, onClai
           to { transform: translate(-50%, -50%) rotate(0deg); }
         }
         @keyframes qLaserScan {
-          0% { top: -10%; opacity: 0; }
+          0% { transform: translateY(0); opacity: 0; }
           15% { opacity: 0.9; }
           85% { opacity: 0.9; }
-          100% { top: 110%; opacity: 0; }
+          100% { transform: translateY(420px); opacity: 0; }
         }
         @keyframes qShimmerSweep {
           0% { transform: translateX(-140%) skewX(-25deg); }
@@ -834,8 +891,8 @@ function QuestCelebrationOverlay({ questId, onClaim }: { questId: string, onClai
       />
 
       {/* Köşe Atmosfer Küreleri */}
-      <div className={`absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full blur-[140px] opacity-30 animate-pulse pointer-events-none ${style.bg}`} />
-      <div className={`absolute -bottom-40 -right-40 w-[520px] h-[520px] rounded-full blur-[140px] opacity-30 animate-pulse [animation-delay:800ms] pointer-events-none ${style.bg}`} />
+      <div className={`absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full opacity-30 animate-pulse pointer-events-none ${style.bg}`} style={{ maskImage: 'radial-gradient(circle, black 0%, transparent 70%)', WebkitMaskImage: 'radial-gradient(circle, black 0%, transparent 70%)' }} />
+      <div className={`absolute -bottom-40 -right-40 w-[520px] h-[520px] rounded-full opacity-30 animate-pulse [animation-delay:800ms] pointer-events-none ${style.bg}`} style={{ maskImage: 'radial-gradient(circle, black 0%, transparent 70%)', WebkitMaskImage: 'radial-gradient(circle, black 0%, transparent 70%)' }} />
 
       {/* TANRISAL IŞIK HÜZMELERİ (GOD RAYS - Epic, Legendary ve Mythic İçin) */}
       {phase >= 1 && tierCfg.hasGodRays && (
@@ -861,7 +918,6 @@ function QuestCelebrationOverlay({ questId, onClaim }: { questId: string, onClai
               width: `${p.size}px`,
               height: `${p.size}px`,
               backgroundColor: p.isSecondary ? tierCfg.secondaryHex : tierCfg.accentHex,
-              boxShadow: `0 0 ${p.size * 3.5}px ${p.isSecondary ? tierCfg.secondaryHex : tierCfg.accentHex}`,
               animation: `qFloatUp ${p.duration}s linear ${p.delay}s infinite`,
               opacity: phase === 0 ? 0.35 : 0.85,
             }}
@@ -874,8 +930,8 @@ function QuestCelebrationOverlay({ questId, onClaim }: { questId: string, onClai
          ===================================================================== */}
       {phase === 0 && (
         <div
-          className={`relative z-10 rounded-3xl border px-6 py-9 md:px-14 md:py-11 backdrop-blur-md transition-all duration-150 ${
-            isVacuum ? 'scale-[0.72] opacity-0 blur-md' : 'scale-100 opacity-100 animate-fade-in'
+          className={`relative z-10 rounded-3xl border px-6 py-9 md:px-14 md:py-11 transition-[transform,opacity] duration-150 ${
+            isVacuum ? 'scale-[0.72] opacity-0' : 'scale-100 opacity-100 animate-fade-in'
           }`}
           style={{
             borderColor: `${tierCfg.accentHex}55`,
@@ -886,7 +942,7 @@ function QuestCelebrationOverlay({ questId, onClaim }: { questId: string, onClai
           {/* Legendary & Mythic için Lazer Tarama Çizgisi */}
           {tierCfg.hasLaserSweep && (
             <div
-              className="absolute left-0 right-0 h-[2px] pointer-events-none animate-[qLaserScan_1.45s_ease-in-out_infinite]"
+              className="absolute top-0 left-0 right-0 h-[2px] pointer-events-none animate-[qLaserScan_1.45s_ease-in-out_infinite]"
               style={{
                 background: `linear-gradient(90deg, transparent, ${tierCfg.accentHex}, #ffffff, ${tierCfg.accentHex}, transparent)`,
                 boxShadow: `0 0 18px ${tierCfg.accentHex}`,
@@ -909,7 +965,7 @@ function QuestCelebrationOverlay({ questId, onClaim }: { questId: string, onClai
           >
             &gt; SİNEVİA AĞINA BAĞLANILDI...<br />
             &gt; İZLEME GEÇMİŞİ DOĞRULANIYOR...<br />
-            &gt; ŞARTLAR EŞLEŞTİ: <span className="text-white font-black drop-shadow-[0_0_15px_rgba(255,255,255,0.6)]">KONTRAT BAŞARILI</span><br />
+            &gt; ŞARTLAR EŞLEŞTİ: <span className="text-white font-black">KONTRAT BAŞARILI</span><br />
             <span className="text-xs md:text-sm text-white/60 tracking-[0.25em] mt-4 block font-bold">
               [{def.rarity.toUpperCase()}] MÜHÜR PROTOKOLÜ YÜKLENİYOR...
             </span>
@@ -918,9 +974,9 @@ function QuestCelebrationOverlay({ questId, onClaim }: { questId: string, onClai
           {/* Canlı Dolum Barı (0.0s -> 2.9s Riser ile Senkron) */}
           <div className="mt-6 w-full h-1.5 bg-white/10 rounded-full overflow-hidden p-[1px]">
             <div
-              className="h-full rounded-full transition-all duration-75"
+              className="h-full w-full origin-left rounded-full transition-transform duration-75"
               style={{
-                width: `${syncProgress}%`,
+                transform: `scaleX(${syncProgress / 100})`,
                 background: `linear-gradient(90deg, ${tierCfg.accentHex}, #ffffff, ${tierCfg.secondaryHex})`,
                 boxShadow: `0 0 16px ${tierCfg.accentHex}`,
               }}
@@ -941,17 +997,21 @@ function QuestCelebrationOverlay({ questId, onClaim }: { questId: string, onClai
         >
           {/* Merkez Arka Plan Süpernova Aurası */}
           <div
-            className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] h-[520px] blur-[150px] pointer-events-none transition-all duration-1000 ${
+            className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] h-[520px] pointer-events-none transition-[transform,opacity] duration-1000 ${
               phase === 2 ? style.bg.split(' ')[0] : 'bg-transparent'
             }`}
-            style={{ opacity: phase === 2 ? 0.25 + tierCfg.level * 0.08 : 0.15 }}
+            style={{
+              opacity: phase === 2 ? 0.25 + tierCfg.level * 0.08 : 0.15,
+              maskImage: 'radial-gradient(ellipse at center, black 0%, transparent 70%)',
+              WebkitMaskImage: 'radial-gradient(ellipse at center, black 0%, transparent 70%)',
+            }}
           />
 
           {/* ÜST KISIM: NADİRLİK ROZETİ VE GÖREV BAŞLIĞI */}
           <div className="animate-fade-in-up mb-8 relative z-20 flex flex-col items-center">
             {/* Nadirlik rozeti (chip) */}
             <div
-              className={`inline-flex items-center gap-3 px-5 py-2 rounded-full border bg-ink-950/85 backdrop-blur-md mb-5 ${style.border}`}
+              className={`inline-flex items-center gap-3 px-5 py-2 rounded-full border bg-ink-950/85 mb-5 ${style.border}`}
               style={{
                 boxShadow: `0 0 ${15 + tierCfg.level * 8}px ${tierCfg.glowRgba}`,
               }}
@@ -989,12 +1049,12 @@ function QuestCelebrationOverlay({ questId, onClaim }: { questId: string, onClai
 
           {/* ORTA KISIM: GÖREV ARMASI (CREST) + KUTSAL GEOMETRİ HALKALARI + ŞOK DALGALARI */}
           <div
-            className={`mt-10 transition-all duration-[1500ms] cubic-bezier(0.16, 1, 0.3, 1) z-20 relative ${
+            className={`mt-10 transition-[transform,opacity] duration-[1500ms] cubic-bezier(0.16, 1, 0.3, 1) z-20 relative ${
               phase === 1
                 ? tierCfg.level >= 4
-                  ? 'scale-[2.45] rotate-[18deg] opacity-0 blur-sm'
+                  ? 'scale-[2.45] rotate-[18deg] opacity-0'
                   : 'scale-[2] rotate-12 opacity-0'
-                : 'scale-100 rotate-0 opacity-100 blur-0'
+                : 'scale-100 rotate-0 opacity-100'
             }`}
           >
             {/* FAZ 2 (5.00s): ARMA YERİNE OTURDUĞU AN YAYILAN SONİK ŞOK DALGALARI */}
@@ -1044,8 +1104,12 @@ function QuestCelebrationOverlay({ questId, onClaim }: { questId: string, onClai
 
             {/* Nadirlik aurası */}
             <div
-              className={`absolute -inset-8 rounded-[5rem] blur-2xl animate-pulse pointer-events-none ${style.bg}`}
-              style={{ opacity: 0.28 + tierCfg.level * 0.09 }}
+              className={`absolute -inset-8 rounded-[5rem] animate-pulse pointer-events-none ${style.bg}`}
+              style={{
+                opacity: 0.28 + tierCfg.level * 0.09,
+                maskImage: 'radial-gradient(ellipse at center, black 0%, transparent 70%)',
+                WebkitMaskImage: 'radial-gradient(ellipse at center, black 0%, transparent 70%)',
+              }}
             />
 
             {/* Yörünge parıltıları */}
@@ -1082,12 +1146,7 @@ function QuestCelebrationOverlay({ questId, onClaim }: { questId: string, onClai
               )}
 
               {/* ARMA: çerçeve içinde mutlak ortalı */}
-              <span
-                className={`relative z-10 flex items-center justify-center leading-none ${style.color}`}
-                style={{
-                  filter: `drop-shadow(0 0 ${12 + tierCfg.level * 6}px ${tierCfg.accentHex})`,
-                }}
-              >
+              <span className={`relative z-10 flex items-center justify-center leading-none ${style.color}`}>
                 <QuestIcon questId={def.id} size={200} className="w-36 h-36 md:w-56 md:h-56 block" />
               </span>
 
@@ -1101,7 +1160,7 @@ function QuestCelebrationOverlay({ questId, onClaim }: { questId: string, onClai
 
           {/* ALT KISIM: ÖDÜL TAHSİL BUTONU (Phase 2 - 5000ms) */}
           <div
-            className={`mt-14 flex flex-col items-center transition-all duration-1000 z-20 ${
+            className={`mt-14 flex flex-col items-center transition-[transform,opacity] duration-1000 z-20 ${
               phase === 2 ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-10 scale-95 pointer-events-none'
             }`}
           >

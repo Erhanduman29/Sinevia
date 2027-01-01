@@ -46,6 +46,23 @@ self.addEventListener('activate', (event) => {
 
       if (!isUpdate) return;
 
+      // Güncellemede eski çalışma zamanı önbelleklerini (runtime caches) temizle.
+      // Workbox precache güncel sürümü zaten kendi cache'ine yazdı; cleanupOutdatedCaches
+      // eski precache revizyonlarını ayrıca siler. Burada kalan eski runtime verileri
+      // (ör. eski TMDB posterleri / yardımcı önbellekler) temizlenir.
+      try {
+        if (typeof caches !== 'undefined') {
+          const keys = await caches.keys();
+          await Promise.all(
+            keys
+              .filter((key) => !key.startsWith('workbox-precache-v2-'))
+              .map((key) => caches.delete(key))
+          );
+        }
+      } catch {
+        /* yoksay */
+      }
+
       let clients = [];
       try {
         clients = await self.clients.matchAll({ type: 'window' });
@@ -62,6 +79,24 @@ self.addEventListener('activate', (event) => {
         } catch {
           /* Bazı tarayıcılar navigate() desteklemez; yoksay. */
         }
+      }
+    })()
+  );
+});
+
+// İstemciden zorla güncelleme isteği geldiğinde tüm Cache Storage'ı boşalt.
+self.addEventListener('message', (event) => {
+  const data = event.data;
+  if (!data || data.type !== 'sinevia:force-clear-caches') return;
+  event.waitUntil(
+    (async () => {
+      try {
+        if (typeof caches !== 'undefined') {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((key) => caches.delete(key)));
+        }
+      } catch {
+        /* yoksay */
       }
     })()
   );

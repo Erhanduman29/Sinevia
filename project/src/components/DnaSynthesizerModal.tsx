@@ -423,7 +423,7 @@ export default function DnaSynthesizerModal({ onClose }: DnaSynthesizerModalProp
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center sm:p-5 bg-black sm:bg-black/85 backdrop-blur-xl animate-fade-in"
+      className="fixed inset-0 z-[60] flex items-center justify-center sm:p-5 bg-black sm:bg-black/85 animate-fade-in"
       onClick={onClose}
     >
       <div
@@ -440,7 +440,7 @@ export default function DnaSynthesizerModal({ onClose }: DnaSynthesizerModalProp
             <img loading="lazy" decoding="async"
               src={currentResult.movie.posterUrl}
               alt=""
-              className="w-full h-full object-cover blur-3xl scale-125 saturate-150"
+              className="w-full h-full object-cover opacity-70"
              onError={handleImgFallback}/>
             <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/85 to-ink-950/50" />
           </div>
@@ -1049,7 +1049,7 @@ export default function DnaSynthesizerModal({ onClose }: DnaSynthesizerModalProp
                     </div>
                   )}
 
-                  <div className="bg-ink-900/75 backdrop-blur-md border border-emerald-500/35 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl flex flex-col lg:flex-row items-center lg:items-start gap-4 sm:gap-6">
+                  <div className="bg-ink-900/75 border border-emerald-500/35 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl flex flex-col lg:flex-row items-center lg:items-start gap-4 sm:gap-6">
                     <div className="flex flex-col items-center gap-2.5 flex-shrink-0">
                       <button
                         type="button"

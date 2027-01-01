@@ -231,18 +231,18 @@ export default function PickModal({
 
   return (
     <div
-      className="fixed inset-0 z-[75] flex items-center justify-center p-0 sm:p-6 bg-black/85 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-[75] flex items-center justify-center p-0 sm:p-6 bg-black/85 animate-fade-in"
       onClick={onClose}
     >
       <style>{`
         @keyframes scanline-move {
-          0% { top: 5%; opacity: 0.4; }
-          50% { top: 90%; opacity: 0.9; }
-          100% { top: 5%; opacity: 0.4; }
+          0% { transform: translateY(0); opacity: 0.4; }
+          50% { transform: translateY(170px); opacity: 0.9; }
+          100% { transform: translateY(0); opacity: 0.4; }
         }
         @keyframes winner-glow-pulse {
-          0%, 100% { box-shadow: 0 0 25px rgba(245, 158, 11, 0.35); }
-          50% { box-shadow: 0 0 50px rgba(245, 158, 11, 0.65); }
+          0%, 100% { opacity: 0.55; }
+          50% { opacity: 1; }
         }
         .animate-scanline { animation: scanline-move 1.1s ease-in-out infinite; }
         .animate-winner-glow { animation: winner-glow-pulse 2.2s ease-in-out infinite; }
@@ -262,14 +262,14 @@ export default function PickModal({
             <img loading="lazy" decoding="async"
               src={activeBgPoster}
               alt=""
-              className="w-full h-full object-cover blur-3xl scale-125 saturate-150"
+              className="w-full h-full object-cover opacity-70"
              onError={handleImgFallback}/>
             <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/80 to-transparent" />
           </div>
         ) : (
           <>
-            <div className="absolute -top-24 -left-24 w-80 h-80 bg-gold-500/15 rounded-full blur-[110px] pointer-events-none" />
-            <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-azure-500/15 rounded-full blur-[110px] pointer-events-none" />
+            <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(245,158,11,0.16) 0%, transparent 70%)' }} />
+            <div className="absolute -bottom-24 -right-24 w-80 h-80 rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(56,152,236,0.16) 0%, transparent 70%)' }} />
           </>
         )}
 
@@ -515,9 +515,9 @@ export default function PickModal({
                         </div>
                       )}
 
-                      <div className="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-gold-400 to-transparent shadow-[0_0_15px_#fbbf24] animate-scanline pointer-events-none" />
+                      <div className="absolute inset-x-0 top-[5%] h-1 bg-gradient-to-r from-transparent via-gold-400 to-transparent shadow-[0_0_15px_#fbbf24] animate-scanline pointer-events-none" />
 
-                      <div className="absolute bottom-2 inset-x-2 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-xl border border-white/15">
+                      <div className="absolute bottom-2 inset-x-2 bg-black/80 px-2.5 py-1 rounded-xl border border-white/15">
                         <span className="text-[10px] font-black uppercase tracking-widest text-gold-400">
                           {meta.badge}
                         </span>
@@ -560,7 +560,8 @@ export default function PickModal({
                       </button>
                     </div>
 
-                    <div className="bg-ink-900/75 border border-gold-500/40 rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:gap-5 items-center sm:items-start animate-winner-glow">
+                    <div className="relative bg-ink-900/75 border border-gold-500/40 rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:gap-5 items-center sm:items-start shadow-[0_0_35px_rgba(245,158,11,0.45)]">
+                      <div className="absolute -inset-1 rounded-[1.5rem] pointer-events-none animate-winner-glow" style={{ background: 'radial-gradient(ellipse at center, rgba(245,158,11,0.22) 0%, transparent 72%)' }} />
                       <div
                         onClick={() =>
                           setDetailTarget(

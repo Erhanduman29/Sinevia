@@ -95,14 +95,14 @@ export default function LevelUpModal({
     >
       {/* 1. FAZ: Derin Sinematik Karanlık Katman */}
       <div
-        className={`fixed inset-0 bg-[#06060a]/95 backdrop-blur-2xl transition-opacity duration-700 ${
+        className={`fixed inset-0 bg-[#06060a]/95 transition-opacity duration-700 ${
           phase >= 1 ? 'opacity-100' : 'opacity-0'
         }`}
         onClick={phase >= 5 ? onDismiss : undefined}
       >
         {/* Unvan Renginde Radyal Atmosfer Işıması */}
         <div
-          className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[36rem] h-[36rem] md:w-[54rem] md:h-[54rem] rounded-full blur-[130px] pointer-events-none transition-all duration-1000 ease-out ${
+          className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[36rem] h-[36rem] md:w-[54rem] md:h-[54rem] rounded-full pointer-events-none transition-[opacity,transform] duration-1000 ease-out ${
             phase >= 2 ? 'opacity-35 scale-100' : 'opacity-0 scale-50'
           }`}
           style={{
@@ -113,16 +113,14 @@ export default function LevelUpModal({
 
       {/* 2. FAZ: Dönen Sinematik Işık Hüzmeleri (Unvan Rengine Duyarlı God Rays) */}
       <div
-        className={`fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[180vw] h-[180vw] md:w-[82rem] md:h-[82rem] pointer-events-none transition-all duration-1000 ease-out ${
+        className={`fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[180vw] h-[180vw] md:w-[82rem] md:h-[82rem] pointer-events-none transition-[opacity,transform] duration-1000 ease-out [contain:paint] ${
           phase >= 2 ? 'opacity-90 scale-100' : 'opacity-0 scale-50'
         }`}
       >
         <div
-          className="w-full h-full animate-[spin_26s_linear_infinite]"
+          className="w-full h-full"
           style={{
-            background: `conic-gradient(from 0deg, transparent 0deg, ${accentHex}22 15deg, transparent 30deg, ${accentHex}18 45deg, transparent 60deg, ${accentHex}22 75deg, transparent 90deg, ${accentHex}18 105deg, transparent 120deg, ${accentHex}22 135deg, transparent 150deg, ${accentHex}18 165deg, transparent 180deg, ${accentHex}22 195deg, transparent 210deg, ${accentHex}18 225deg, transparent 240deg, ${accentHex}22 255deg, transparent 270deg, ${accentHex}18 285deg, transparent 300deg, ${accentHex}22 315deg, transparent 330deg, ${accentHex}18 345deg, transparent 360deg)`,
-            maskImage: 'radial-gradient(circle, black 12%, transparent 66%)',
-            WebkitMaskImage: 'radial-gradient(circle, black 12%, transparent 66%)',
+            background: `radial-gradient(circle, ${accentHex}2e 0%, ${accentHex}12 32%, transparent 64%)`,
           }}
         />
       </div>
@@ -131,9 +129,10 @@ export default function LevelUpModal({
       {phase >= 4 && (
         <div className="fixed inset-0 pointer-events-none overflow-hidden">
           {[...Array(32)].map((_, i) => {
-            const size = (i % 4) + 2.5;
+            const size = ((i % 4) + 2.5) * 2.6;
             const top = ((i * 37) % 92) + 4;
             const left = ((i * 53) % 92) + 4;
+            const particleColor = i % 3 === 0 ? '#ffffff' : accentHex;
             return (
               <div
                 key={i}
@@ -143,9 +142,8 @@ export default function LevelUpModal({
                   height: `${size}px`,
                   top: `${top}%`,
                   left: `${left}%`,
-                  background: i % 3 === 0 ? '#ffffff' : accentHex,
-                  boxShadow: `0 0 12px ${accentHex}`,
-                  opacity: ((i % 5) + 2) * 0.12,
+                  background: `radial-gradient(circle, ${particleColor} 0%, ${particleColor}00 70%)`,
+                  opacity: ((i % 5) + 2) * 0.2,
                   animationDuration: `${1.5 + (i % 3)}s`,
                 }}
               />
@@ -158,12 +156,12 @@ export default function LevelUpModal({
       <div className="relative z-10 w-full max-w-xl flex flex-col items-center text-center my-auto py-4">
         {/* Üst Bildirim Rozeti */}
         <div
-          className={`mb-4 transition-all duration-700 ${
+          className={`mb-4 transition-[opacity,transform] duration-700 ${
             phase >= 3 ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-6'
           }`}
         >
           <span
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-[0.22em] border backdrop-blur-md shadow-lg"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-[0.22em] border shadow-lg"
             style={{
               backgroundColor: 'rgba(12, 12, 18, 0.85)',
               borderColor: `${accentHex}66`,
@@ -183,14 +181,14 @@ export default function LevelUpModal({
           {phase >= 3 && (
             <>
               <div
-                className={`absolute rounded-full border-4 pointer-events-none transition-all duration-700 ease-out ${
-                  phase >= 4 ? 'w-[26rem] h-[26rem] sm:w-[34rem] sm:h-[34rem] opacity-0' : 'w-40 h-40 opacity-90'
+                className={`absolute w-[26rem] h-[26rem] sm:w-[34rem] sm:h-[34rem] rounded-full border-4 pointer-events-none transition-[transform,opacity] duration-700 ease-out ${
+                  phase >= 4 ? 'scale-100 opacity-0' : 'scale-[0.45] opacity-90'
                 }`}
                 style={{ borderColor: accentHex }}
               />
               <div
-                className={`absolute rounded-full border-2 pointer-events-none transition-all duration-1000 delay-100 ease-out ${
-                  phase >= 4 ? 'w-[32rem] h-[32rem] sm:w-[42rem] sm:h-[42rem] opacity-0' : 'w-36 h-36 opacity-70'
+                className={`absolute w-[32rem] h-[32rem] sm:w-[42rem] sm:h-[42rem] rounded-full border-2 pointer-events-none transition-[transform,opacity] duration-1000 delay-100 ease-out ${
+                  phase >= 4 ? 'scale-100 opacity-0' : 'scale-[0.35] opacity-70'
                 }`}
                 style={{ borderColor: '#ffffff' }}
               />
@@ -198,12 +196,13 @@ export default function LevelUpModal({
           )}
 
           {/* Dış Dönen Taktiksel Astrolab / Kadran Halkası */}
-          <svg
-            viewBox="0 0 240 240"
-            className={`absolute inset-0 w-full h-full pointer-events-none transition-all duration-1000 ${
-              phase >= 2 ? 'opacity-100 scale-100 animate-[spin_40s_linear_infinite]' : 'opacity-0 scale-75'
+          <div
+            className={`absolute inset-0 w-full h-full pointer-events-none transition-[opacity,transform] duration-1000 ${
+              phase >= 2 ? 'opacity-100 scale-100' : 'opacity-0 scale-75'
             }`}
           >
+            <div className="w-full h-full will-change-transform animate-[spin_40s_linear_infinite]">
+              <svg viewBox="0 0 240 240" className="w-full h-full">
             <circle
               cx="120"
               cy="120"
@@ -227,12 +226,14 @@ export default function LevelUpModal({
             <polygon points="120,2 125,11 115,11" fill={accentHex} fillOpacity="0.8" />
             <polygon points="120,238 125,229 115,229" fill={accentHex} fillOpacity="0.8" />
             <polygon points="2,120 11,125 11,115" fill={accentHex} fillOpacity="0.8" />
-            <polygon points="238,120 229,125 229,115" fill={accentHex} fillOpacity="0.8" />
-          </svg>
+                <polygon points="238,120 229,125 229,115" fill={accentHex} fillOpacity="0.8" />
+              </svg>
+            </div>
+          </div>
 
           {/* 3. FAZ: Sahneye İnen 3 Katmanlı Özel Rütbe Arması */}
           <div
-            className={`relative flex flex-col items-center justify-center transition-all duration-700 ${
+            className={`relative flex flex-col items-center justify-center transition-[opacity,transform] duration-700 ${
               phase >= 3
                 ? 'scale-100 opacity-100 translate-y-0 rotate-0'
                 : 'scale-[2.4] opacity-0 -translate-y-24 rotate-6'
@@ -241,18 +242,18 @@ export default function LevelUpModal({
           >
             {/* Arma Arka Çekirdek Parlaması */}
             <div
-              className={`absolute w-40 h-40 rounded-full blur-2xl transition-opacity duration-500 ${
+              className={`absolute w-48 h-48 rounded-full transition-opacity duration-500 ${
                 phase >= 4 ? 'opacity-65 animate-pulse' : 'opacity-0'
               }`}
-              style={{ backgroundColor: accentHex }}
+              style={{ background: `radial-gradient(circle, ${accentHex} 0%, transparent 70%)` }}
             />
 
             {/* Koyu Kristal Madalyon Yuvası + 3 Katmanlı RankEmblem */}
             <div
-              className="relative w-44 h-44 sm:w-48 sm:h-48 rounded-full bg-gradient-to-b from-[#171722] via-[#0c0c14] to-[#07070c] flex items-center justify-center shadow-2xl"
+              className="relative w-44 h-44 sm:w-48 sm:h-48 rounded-full bg-gradient-to-b from-[#171722] via-[#0c0c14] to-[#07070c] flex items-center justify-center [contain:paint]"
               style={{
                 border: `2.5px solid ${accentHex}`,
-                boxShadow: `0 20px 60px -10px rgba(0,0,0,0.95), 0 0 45px -5px ${accentHex}66, inset 0 2px 12px rgba(255,255,255,0.2)`,
+                boxShadow: `0 12px 28px -14px rgba(0,0,0,0.9)`,
               }}
             >
               {/* İç Cam Yansıması */}
@@ -265,11 +266,10 @@ export default function LevelUpModal({
 
             {/* Arma Altı Lüks Seviye Plakası */}
             <div
-              className="relative -mt-6 z-20 px-6 py-1.5 rounded-2xl border-2 flex items-baseline gap-2 shadow-2xl"
+              className="relative -mt-6 z-20 px-6 py-1.5 rounded-2xl border-2 flex items-baseline gap-2"
               style={{
                 background: 'linear-gradient(135deg, #161622 0%, #09090f 100%)',
                 borderColor: accentHex,
-                boxShadow: `0 10px 25px rgba(0,0,0,0.9), 0 0 20px -4px ${accentHex}80`,
               }}
             >
               <span className="text-[11px] font-black uppercase tracking-[0.2em] text-[#a1a1aa]">
@@ -277,7 +277,7 @@ export default function LevelUpModal({
               </span>
               <span
                 className="text-3xl sm:text-4xl font-black tracking-tight tabular-nums leading-none"
-                style={{ color: '#FFF', textShadow: `0 0 18px ${accentHex}` }}
+                style={{ color: '#FFF' }}
               >
                 {newLevel}
               </span>
@@ -304,14 +304,11 @@ export default function LevelUpModal({
 
         {/* 5. FAZ: Unvan Bilgisi, Terfi Vitrini ve Aksiyon Butonu */}
         <div
-          className={`w-full flex flex-col items-center transition-all duration-700 ${
+          className={`w-full flex flex-col items-center transition-[opacity,transform] duration-700 ${
             phase >= 5 ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-8 scale-95'
           }`}
         >
-          <h1
-            className="text-3xl sm:text-5xl font-black text-[#ffffff] uppercase tracking-tight mb-1.5"
-            style={{ textShadow: `0 6px 30px ${accentHex}66` }}
-          >
+          <h1 className="text-3xl sm:text-5xl font-black text-[#ffffff] uppercase tracking-tight mb-1.5">
             {isRankPromotion ? 'Yeni Unvana Terfi Ettin!' : 'Seviye Atladın!'}
           </h1>
 
@@ -321,11 +318,10 @@ export default function LevelUpModal({
 
           {/* UNVAN KARTI: Terfi Olduysa Eski ➔ Yeni Karşılaştırması, Olmadıysa Unvan İlerleme Vitrini */}
           <div
-            className="w-full max-w-md rounded-2xl p-4 sm:p-5 border backdrop-blur-xl mb-6 text-left"
+            className="w-full max-w-md rounded-2xl p-4 sm:p-5 border mb-6 text-left"
             style={{
               background: 'linear-gradient(145deg, rgba(20,20,30,0.9) 0%, rgba(10,10,16,0.95) 100%)',
               borderColor: 'rgba(255,255,255,0.12)',
-              boxShadow: '0 20px 50px -20px rgba(0,0,0,0.95), inset 0 1px 0 rgba(255,255,255,0.1)',
             }}
           >
             {isRankPromotion ? (
@@ -425,8 +421,8 @@ export default function LevelUpModal({
                     </div>
                     <div className="h-2 w-full bg-black/60 rounded-full overflow-hidden border border-white/10">
                       <div
-                        className={`h-full rounded-full bg-gradient-to-r ${currentRank.barGradient} transition-all duration-1000`}
-                        style={{ width: `${rankProgressPct}%` }}
+                        className={`h-full w-full origin-left rounded-full bg-gradient-to-r ${currentRank.barGradient} transition-transform duration-1000`}
+                        style={{ transform: `scaleX(${rankProgressPct / 100})` }}
                       />
                     </div>
                   </div>
@@ -439,14 +435,14 @@ export default function LevelUpModal({
           <button
             type="button"
             onClick={onDismiss}
-            className="group relative w-full max-w-xs py-4 px-8 rounded-2xl font-black text-xs sm:text-sm uppercase tracking-[0.18em] text-[#ffffff] overflow-hidden transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] flex items-center justify-center gap-2 shadow-2xl"
+            className="group relative w-full max-w-xs py-4 px-8 rounded-2xl font-black text-xs sm:text-sm uppercase tracking-[0.18em] text-[#ffffff] overflow-hidden transition-transform duration-300 hover:scale-[1.03] active:scale-[0.98] flex items-center justify-center gap-2"
             style={{
               background: `linear-gradient(135deg, ${accentHex} 0%, #e8384f 100%)`,
-              boxShadow: `0 14px 35px -10px ${accentHex}99, inset 0 1px 0 rgba(255,255,255,0.4)`,
+              boxShadow: `0 10px 24px -14px rgba(0,0,0,0.9)`,
             }}
           >
             <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/35 to-transparent -translate-x-[150%] group-hover:translate-x-[150%] transition-transform duration-700 ease-out" />
-            <span className="relative z-10 flex items-center gap-2 drop-shadow">
+            <span className="relative z-10 flex items-center gap-2">
               Yolculuğa Devam Et
               <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
             </span>

@@ -256,7 +256,7 @@ export function RankEmblem({
       style: {
         width: size ? numericSize : undefined,
         height: size ? numericSize : undefined,
-        filter: `drop-shadow(0 4px 10px ${pal.glow})`,
+        background: `radial-gradient(circle, ${pal.glow} 0%, transparent 68%)`,
       },
       'aria-hidden': true,
     },
@@ -436,7 +436,7 @@ export const RANK_TIERS: RankTier[] = [
   },
   {
     minLevel: 75, maxLevel: 999, title: 'Sinema Tanrısı', subtitle: 'Ölümsüzlüğe ulaşmış, evrenin nihai ekran yüzü',
-    color: 'text-zinc-100 drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]', border: 'border-zinc-200/70', badgeBg: 'bg-zinc-100/20', bgGlow: 'bg-zinc-300/40',
+    color: 'text-zinc-100', border: 'border-zinc-200/70', badgeBg: 'bg-zinc-100/20', bgGlow: 'bg-zinc-300/40',
     gradient: 'from-zinc-400 via-zinc-100 to-white', barGradient: 'from-zinc-500 via-zinc-200 to-white',
     strokeColor: '#ffffff', icon: createRankIcon(9),
   },

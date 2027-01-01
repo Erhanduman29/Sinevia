@@ -251,7 +251,9 @@ const SERIES_PREMIUM_CSS = `
 }
 
 /* ---------- SEKME + ÇİP (aktif = kırmızı gradyan) ---------- */
-.svp-chipbar { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.svp-chipbar { display: flex; align-items: center; gap: .4rem; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.svp-chipbar > * { flex-shrink: 0; }
+.svp-chipbar .svp-tab { white-space: nowrap; }
 .svp-tab {
   display: inline-flex; align-items: center; gap: .35rem;
   padding: .4rem .7rem; border-radius: 99px;
@@ -1329,7 +1331,7 @@ export default function SeriesPage() {
                   <MoreHorizontal size={16} />
                 </button>
                 {mobileMenuOpen && (
-                  <div className="absolute right-0 top-full z-40 mt-2 flex w-48 flex-col gap-1 rounded-2xl border border-white/10 bg-ink-950/95 p-1.5 shadow-2xl backdrop-blur-md">
+                  <div className="absolute right-0 top-full z-40 mt-2 flex w-48 max-w-[calc(100vw-1rem)] flex-col gap-1 rounded-2xl border border-white/10 bg-ink-950/95 p-1.5 shadow-2xl">
                     <button
                       onClick={() => { openSendModal(); setMobileMenuOpen(false); }}
                       className="sv-btn sv-btn-ghost sv-btn-sm !justify-start w-full"
@@ -1422,7 +1424,7 @@ export default function SeriesPage() {
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
-            <div className="svp-chipbar">
+            <div className="svp-chipbar sv-hscroll" data-hscroll>
               <button
                 onClick={() => { setGraveyardView(false); setWatchedFilter(null); }}
                 className={`svp-tab px-2.5 sm:px-3 py-1.5 truncate ${!graveyardView && watchedFilter === null ? 'svp-tab-on' : ''}`}
@@ -1520,7 +1522,7 @@ export default function SeriesPage() {
                 </div>
               )}
 
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 overflow-x-auto hide-scrollbar pb-0.5">
+              <div className="sv-hscroll flex items-center gap-1.5 overflow-x-auto pb-0.5" data-hscroll>
                 <div className="svp-mono flex items-center gap-1 mr-1 flex-shrink-0">
                   <Filter size={12} /> Sırala:
                 </div>
@@ -1545,7 +1547,7 @@ export default function SeriesPage() {
               </div>
 
               {allGenres.length > 0 && (
-                <div className="svp-divider flex flex-wrap sm:flex-wrap gap-1.5 items-center overflow-x-auto hide-scrollbar pt-2 border-t">
+                <div className="svp-divider sv-hscroll flex gap-1.5 items-center overflow-x-auto pt-2 border-t" data-hscroll>
                   <button
                     onClick={clearGenres}
                     className={`svp-chip ${selectedGenres.size === 0 ? 'svp-chip-on' : ''}`}
@@ -1822,7 +1824,7 @@ export default function SeriesPage() {
                                     <MoreHorizontal size={12} />
                                   </button>
                                   {watchMenuId === s.id && (
-                                    <div className="absolute right-0 top-full z-50 mt-1.5 flex max-h-[min(70vh,20rem)] w-44 flex-col gap-1 overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-ink-950/95 p-1.5 shadow-2xl backdrop-blur-md">
+                                    <div className="absolute right-0 top-full z-50 mt-1.5 flex max-h-[min(70vh,20rem)] w-44 max-w-[calc(100vw-1rem)] flex-col gap-1 overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-ink-950/95 p-1.5 shadow-2xl">
                                       {hasBulkSummary && (
                                         <button
                                           type="button"

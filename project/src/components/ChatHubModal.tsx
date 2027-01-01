@@ -414,7 +414,7 @@ export default function ChatHubModal({
   onSendProfileMediaCard,
   onMessagesRead,
 }: ChatHubModalProps) {
-  useOverlayRegistration();
+  useOverlayRegistration(isOpen);
   const [hubTab, setHubTab] = useState<'direct' | 'group'>('direct');
   const [hubActiveChat, setHubActiveChat] = useState<{
     id: string;

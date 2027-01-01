@@ -46,7 +46,7 @@ function ToastRow({ toast, onDismiss }: ToastRowProps) {
 
   return (
     <div
-      className={`flex flex-col gap-2 bg-ink-900/95 backdrop-blur-md border border-ink-700 border-l-4 ${ACCENTS[toast.type] || ACCENTS.info} rounded-xl px-3 py-2.5 sm:px-3.5 sm:py-3 shadow-xl animate-slide-in-right w-[min(23rem,calc(100vw-1.5rem))] sm:w-auto sm:max-w-[min(23rem,calc(100vw-2rem))]`}
+      className={`flex flex-col gap-2 bg-ink-900/95 border border-ink-700 border-l-4 ${ACCENTS[toast.type] || ACCENTS.info} rounded-xl px-3 py-2.5 sm:px-3.5 sm:py-3 shadow-xl animate-slide-in-right w-[min(23rem,calc(100vw-1.5rem))] sm:w-auto sm:max-w-[min(23rem,calc(100vw-2rem))]`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}

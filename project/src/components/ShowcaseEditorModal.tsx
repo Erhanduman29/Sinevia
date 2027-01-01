@@ -25,7 +25,7 @@ export default function ShowcaseEditorModal({
   showToast,
   maxItems = 4,
 }: ShowcaseEditorModalProps) {
-  useOverlayRegistration();
+  useOverlayRegistration(isOpen);
   const [draft, setDraft] = useState<ShowcaseItem[]>(initialShowcase || []);
   const [search, setSearch] = useState('');
   const [minRatingFilter, setMinRatingFilter] = useState<number>(0);
